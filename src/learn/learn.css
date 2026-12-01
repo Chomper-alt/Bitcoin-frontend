@@ -781,3 +781,104 @@ button.ac-pdf-link {
     align-items: flex-start;
   }
 }
+
+/* ---------- Tracks and coming soon ---------- */
+.ac-track-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ac-track-filter button {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ac-track-filter button:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.ac-track-filter button.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.ac-track {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.ac-track-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ac-track-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ac-track-head h3 {
+  margin: 2px 0 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ac-track-head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.ac-track-count {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ac-card.soon {
+  background: transparent;
+  border-style: dashed;
+}
+
+.ac-card.soon h3,
+.ac-card.soon p {
+  opacity: 0.85;
+}
+
+.ac-soon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+}
+
+@media (max-width: 640px) {
+  .ac-track-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

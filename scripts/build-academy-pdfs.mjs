@@ -61,7 +61,8 @@ const modulePath = join(cacheDir, "academy-render.mjs");
 writeFileSync(modulePath, bundled.outputFiles[0].text);
 const { render } = await import(pathToFileURL(modulePath).href);
 
-const books = BOOKS.map((b) => ({
+// Only published books have content; "Coming soon" entries get no PDF.
+const books = BOOKS.filter((b) => b.published).map((b) => ({
   ...b,
   file: pdfFileName(b),
   out: pdfPath(b),
@@ -112,7 +113,7 @@ const bookHtml = (b) => `<!doctype html><html lang="en"><head><meta charset="utf
   <section class="cover">
     <div><img src="${logo}" alt="MetaTraderX"></div>
     <div>
-      <div class="eyebrow">Trading Academy · Book ${b.number} of ${books.length}</div>
+      <div class="eyebrow">Trading Academy · Book ${b.number} of ${BOOKS.length}</div>
       <h1>${escape(b.title)}</h1>
       <p class="subtitle">${escape(b.subtitle)}</p>
       <span class="level">${escape(b.level)}</span>

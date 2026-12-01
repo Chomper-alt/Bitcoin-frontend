@@ -217,8 +217,8 @@ export default function AcademyPlans() {
         <span className="mx-eyebrow">Academy plans</span>
         <h2>Unlock the full Trading Academy</h2>
         <p>
-          All ten books, every book we add later, and PDF downloads of each one, for the length of your plan. This is
-          an education product: it is not an investment and does not add to any trading balance.
+          Every published book in the library, every new book released during your plan, and PDF downloads of each one.
+          This is an education product: it is not an investment and does not add to any trading balance.
         </p>
       </header>
 
@@ -237,8 +237,8 @@ export default function AcademyPlans() {
 
       {data && !data.available && !access?.active && (
         <div className="ac-access">
-          <p>Academy plans aren't available yet. In the meantime, the first chapter of Book 1 is free to read.</p>
-          <Link to="/dashboard/learn/markets/what-a-market-is" className="mx-btn mx-btn-secondary">Read the free chapter</Link>
+          <p>Academy plans aren't available yet. In the meantime, the first three books are free to read and download.</p>
+          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Read the free books</Link>
         </div>
       )}
 

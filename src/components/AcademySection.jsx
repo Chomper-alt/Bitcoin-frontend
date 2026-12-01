@@ -1,20 +1,19 @@
 // src/components/AcademySection.jsx
-// Home page: the Trading Academy library with the reader's progress and plan status.
+// Home page: the Trading Academy at a glance: free books, the tracks, and plan status.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, GraduationCap, Lock } from "lucide-react";
-import { bookProgress, loadProgress, useCatalog } from "../learn/books";
+import { ArrowRight, BookOpen, GraduationCap, Lock } from "lucide-react";
+import { bookProgress, libraryStats, loadProgress, useCatalog } from "../learn/books";
 import { PdfButton } from "../learn/Learn";
 import "../styles/AcademySection.css";
 
 export default function AcademySection() {
-  const { loading, books, access } = useCatalog();
+  const { loading, tracks, books, access } = useCatalog();
   const [progress] = useState(loadProgress);
   if (loading || !books.length) return null;
 
-  const totalChapters = books.reduce((sum, b) => sum + b.chapters.length, 0);
-  const readChapters = books.reduce((sum, b) => sum + bookProgress(progress, b).read, 0);
-  const totalHours = Math.max(1, Math.round(books.reduce((sum, b) => sum + b.minutes, 0) / 60));
+  const stats = libraryStats(books);
+  const freeBooks = books.filter((b) => b.free && b.published);
 
   return (
     <section className="academy-section" aria-labelledby="academy-title">
@@ -22,38 +21,40 @@ export default function AcademySection() {
         <div className="academy-head">
           <div>
             <span className="mx-eyebrow"><GraduationCap size={14} aria-hidden="true" /> Trading Academy</span>
-            <h2 id="academy-title" className="mx-section-title">Learn to trade, from first principles to your own plan</h2>
+            <h2 id="academy-title" className="mx-section-title">A complete trading library, from first steps to professional practice</h2>
             <p className="mx-section-lead">
-              {books.length} books, {totalChapters} chapters, about {totalHours} hours of reading. Each chapter ends with a practice
-              task for the demo account, so you build real skill as you read. Read online or download any book as a PDF.
+              {stats.total} books across {tracks.length} tracks, with {stats.published} published so far and new books
+              released regularly. Every chapter ends with a practice task for the demo account. The first {stats.free} books
+              are free.
             </p>
           </div>
           <div className="academy-head-side">
             {access.active ? (
               <>
-                <span className="academy-progress-label">Your progress</span>
-                <strong>{readChapters} / {totalChapters}</strong>
-                <span className="academy-progress-label">chapters read</span>
+                <span className="academy-progress-label">Your plan</span>
+                <strong>Active</strong>
+                <span className="academy-progress-label">every book included</span>
                 <Link to="/dashboard/learn" className="mx-btn mx-btn-primary">
                   Open the Academy <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </>
             ) : (
               <>
-                <span className="academy-progress-label">Full access from</span>
+                <span className="academy-progress-label">Full library from</span>
                 <strong>$100</strong>
-                <span className="academy-progress-label">a month · first chapter free</span>
+                <span className="academy-progress-label">a month · first {stats.free} books free</span>
                 <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">
                   See plans <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link to="/dashboard/learn/markets/what-a-market-is" className="academy-free-link">Read the free chapter</Link>
+                <Link to="/dashboard/learn" className="academy-free-link">Browse the library</Link>
               </>
             )}
           </div>
         </div>
 
+        <h3 className="academy-sub">Start free</h3>
         <ol className="academy-books">
-          {books.map((book) => {
+          {freeBooks.map((book) => {
             const p = bookProgress(progress, book);
             return (
               <li key={book.id} className="academy-book">
@@ -63,19 +64,11 @@ export default function AcademySection() {
                     <span className="academy-book-title">{book.title}</span>
                     <span className="academy-book-sub">{book.subtitle}</span>
                   </span>
-                  <span className={`academy-book-level ${book.level.toLowerCase()}`}>{book.level}</span>
+                  <span className="academy-book-level free">Free</span>
                 </Link>
                 <div className="academy-book-foot">
                   <span className="academy-book-meta">
-                    {!access.active ? (
-                      <><Lock size={12} aria-hidden="true" /> {book.chapters.length} chapters</>
-                    ) : p.read === p.total ? (
-                      "Completed"
-                    ) : p.read ? (
-                      `${p.read}/${p.total} read`
-                    ) : (
-                      `${book.chapters.length} chapters`
-                    )}
+                    {p.read === p.total ? "Completed" : p.read ? `${p.read}/${p.total} read` : `${book.chapters.length} chapters`}
                   </span>
                   <div className="academy-book-bar" aria-hidden="true"><span style={{ width: `${p.percent}%` }} /></div>
                   <PdfButton book={book} access={access} className="academy-book-pdf" compact />
@@ -84,6 +77,29 @@ export default function AcademySection() {
             );
           })}
         </ol>
+
+        <h3 className="academy-sub">The tracks</h3>
+        <ul className="academy-tracks">
+          {tracks.map((t, i) => {
+            const trackBooks = books.filter((b) => b.track === t.id);
+            const published = trackBooks.filter((b) => b.published).length;
+            return (
+              <li key={t.id}>
+                <Link to="/dashboard/learn" className="academy-track">
+                  <span className="academy-track-num">{i + 1}</span>
+                  <span className="academy-track-text">
+                    <span className="academy-track-title">{t.title}</span>
+                    <span className="academy-track-desc">{t.description}</span>
+                  </span>
+                  <span className="academy-track-count">
+                    {access.active || published === 0 ? <BookOpen size={13} aria-hidden="true" /> : <Lock size={12} aria-hidden="true" />}{" "}
+                    {published ? `${published}/${trackBooks.length}` : `${trackBooks.length} coming`}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

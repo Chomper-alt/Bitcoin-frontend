@@ -1,7 +1,7 @@
 // src/learn/books.js
-// Trading Academy data from the backend. The catalogue (titles, chapter lists) is
-// visible to everyone signed in; chapter text and PDFs need an active Academy plan,
-// except the free preview chapter.
+// Trading Academy data from the backend. The catalogue (tracks, titles, chapter lists)
+// is visible to everyone signed in; chapter text and PDFs need an active Academy plan,
+// except for the free books. Unpublished books are listed as "Coming soon".
 import { useCallback, useEffect, useState } from "react";
 import api from "../utils/axiosInstance";
 
@@ -20,14 +20,14 @@ export function fetchCatalog({ force = false } = {}) {
   return catalogPromise;
 }
 
-/** { loading, error, books, access, freePreview, reload } */
+/** { loading, error, tracks, books, access, reload } */
 export function useCatalog() {
-  const [state, setState] = useState({ loading: true, error: "", books: [], access: { active: false }, freePreview: null });
+  const [state, setState] = useState({ loading: true, error: "", tracks: [], books: [], access: { active: false } });
 
   const load = useCallback(async (force = false) => {
     try {
       const data = await fetchCatalog({ force });
-      setState({ loading: false, error: "", books: data.books, access: data.access, freePreview: data.freePreview });
+      setState({ loading: false, error: "", tracks: data.tracks || [], books: data.books, access: data.access });
     } catch {
       setState((s) => ({ ...s, loading: false, error: "We couldn't load the Academy. Please try again." }));
     }
@@ -40,8 +40,20 @@ export function useCatalog() {
   return { ...state, reload: () => load(true) };
 }
 
-export const isFreePreview = (freePreview, book, chapter) =>
-  Boolean(freePreview) && book.id === freePreview.bookId && chapter.index === freePreview.chapterIndex;
+/** Can this user read this book's chapters and download its PDF? */
+export const canReadBook = (book, access) => Boolean(book?.published) && (Boolean(book.free) || Boolean(access?.active));
+
+export const libraryStats = (books) => {
+  const published = books.filter((b) => b.published);
+  return {
+    total: books.length,
+    published: published.length,
+    comingSoon: books.length - published.length,
+    free: published.filter((b) => b.free).length,
+    chapters: published.reduce((sum, b) => sum + b.chapters.length, 0),
+    hours: Math.max(1, Math.round(published.reduce((sum, b) => sum + b.minutes, 0) / 60)),
+  };
+};
 
 /** Chapter text. Rejects with err.locked = true when the chapter needs a plan. */
 export async function fetchChapter(bookId, slug) {
@@ -54,9 +66,9 @@ export async function fetchChapter(bookId, slug) {
   }
 }
 
-export const pdfFileName = (book) => `metatraderx-academy-book-${String(book.number).padStart(2, "0")}-${book.id}.pdf`;
+export const pdfFileName = (book) => `metatraderx-academy-book-${String(book.number).padStart(3, "0")}-${book.id}.pdf`;
 
-/** Download a book's PDF (sent only to members, so it's fetched with the user's login). */
+/** Download a book's PDF (free books for everyone, others for members; fetched with the user's login). */
 export async function downloadPdf(book) {
   const res = await api.get(`/api/academy/books/${book.id}/pdf`, { responseType: "blob" });
   const url = URL.createObjectURL(res.data);
