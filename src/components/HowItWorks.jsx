@@ -1,48 +1,47 @@
 // src/components/HowItWorks.jsx
 import React from "react";
+import { Link } from "react-router-dom";
 import "../styles/HowItWorks.css";
-import { Link } from "react-router-dom"; 
+
+const steps = [
+  {
+    title: "Create your account",
+    text: "Sign up in a couple of minutes with your email and phone number.",
+  },
+  {
+    title: "Practise in demo",
+    text: "Learn the trading screen and test ideas on simulated markets first.",
+  },
+  {
+    title: "Trade live markets",
+    text: "Choose a pair, size and duration, then buy or sell at the live price.",
+  },
+];
 
 export default function HowItWorks() {
   return (
     <section className="how-it-works">
-      <div className="how-container">
-        {/* Left - Video */}
-        <div className="how-video">
-          <video
-            src="/videos/investor.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="how-video-box"
-            aria-label="How Meta X Broker works"
-            onContextMenu={(event) => event.preventDefault()}
-          />
+      <div className="mx-container">
+        <div className="how-head">
+          <div>
+            <span className="mx-eyebrow">How it works</span>
+            <h2 className="mx-section-title">Start trading in three steps</h2>
+          </div>
+          <Link to="/register" className="mx-btn mx-btn-secondary">
+            Get started
+          </Link>
         </div>
 
-        {/* Right - Text */}
-        <div className="how-text">
-          <h2>How It Works</h2>
-          <p>
-            Our platform is designed for both beginners and pros. Watch real
-            investors trade, learn the strategies, and start your own journey
-            with confidence.
-          </p>
-          <ul>
-            <li>📊 Create an account in minutes</li>
-            <li>💰 Deposit funds securely</li>
-            <li>🚀 Start trading with real-time insights</li>
-          </ul>
-         <Link to="/register" className="what-we-do-button">
-          Get Started Now
-        </Link>
-
-        </div>
+        <ol className="how-steps">
+          {steps.map((step, index) => (
+            <li key={step.title} className="how-step">
+              <span className="how-step-number">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
-
-
-

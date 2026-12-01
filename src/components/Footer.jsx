@@ -1,71 +1,74 @@
 // src/components/Footer.jsx
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  FaFacebookF,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedinIn,
-} from "react-icons/fa";
+import { useTheme } from "../contexts/ThemeContext.jsx";
 import "../styles/Footer.css";
 
+const columns = [
+  {
+    title: "Account",
+    links: [
+      { to: "/register", label: "Create account" },
+      { to: "/login", label: "Log in" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { to: "/about", label: "About us" },
+      { to: "/review", label: "Reviews" },
+      { to: "/support", label: "Support" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { to: "/terms", label: "Terms & Conditions" },
+      { to: "/terms", label: "Privacy Policy" },
+      { to: "/terms", label: "Cookie Policy" },
+      { to: "/terms", label: "Risk Disclosure" },
+    ],
+  },
+];
+
 const Footer = () => {
+  const { theme } = useTheme();
+  const logoSrc = theme === "light" ? "/logos/MetaX-light.png" : "/logos/MetaX-dark.png";
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-gradient-to-br from-[#0d1117] to-[#1c1f26] text-white px-10 pt-12">
-      <div className="footer text-sm pb-8 border-b border-gray-700">
-        {/* Logo and contact */}
-        <div>
-          <img
-            src="/logos/MetaX.png"
-            alt="MetaX Logo"
-            className="footer-logo"
-          />
-          <p className="mb-1">📧 support@MetaX.com</p>
-          <p>© MetaX. All Rights Reserved.</p>
+    <footer className="site-footer">
+      <div className="mx-container">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <img src={logoSrc} alt="MetaTraderX" className="footer-logo" />
+            <p>Crypto trading with live market pricing.</p>
+            <a href="mailto:support@MetaX.com" className="footer-email">
+              support@MetaX.com
+            </a>
+          </div>
+
+          {columns.map((column) => (
+            <nav key={column.title} className="footer-column" aria-label={column.title}>
+              <h3>{column.title}</h3>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link to={link.to}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Access Account */}
-        <div className="footer-column">
-          <h3>Access Account</h3>
-          <ul>
-            <li><Link to="/register">Create Account</Link></li>
-            <li><Link to="/login">Login</Link></li>
-          </ul>
+        <div className="footer-bottom">
+          <p>© {year} MetaTraderX. All rights reserved.</p>
+          <p className="footer-risk">
+            Trading cryptocurrencies carries a high level of risk and may not be suitable for all
+            investors. You could lose some or all of the money you trade.
+          </p>
         </div>
-
-        {/* Learn More */}
-        <div className="footer-column">
-          <h3>Learn More</h3>
-          <ul>
-            <li><Link to="/about">About Us</Link></li>
-            <li><Link to="/review">Review</Link></li>
-            <li><Link to="/support">Support</Link></li>
-          </ul>
-        </div>
-
-        {/* Privacy */}
-        <div className="footer-column">
-          <h3>Privacy</h3>
-          <ul>
-            <li><Link to="/terms">Cookie Policy</Link></li>
-            <li><Link to="/terms">Privacy Policy</Link></li>
-            <li><Link to="/terms">Terms & Conditions</Link></li>
-            <li><Link to="/terms">Risk Disclosure</Link></li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom Bar with Social Icons */}
-      <div className="footer-bottom">
-        <div className="social-icons">
-          <a href="#"><FaFacebookF /></a>
-          <a href="#"><FaTwitter /></a>
-          <a href="#"><FaInstagram /></a>
-          <a href="#"><FaLinkedinIn /></a>
-        </div>
-        <p className="text-gray-400 text-xs mt-2">
-          © {new Date().getFullYear()} MetaTraderX. Built to protect your capital. Designed to empower your growth.
-        </p>
       </div>
     </footer>
   );

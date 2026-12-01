@@ -1,54 +1,53 @@
 import React from "react";
-import { Shield, TrendingUp, Users, Coins } from "lucide-react";
+import { Activity, CandlestickChart, FlaskConical, LifeBuoy } from "lucide-react";
 import "../styles/Features.css";
 
-export default function Features() {
-  const features = [
-    {
-      id: 1,
-      title: "Secure Wallet",
-      desc: "Your funds are protected with bank-grade security.",
-      icon: <Shield size={40} />,
-      gradient: "linear-gradient(135deg, #00d4ff, #0077ff)",
-    },
-    {
-      id: 2,
-      title: "Smart Trading",
-      desc: "AI-powered tools for seamless crypto trading.",
-      icon: <TrendingUp size={40} />,
-      gradient: "linear-gradient(135deg, #ff8a00, #e52e71)",
-    },
-    {
-      id: 3,
-      title: "Global Community",
-      desc: "Join traders worldwide and share insights.",
-      icon: <Users size={40} />,
-      gradient: "linear-gradient(135deg, #42e695, #3bb2b8)",
-    },
-    {
-      id: 4,
-      title: "Multi-Currency",
-      desc: "Trade and manage multiple cryptocurrencies easily.",
-      icon: <Coins size={40} />,
-      gradient: "linear-gradient(135deg, #f7971e, #ffd200)",
-    },
-  ];
+const features = [
+  {
+    title: "Real-time pricing",
+    desc: "Trades open and close at live prices from major exchanges, settled on our servers.",
+    icon: <Activity size={20} strokeWidth={1.8} />,
+  },
+  {
+    title: "Demo account",
+    desc: "Practise strategies on simulated markets before you commit to a live trade.",
+    icon: <FlaskConical size={20} strokeWidth={1.8} />,
+  },
+  {
+    title: "Professional charts",
+    desc: "Full TradingView charts with indicators and timeframes on every supported pair.",
+    icon: <CandlestickChart size={20} strokeWidth={1.8} />,
+  },
+  {
+    title: "Responsive support",
+    desc: "Raise a ticket from your dashboard and track every reply in one place.",
+    icon: <LifeBuoy size={20} strokeWidth={1.8} />,
+  },
+];
 
+export default function Features() {
   return (
     <section className="features-section">
-      <h2 className="features-title">Platform Features</h2>
-      <div className="features-grid">
-        {features.map((feat) => (
-          <div
-            key={feat.id}
-            className="feature-card"
-            style={{ background: feat.gradient }}
-          >
-            <div className="feature-icon">{feat.icon}</div>
-            <h3>{feat.title}</h3>
-            <p>{feat.desc}</p>
-          </div>
-        ))}
+      <div className="mx-container">
+        <div className="features-head">
+          <span className="mx-eyebrow">Platform</span>
+          <h2 className="mx-section-title features-title">Everything you need to trade with focus</h2>
+          <p className="mx-section-lead">
+            A clean trading workspace built around the tools traders actually use.
+          </p>
+        </div>
+
+        <div className="features-grid">
+          {features.map(({ title, desc, icon }) => (
+            <article key={title} className="feature-card">
+              <span className="feature-icon" aria-hidden="true">
+                {icon}
+              </span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

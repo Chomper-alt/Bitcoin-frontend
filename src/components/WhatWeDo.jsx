@@ -1,77 +1,59 @@
 // src/components/WhatWeDo.jsx
 import React from "react";
+import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
 import "../styles/WhatWeDo.css";
-import { Wallet, LineChart, Cpu, Users } from "lucide-react";
-import { Link } from "react-router-dom"; 
 
+const points = [
+  "Buy or sell the four largest crypto markets against USDT",
+  "Short, fixed trade durations of 1, 5 or 15 minutes",
+  "Clear entry, exit and result on every trade in your history",
+  "Light and dark themes on web and the Android app",
+];
+
+const specs = [
+  { label: "Markets", value: "BTC · ETH · BNB · SOL" },
+  { label: "Quote currency", value: "USDT" },
+  { label: "Trade durations", value: "1m · 5m · 15m" },
+  { label: "Pricing", value: "Live exchange prices" },
+  { label: "Charts", value: "TradingView" },
+  { label: "Practice mode", value: "Demo trading" },
+];
 
 const WhatWeDo = () => {
   return (
     <section className="what-we-do-section">
-      <div className="what-we-do-content">
-        {/* Left Column - Illustration */}
-        <div className="what-we-do-left">
-          <img
-            src="/images/WhatWeDo.png"
-            alt="MetaXTrader Platform"
-            className="what-we-do-image"
-          />
-        </div>
-
-        {/* Right Column - Text Content */}
-        <div className="what-we-do-right">
-          <h2 className="what-we-do-title">WHAT WE DO</h2>
-          <p className="what-we-do-subtitle">
-            At <span className="highlight">MetaTraderX</span>, we are building the next generation 
-            of crypto and investment trading. Our platform connects investors, traders, 
-            and entrepreneurs through secure technology, transparent processes, 
-            and innovative financial tools.
-          </p>
-          <p className="what-we-do-description">
-            From crypto trading and mining to global investments and community-driven growth, 
-            MetaTraderX provides everything you need to grow and manage your digital wealth. 
-            We combine professional-grade trading features with accessibility 
-            so that both beginners and pros can thrive.
+      <div className="what-we-do-content mx-container">
+        <div className="what-we-do-text">
+          <span className="mx-eyebrow">The platform</span>
+          <h2 className="mx-section-title what-we-do-title">A focused workspace for short-term trading</h2>
+          <p className="mx-section-lead">
+            MetaTraderX keeps trading simple: pick a market, choose your direction and duration, and
+            follow the result on a live chart.
           </p>
 
           <ul className="what-we-do-list">
-            <li>Buy, sell, and trade cryptocurrencies instantly</li>
-            <li>Access secure wallets with top-tier protection</li>
-            <li>Join investment packages tailored to your goals</li>
-            <li>Earn rewards through referrals and community growth</li>
+            {points.map((point) => (
+              <li key={point}>
+                <Check size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
           </ul>
 
-          <Link to="/register" className="what-we-do-button">
-          Sign Up to Start Trading
-        </Link>
-        </div>
-      </div>
-
-      {/* Services Grid */}
-      <div className="what-we-do-grid">
-        <div className="what-card">
-          <Wallet className="what-icon" />
-          <h3>Secure Wallet</h3>
-          <p>Multi-layer protection for your assets with instant withdrawals.</p>
+          <Link to="/register" className="mx-btn mx-btn-primary">
+            Open an account
+          </Link>
         </div>
 
-        <div className="what-card">
-          <LineChart className="what-icon" />
-          <h3>Pro Trading</h3>
-          <p>Real-time charts, analytics, and tools designed for serious traders.</p>
-        </div>
-
-        <div className="what-card">
-          <Cpu className="what-icon" />
-          <h3>Crypto Mining</h3>
-          <p>Access mining packages with optimized performance and transparency.</p>
-        </div>
-
-        <div className="what-card">
-          <Users className="what-icon" />
-          <h3>Community Growth</h3>
-          <p>Earn rewards and grow together through our referral system.</p>
-        </div>
+        <dl className="what-we-do-specs">
+          {specs.map((spec) => (
+            <div key={spec.label} className="what-spec">
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

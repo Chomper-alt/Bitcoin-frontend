@@ -1,5 +1,6 @@
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { COPY_TRADING_ENABLED } from "../../config/features";
 import "../../admin/Admin.css";
 
 export default function AdminSidebar() {
@@ -29,20 +30,21 @@ export default function AdminSidebar() {
             <NavLink to="/admin/users">Manage Users</NavLink>
           </li>
           <li>
-            <NavLink to="/admin/mod">Admin Mod</NavLink>
-          </li>
-          <li>
             <NavLink to="/admin/transactions">Transactions</NavLink>
           </li>
           <li>
             <NavLink to="/admin/tickets">Tickets</NavLink>
           </li>
-          <li>
-            <NavLink to="/admin/signals">Signals</NavLink>
-          </li>
-          <li>
-            <NavLink to="/admin/signal-requests">Signal Requests</NavLink>
-          </li>
+          {COPY_TRADING_ENABLED && (
+            <>
+              <li>
+                <NavLink to="/admin/signals">Signals</NavLink>
+              </li>
+              <li>
+                <NavLink to="/admin/signal-requests">Signal Requests</NavLink>
+              </li>
+            </>
+          )}
         </ul>
       </nav>
     </aside>

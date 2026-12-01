@@ -102,17 +102,20 @@ export default function AdminTransactions() {
                       <td>
                         {status === "pending" ? (
                           <>
-                            <button
-                              className="btn btn-success"
-                              onClick={() =>
-                                updateStatus(tx._id, "Approved")
-                              }
-                              disabled={updatingId === tx._id}
-                            >
-                              {updatingId === tx._id
-                                ? "Processing..."
-                                : "Approve"}
-                            </button>
+                            {/* Deposits can only be rejected: admins can no longer credit balances */}
+                            {tx.type !== "Deposit" && (
+                              <button
+                                className="btn btn-success"
+                                onClick={() =>
+                                  updateStatus(tx._id, "Approved")
+                                }
+                                disabled={updatingId === tx._id}
+                              >
+                                {updatingId === tx._id
+                                  ? "Processing..."
+                                  : "Approve"}
+                              </button>
+                            )}
 
                             <button
                               className="btn btn-danger"

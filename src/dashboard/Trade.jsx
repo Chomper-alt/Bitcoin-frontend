@@ -2,6 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaChartLine, FaFlask, FaWallet } from "react-icons/fa";
+import { COPY_TRADING_ENABLED } from "../config/features";
 import "./Trade.css";
 
 const Trade = () => {
@@ -25,8 +26,9 @@ const Trade = () => {
       description: "Automatically copy the admin’s trades and earn with them.",
       route: "/dashboard/trade/copy",
       Icon: FaChartLine,
+      enabled: COPY_TRADING_ENABLED,
     },
-  ];
+  ].filter((option) => option.enabled !== false);
 
   return (
     <div className="trade-landing">

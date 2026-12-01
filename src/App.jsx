@@ -1,6 +1,7 @@
 // src/App.jsx
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useUser } from "./contexts/UserContext";
+import { COPY_TRADING_ENABLED, DEPOSITS_ENABLED, WITHDRAWALS_ENABLED } from "./config/features";
 
 import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
@@ -35,7 +36,6 @@ import VerifyPhone from "./pages/VerifyPhone";
 import Admin from "./pages/Admin";
 import AdminDashboard from "./admin/AdminDashboard";
 import ManageUsers from "./admin/ManageUsers";
-import AdminMod from "./admin/AdminWalletMod";
 import ManageTransactions from "./admin/ManageTransactions";
 import ManageTickets from "./admin/ManageTickets";
 import AdminSignals from "./admin/AdminSignals";
@@ -103,8 +103,15 @@ function App() {
           <Route path="trade" element={<Trade />} />
           <Route path="trade/demo" element={<DemoTrade />} />
           <Route path="trade/live" element={<LiveTrade />} />
-          <Route path="trade/copy" element={<CopyTrade />} />
-          <Route path="request-signal" element={<RequestSignalCode />} />
+          {/* Copy trading is switched off in src/config/features.js; old links go to the trade menu */}
+          <Route
+            path="trade/copy"
+            element={COPY_TRADING_ENABLED ? <CopyTrade /> : <Navigate to="/dashboard/trade" replace />}
+          />
+          <Route
+            path="request-signal"
+            element={COPY_TRADING_ENABLED ? <RequestSignalCode /> : <Navigate to="/dashboard/trade" replace />}
+          />
         </Route>
 
         {/* DIRECT WALLET ROUTES */}
@@ -119,17 +126,25 @@ function App() {
         <Route
           path="/wallet/deposit"
           element={
-            <RequireUser>
-              <Deposit />
-            </RequireUser>
+            DEPOSITS_ENABLED ? (
+              <RequireUser>
+                <Deposit />
+              </RequireUser>
+            ) : (
+              <Navigate to="/wallet" replace />
+            )
           }
         />
         <Route
           path="/wallet/withdraw"
           element={
-            <RequireUser>
-              <Withdraw />
-            </RequireUser>
+            WITHDRAWALS_ENABLED ? (
+              <RequireUser>
+                <Withdraw />
+              </RequireUser>
+            ) : (
+              <Navigate to="/wallet" replace />
+            )
           }
         />
         <Route
@@ -156,11 +171,17 @@ function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<ManageUsers />} />
-          <Route path="mod" element={<AdminMod />} />
+          <Route path="mod" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="transactions" element={<ManageTransactions />} />
           <Route path="tickets" element={<ManageTickets />} />
-          <Route path="signals" element={<AdminSignals />} />
-          <Route path="signal-requests" element={<AdminSignalRequests />} />
+          <Route
+            path="signals"
+            element={COPY_TRADING_ENABLED ? <AdminSignals /> : <Navigate to="/admin/dashboard" replace />}
+          />
+          <Route
+            path="signal-requests"
+            element={COPY_TRADING_ENABLED ? <AdminSignalRequests /> : <Navigate to="/admin/dashboard" replace />}
+          />
         </Route>
       </Routes>
 

@@ -1,108 +1,66 @@
+/* Features: section header and four uniform cards */
+
 .features-section {
-  padding: 4rem 2rem;
-  background: #0a0f1e;
-  color: #fff;
-  text-align: center;
+  padding: var(--section-pad) 0;
+  border-top: 1px solid var(--border-color);
 }
 
-.features-title {
-  font-size: 2.5rem;
-  font-weight: bold;
-  margin-bottom: 2rem;
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #00d4ff, #0077ff);
-  background-clip: text;           /* Standard */
-  -webkit-background-clip: text;   /* Safari/Chrome */
-  -webkit-text-fill-color: transparent;
-  color: transparent;              /* Fallback */
+.features-head {
+  margin-bottom: 48px;
 }
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .feature-card {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 1rem;
-  padding: 2rem;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
+  padding: 28px 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease;
 }
 
 .feature-card:hover {
-  transform: translateY(-5px) scale(1.02);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-strong);
 }
 
 .feature-icon {
-  font-size: 2rem;
-  color: #00d4ff;
-  margin-bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-.feature-title {
-  font-size: 1.3rem;
+.feature-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
   font-weight: 600;
-  margin-bottom: 0.5rem;
+  color: var(--text-primary);
 }
 
-.feature-desc {
-  font-size: 1rem;
-  color: #d1d5db;
+.feature-card p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
-/* Restore the original colorful feature-card identity in native app mode too. */
-@media (max-width: 768px) {
-  body.cap-native.app-public-home .features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  body.cap-native.app-public-home .feature-card {
-    color: #ffffff !important;
-    border: 0 !important;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28) !important;
-  }
-
-  body.cap-native.app-public-home .feature-card:nth-child(1) {
-    background: linear-gradient(135deg, #00d4ff, #0077ff) !important;
-  }
-
-  body.cap-native.app-public-home .feature-card:nth-child(2) {
-    background: linear-gradient(135deg, #ff8a00, #e52e71) !important;
-  }
-
-  body.cap-native.app-public-home .feature-card:nth-child(3) {
-    background: linear-gradient(135deg, #42e695, #3bb2b8) !important;
-  }
-
-  body.cap-native.app-public-home .feature-card:nth-child(4) {
-    background: linear-gradient(135deg, #f7971e, #ffd200) !important;
-  }
-
-  body.cap-native.app-public-home .feature-icon,
-  body.cap-native.app-public-home .feature-card h3,
-  body.cap-native.app-public-home .feature-card p {
-    color: #ffffff !important;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.22);
-  }
-
-  body.cap-native.app-public-home .feature-card p {
-    opacity: 0.96;
+@media (max-width: 1024px) {
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Static feature cards: no load/reveal dependency and no movement on hover. */
-.feature-card {
-  opacity: 1 !important;
-  transform: none !important;
-  animation: none !important;
-}
-
-.feature-card:hover {
-  transform: none !important;
+@media (max-width: 560px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
 }

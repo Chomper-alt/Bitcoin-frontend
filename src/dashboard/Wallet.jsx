@@ -4,6 +4,7 @@ import { FaArrowDown, FaArrowUp, FaWallet } from "react-icons/fa";
 import api from "../utils/axiosInstance.js";
 import "./Wallet.css";
 import AppLoader from "../components/AppLoader";
+import { DEPOSITS_ENABLED, WITHDRAWALS_ENABLED } from "../config/features";
 
 const Wallet = () => {
   const [balance, setBalance] = useState(0);
@@ -46,29 +47,35 @@ const Wallet = () => {
 
         {error && <p className="wallet-error">{error}</p>}
 
-        <div className="wallet-actions" aria-label="Wallet actions">
-          <button
-            type="button"
-            className="wallet-action-pill deposit-action"
-            onClick={() => navigate("/wallet/deposit")}
-          >
-            <span className="wallet-action-icon" aria-hidden="true">
-              <FaArrowDown />
-            </span>
-            <span>Deposit</span>
-          </button>
+        {(DEPOSITS_ENABLED || WITHDRAWALS_ENABLED) && (
+          <div className="wallet-actions" aria-label="Wallet actions">
+            {DEPOSITS_ENABLED && (
+              <button
+                type="button"
+                className="wallet-action-pill deposit-action"
+                onClick={() => navigate("/wallet/deposit")}
+              >
+                <span className="wallet-action-icon" aria-hidden="true">
+                  <FaArrowDown />
+                </span>
+                <span>Deposit</span>
+              </button>
+            )}
 
-          <button
-            type="button"
-            className="wallet-action-pill withdraw-action"
-            onClick={() => navigate("/wallet/withdraw")}
-          >
-            <span className="wallet-action-icon" aria-hidden="true">
-              <FaArrowUp />
-            </span>
-            <span>Withdraw</span>
-          </button>
-        </div>
+            {WITHDRAWALS_ENABLED && (
+              <button
+                type="button"
+                className="wallet-action-pill withdraw-action"
+                onClick={() => navigate("/wallet/withdraw")}
+              >
+                <span className="wallet-action-icon" aria-hidden="true">
+                  <FaArrowUp />
+                </span>
+                <span>Withdraw</span>
+              </button>
+            )}
+          </div>
+        )}
       </header>
     </section>
   );
