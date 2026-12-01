@@ -65,11 +65,11 @@ const Hero = () => {
             prices taken from major exchanges in real time.
           </p>
           <div className="hero-actions">
-            <Link to="/register" className="mx-btn mx-btn-primary">
-              Create account <ArrowRight size={16} aria-hidden="true" />
+            <Link to="/dashboard/overview" className="mx-btn mx-btn-primary">
+              Open dashboard <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link to="/login" className="mx-btn mx-btn-secondary">
-              Log in
+            <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">
+              Try demo trading
             </Link>
           </div>
         </div>

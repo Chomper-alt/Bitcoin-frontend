@@ -8,8 +8,9 @@ const columns = [
   {
     title: "Account",
     links: [
-      { to: "/register", label: "Create account" },
-      { to: "/login", label: "Log in" },
+      { to: "/dashboard/overview", label: "Dashboard" },
+      { to: "/dashboard/trade", label: "Trade" },
+      { to: "/dashboard/settings", label: "Settings" },
     ],
   },
   {

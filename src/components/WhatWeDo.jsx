@@ -41,8 +41,8 @@ const WhatWeDo = () => {
             ))}
           </ul>
 
-          <Link to="/register" className="mx-btn mx-btn-primary">
-            Open an account
+          <Link to="/dashboard/trade/live" className="mx-btn mx-btn-primary">
+            Go to live trading
           </Link>
         </div>
 

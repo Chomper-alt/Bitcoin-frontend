@@ -64,12 +64,19 @@ function App() {
     <>
       <MobileAppBridge />
       <Routes>
-        {/* PUBLIC ROUTES WITH PERSISTENT NAVBAR */}
         {/* First page: name, Register and Log in only. The full home page is at /home. */}
         <Route path="/" element={<Landing />} />
 
         <Route element={<MainLayout />}>
-          <Route path="/home" element={<Home />} />
+          {/* Home is for signed-in users only; others are sent to log in. */}
+          <Route
+            path="/home"
+            element={
+              <RequireUser>
+                <Home />
+              </RequireUser>
+            }
+          />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/support" element={<Support />} />
           <Route path="/review" element={<Review />} />

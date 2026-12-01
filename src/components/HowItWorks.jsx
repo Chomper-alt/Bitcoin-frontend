@@ -27,8 +27,8 @@ export default function HowItWorks() {
             <span className="mx-eyebrow">How it works</span>
             <h2 className="mx-section-title">Start trading in three steps</h2>
           </div>
-          <Link to="/register" className="mx-btn mx-btn-secondary">
-            Get started
+          <Link to="/dashboard/trade" className="mx-btn mx-btn-secondary">
+            Start trading
           </Link>
         </div>
 
