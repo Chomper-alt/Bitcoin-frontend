@@ -17,8 +17,11 @@ export default defineConfig(({ mode }) => {
           target,
           changeOrigin: true,
           secure: target.startsWith("https"),
-          // The API only accepts its own site as an origin; present the dev server as that site.
-          headers: target.includes("metaxtrader.com") ? { origin: "https://metaxtrader.com" } : {},
+          // The API only accepts its own site as a browser origin. The proxy is a server-to-server
+          // call, so drop the browser's Origin header; the API accepts requests without one.
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => proxyReq.removeHeader("origin"));
+          },
         },
       },
     },

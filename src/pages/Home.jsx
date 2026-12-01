@@ -1,7 +1,7 @@
 import React from "react";
 import Hero from "../components/Hero";
 import Features from "../components/Features";
-import HowItWorks from "../components/HowItWorks";
+import AcademySection from "../components/AcademySection";
 import WhatWeDo from "../components/WhatWeDo";
 import JoinTheCommunity from "../components/JoinTheCommunity";
 import Footer from "../components/Footer";
@@ -14,7 +14,7 @@ const Home = () => {
         <div className="home-page-content">
           <Hero />
           <Features />
-          <HowItWorks />
+          <AcademySection />
           <WhatWeDo />
           <JoinTheCommunity />
         </div>

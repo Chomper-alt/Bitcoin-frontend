@@ -18,6 +18,8 @@ import ResetPassword from "./auth/ResetPassword";
 
 import DashboardLayout from "./pages/DashboardLayout";
 import Overview from "./dashboard/Overview";
+import { LearnBook, LearnChapter, LearnLibrary } from "./learn/Learn";
+import AcademyPlans from "./learn/AcademyPlans";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -107,6 +109,10 @@ function App() {
         >
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<Overview />} />
+          <Route path="learn" element={<LearnLibrary />} />
+          <Route path="learn/plans" element={<AcademyPlans />} />
+          <Route path="learn/:bookId" element={<LearnBook />} />
+          <Route path="learn/:bookId/:chapterSlug" element={<LearnChapter />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />

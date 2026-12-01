@@ -1,0 +1,208 @@
+/* Home page: Trading Academy section */
+
+.academy-section {
+  padding: var(--section-pad) 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.academy-section .mx-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.academy-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 32px;
+  align-items: end;
+  margin-bottom: 36px;
+}
+
+.academy-head-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.academy-head-side strong {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.academy-progress-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.academy-head-side .mx-btn {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.academy-books {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.academy-book {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease;
+}
+
+.academy-book:hover {
+  border-color: var(--border-strong);
+}
+
+.academy-book-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px 10px;
+  text-decoration: none;
+  color: var(--text-primary) !important;
+}
+
+.academy-book-num {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.academy-book-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.academy-book-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.academy-book-sub {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.academy-book-level {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+}
+
+.academy-book-level.beginner {
+  color: var(--up);
+  background: color-mix(in srgb, var(--up) 12%, transparent);
+}
+
+.academy-book-level.intermediate {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.academy-book-level.essential {
+  color: #d99a1e;
+  background: rgba(217, 154, 30, 0.14);
+}
+
+.academy-book-level.advanced {
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.14);
+}
+
+.academy-book-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 8px 18px 14px 56px;
+}
+
+.academy-book-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.academy-book-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+  overflow: hidden;
+}
+
+.academy-book-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.academy-book-pdf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary) !important;
+}
+
+.academy-book-pdf:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 860px) {
+  .academy-head {
+    grid-template-columns: 1fr;
+  }
+
+  .academy-books {
+    grid-template-columns: 1fr;
+  }
+}
+
+.academy-free-link {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent) !important;
+}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BarChart3,
+  BookOpen,
   Crown,
   FileText,
   Home,
@@ -30,6 +31,7 @@ const NAV_GROUPS = [
       { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
       { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
       { name: "Transactions", path: "/dashboard/transactions", icon: ReceiptText },
+      { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
     ],
   },
   {
@@ -60,6 +62,7 @@ const BOTTOM_ITEMS = [
 
 const PAGE_TITLES = [
   ["/dashboard/overview", "Overview"],
+  ["/dashboard/learn", "Trading Academy"],
   ["/dashboard/trade/demo", "Demo trading"],
   ["/dashboard/trade/live", "Live trading"],
   ["/dashboard/trade", "Trade"],
