@@ -1,0 +1,51 @@
+/* Minimal landing page: name and two actions, centred */
+
+.landing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+}
+
+.landing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.landing-logo {
+  height: 56px;
+  width: auto;
+  max-width: 260px;
+  object-fit: contain;
+  margin-bottom: 36px;
+}
+
+/* The logo already shows the name; keep the heading for screen readers only. */
+.landing-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.landing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.landing-actions .mx-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+}

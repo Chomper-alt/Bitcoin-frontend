@@ -119,7 +119,7 @@ const DashboardLayout = () => {
     >
       {/* Mobile top bar */}
       <header className="dashboard-mobile-topbar">
-        <Link to="/" className="mobile-logo dashboard-logo-link" aria-label="Meta X Broker home">
+        <Link to="/home" className="mobile-logo dashboard-logo-link" aria-label="Meta X Broker home">
           <img src={logoSrc} alt="Meta X Broker" className="dashboard-logo-img" />
         </Link>
         <span className="dashboard-mobile-title">{pageTitle}</span>
@@ -128,7 +128,7 @@ const DashboardLayout = () => {
       {sidebarOpen && <button className="sidebar-backdrop" onClick={closeSidebar} aria-label="Close menu" />}
 
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Dashboard menu">
-        <Link to="/" className="sidebar-brand" onClick={closeSidebar} aria-label="Meta X Broker home">
+        <Link to="/home" className="sidebar-brand" onClick={closeSidebar} aria-label="Meta X Broker home">
           <img src={logoSrc} alt="Meta X Broker" />
         </Link>
 
@@ -161,7 +161,7 @@ const DashboardLayout = () => {
       <div className="dashboard-main">
         <header className="dashboard-topbar">
           <h1 className="dashboard-page-title">{pageTitle}</h1>
-          <Link to="/" className="dashboard-home-link">
+          <Link to="/home" className="dashboard-home-link">
             <Home size={16} aria-hidden="true" />
             <span>Home</span>
           </Link>

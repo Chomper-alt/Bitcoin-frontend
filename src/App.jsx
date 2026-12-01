@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useUser } from "./contexts/UserContext";
 import { COPY_TRADING_ENABLED, DEPOSITS_ENABLED, WITHDRAWALS_ENABLED } from "./config/features";
 
+import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
 import Support from "./pages/Support";
@@ -64,8 +65,11 @@ function App() {
       <MobileAppBridge />
       <Routes>
         {/* PUBLIC ROUTES WITH PERSISTENT NAVBAR */}
+        {/* First page: name, Register and Log in only. The full home page is at /home. */}
+        <Route path="/" element={<Landing />} />
+
         <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/support" element={<Support />} />
           <Route path="/review" element={<Review />} />
@@ -75,11 +79,11 @@ function App() {
         {/* AUTH ROUTES */}
         <Route
           path="/login"
-          element={!user ? <Login /> : <Navigate to="/dashboard/overview" replace />}
+          element={!user ? <Login /> : <Navigate to="/home" replace />}
         />
         <Route
           path="/register"
-          element={!user ? <Register /> : <Navigate to="/dashboard/overview" replace />}
+          element={!user ? <Register /> : <Navigate to="/home" replace />}
         />
         <Route path="/logout" element={<Logout />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

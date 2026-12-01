@@ -21,7 +21,7 @@ const SiteHeader = () => {
     <header className={`site-header ${isLoggedIn ? "site-header-authenticated" : "site-header-guest"}`}>
       <div className="site-header-inner mx-container">
         <div className="logo">
-          <Link to="/" className="site-logo-brand" aria-label="Meta X Broker home">
+          <Link to="/home" className="site-logo-brand" aria-label="Meta X Broker home">
             <img src={logoSrc} alt="Meta X Broker" className="site-logo-img" />
           </Link>
         </div>

@@ -86,7 +86,7 @@ const Register = () => {
       }
 
       setUser({ ...fullUser, token });
-      navigate("/dashboard/overview");
+      navigate("/home");
     } catch (err) {
       console.error("❌ Register Error:", err);
       setError(err?.response?.data?.message || err?.message || "Registration failed");

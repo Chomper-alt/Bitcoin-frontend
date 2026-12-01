@@ -89,7 +89,7 @@ const Login = () => {
 
       console.log("FULL USER:", finalUser);
 
-      navigate("/dashboard");
+      navigate("/home");
     } catch (err) {
       console.error("Login failed:", err);
       setError(
