@@ -105,11 +105,11 @@
 }
 
 .form-card p a {
-  color: #000;
-  font-weight: bold;
-  text-decoration: underline;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .form-card p a:hover {
-  opacity: 0.8;
+  text-decoration: underline;
 }

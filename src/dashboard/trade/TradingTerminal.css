@@ -1,0 +1,710 @@
+/* =========================================================
+   Trading terminal: shared layout for live and demo trading.
+   Top bar, chart + side panel, history sheet.
+   ========================================================= */
+
+.tt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+/* ---------- Top bar ---------- */
+.tt-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 12px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.tt-market {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tt-market-select {
+  min-height: 38px;
+  padding: 0 32px 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tt-market-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.tt-market-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.tt-market-name strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tt-market-name span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tt-price {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.tt-price strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-price span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-left: auto;
+}
+
+.tt-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.tt-stat small {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.tt-stat b {
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tt-icon-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* ---------- Body ---------- */
+.tt-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 12px;
+  align-items: start;
+}
+
+.tt-panel,
+.tt-chart {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.tt-chart {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.tt-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tt-chart-head b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tt-chart-frame {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 62vh, 620px);
+  border: 0;
+}
+
+.tt-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tt-panel {
+  padding: 16px;
+}
+
+.tt-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tt-panel-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.tt-panel-head small {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Ticket ---------- */
+.tt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tt-field > span {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tt-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: var(--accent) !important;
+}
+
+.tt-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tt-segment {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+}
+
+.tt-chip,
+.tt-segment button {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.tt-segment button {
+  border-color: transparent;
+  border-radius: 4px;
+}
+
+.tt-chip:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.tt-chip.active,
+.tt-segment button.active {
+  color: var(--text-primary);
+  background: var(--card-bg-strong);
+  border-color: var(--border-strong);
+}
+
+.tt-segment button.active {
+  box-shadow: 0 1px 2px var(--shadow-color);
+}
+
+.tt-chip:disabled,
+.tt-segment button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tt-trade-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tt-buy,
+.tt-sell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.tt-buy small,
+.tt-sell small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.tt-buy {
+  background: var(--up);
+}
+
+.tt-sell {
+  background: var(--down);
+}
+
+.tt-buy:hover:not(:disabled),
+.tt-sell:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.tt-buy:disabled,
+.tt-sell:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.tt-note {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---------- Position ---------- */
+.tt-side-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tt-side-badge.buy {
+  color: var(--up);
+  background: color-mix(in srgb, var(--up) 12%, transparent);
+}
+
+.tt-side-badge.sell {
+  color: var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+}
+
+.tt-kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  margin: 0;
+}
+
+.tt-kv div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tt-kv dt {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tt-kv dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-timer {
+  margin-top: 14px;
+}
+
+.tt-timer-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.tt-timer-labels b {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-timer-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+  overflow: hidden;
+}
+
+.tt-timer-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+
+.tt-close-btn {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tt-close-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.tt-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.tt-up {
+  color: var(--up) !important;
+}
+
+.tt-down {
+  color: var(--down) !important;
+}
+
+/* Indicator toggles (demo) */
+.tt-toggles {
+  display: flex;
+  gap: 6px;
+}
+
+.tt-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tt-toggle.active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: var(--accent-soft);
+}
+
+.tt-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 62vh, 620px);
+}
+
+/* ---------- History sheet ---------- */
+.tt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tt-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.tt-modal-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  height: 100%;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--border-color);
+  box-shadow: -20px 0 50px var(--shadow-color);
+}
+
+.tt-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tt-modal-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tt-modal-head small {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.tt-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.tt-modal-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.tt-history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tt-history-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.tt-history-result {
+  text-align: right;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-history-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-history-meta.right {
+  text-align: right;
+}
+
+.tt-history-empty {
+  margin: 0;
+  padding: 28px 20px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .tt-body {
+    grid-template-columns: 1fr;
+  }
+
+  .tt-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 768px) {
+  .tt {
+    gap: 10px;
+  }
+
+  .tt-bar {
+    padding: 12px;
+    gap: 10px 16px;
+  }
+
+  .tt-stats {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .tt-actions {
+    margin-left: auto;
+  }
+
+  .tt-icon-btn span {
+    display: none;
+  }
+
+  .tt-chart-frame,
+  .tt-canvas {
+    height: min(380px, 52vh) !important;
+  }
+
+  .tt-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Demo chart toolbar, overlay and feed status ---------- */
+.tt-chart-toolbar {
+  flex-wrap: wrap;
+}
+
+.tt-intervals {
+  min-width: 200px;
+}
+
+.tt-intervals button {
+  min-height: 28px;
+}
+
+.tt-chart-area {
+  position: relative;
+}
+
+.tt-chart-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5; /* above the chart's canvas layers */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+}
+
+.tt-chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.tt-feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--up);
+}
+
+.tt-feed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tt-feed.simulated {
+  color: var(--accent);
+}
+
+.tt-error {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--down);
+}

@@ -1,18 +1,32 @@
 // src/dashboard/trade/LiveTrade.jsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Activity, BarChart3, BookOpen, LogOut, TrendingDown, TrendingUp, Wallet, X } from "lucide-react";
+import { History, LogOut, TrendingDown, TrendingUp, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useAuth } from "../../contexts/AuthContext";
-import "./LiveTrade.css";
+import "./TradingTerminal.css";
 
 const safeNumber = (value, fallback = 0) => {
   const next = Number(value);
   return Number.isFinite(next) ? next : fallback;
 };
 
-const formatMoney = (value) => safeNumber(value).toFixed(2);
+const formatMoney = (value) =>
+  safeNumber(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const DURATIONS = [
+  { value: 60, label: "1m" },
+  { value: 300, label: "5m" },
+  { value: 900, label: "15m" },
+];
+
+const PAIRS = [
+  { value: "BINANCE:BTCUSDT", label: "BTC/USDT" },
+  { value: "BINANCE:ETHUSDT", label: "ETH/USDT" },
+  { value: "BINANCE:BNBUSDT", label: "BNB/USDT" },
+  { value: "BINANCE:SOLUSDT", label: "SOL/USDT" },
+];
 
 const pairLabel = (pair = "BINANCE:BTCUSDT") => pair.replace("BINANCE:", "").replace("USDT", "/USDT");
 
@@ -116,8 +130,6 @@ export default function LiveTrade() {
     fetchBalance();
     fetchTrades();
   }, [fetchBalance, fetchTrades]);
-
-  const cleanSymbol = useCallback((pair = selectedPair) => pair.replace("BINANCE:", ""), [selectedPair]);
 
   const applyMarketPrice = useCallback((value) => {
     const fallback = marketPriceRef.current || getPairMeta(selectedPair).fallback;
@@ -312,7 +324,7 @@ export default function LiveTrade() {
   const closeTrade = async () => settleTrade(activeTradeRef.current, { closePrice: getSafeTradePrice(activeTradeRef.current?.pair ? `BINANCE:${activeTradeRef.current.pair}` : selectedPair) });
 
   const buildTVSrc = () =>
-    `https://s.tradingview.com/widgetembed/?symbol=${selectedPair}&interval=${timeframe}&theme=${theme}&style=1&toolbarbg=0f0f0f`;
+    `https://s.tradingview.com/widgetembed/?symbol=${selectedPair}&interval=${timeframe}&theme=${theme}&style=1&toolbarbg=${theme === "light" ? "ffffff" : "111823"}`;
 
   const closedTrades = useMemo(() => history.filter((item) => item.status === "closed"), [history]);
   const totalPnl = useMemo(
@@ -323,162 +335,240 @@ export default function LiveTrade() {
   const selectedLabel = pairLabel(selectedPair);
   const changeDirection = safeNumber(marketStats.change) >= 0 ? "up" : "down";
 
+  // Estimate only: the server settles the trade at its own market price when it closes.
+  const activeEntry = safeNumber(activeTrade?.openPrice);
+  const activeIsSell = String(activeTrade?.direction || "").toLowerCase() === "sell";
+  const estimatedPnl =
+    activeTrade && activeEntry > 0
+      ? ((activeIsSell ? activeEntry - marketPrice : marketPrice - activeEntry) / activeEntry) * safeNumber(activeTrade.capital)
+      : 0;
+  const totalDuration = safeNumber(activeTrade?.duration, 60) || 60;
+  const timePercent = activeTrade ? Math.max(0, Math.min(100, (safeNumber(timeLeft) / totalDuration) * 100)) : 0;
+  const formatClock = (seconds) => {
+    const secs = Math.max(0, Math.floor(safeNumber(seconds)));
+    return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  };
+  const signedMoney = (value) => `${safeNumber(value) >= 0 ? "+" : "-"}$${formatMoney(Math.abs(safeNumber(value)))}`;
+  const tradeLocked = !!activeTrade;
+
   return (
-    <div className="live-trade live-terminal-v2">
-      <header className="live-terminal-head">
-        <div className="live-account-card">
-          <div className="live-account-topline">
-            <span className="live-eyebrow">Live Account</span>
-            <button className="exit-trade-btn" onClick={() => navigate("/dashboard/trade")} aria-label="Exit live trading">
-              <LogOut size={17} aria-hidden="true" />
-              <span>Exit</span>
-            </button>
-          </div>
-
-          <div className="live-balance-main">
-            <Wallet size={22} aria-hidden="true" />
-            <div>
-              <small>Available Balance</small>
-              <strong>${formatMoney(walletBalance)}</strong>
-            </div>
-          </div>
-
-          <div className="live-account-metrics">
-            <div>
-              <small>Open Exposure</small>
-              <b>${formatMoney(activeExposure)}</b>
-            </div>
-            <div>
-              <small>Closed P/L</small>
-              <b className={totalPnl >= 0 ? "profit" : "loss"}>${formatMoney(totalPnl)}</b>
-            </div>
-            <button className="live-history-icon" type="button" onClick={() => setShowHistory(true)} aria-label="Open live trade history">
-              <BookOpen size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <div className="live-market-card live-market-compact">
-          <div className="pair-selector live-pair-selector">
-            <label htmlFor="live-pair">Market</label>
-            <select id="live-pair" value={selectedPair} onChange={(e) => setSelectedPair(e.target.value)} disabled={!!activeTrade}>
-              <option value="BINANCE:BTCUSDT">BTC/USDT</option>
-              <option value="BINANCE:ETHUSDT">ETH/USDT</option>
-              <option value="BINANCE:BNBUSDT">BNB/USDT</option>
-              <option value="BINANCE:SOLUSDT">SOL/USDT</option>
-            </select>
-          </div>
-          <div className="live-market-mini">
-            <span className={changeDirection === "up" ? "profit" : "loss"}>
-              {changeDirection === "up" ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-              {formatMoney(marketStats.change)} ({safeNumber(marketStats.changePercent).toFixed(2)}%)
+    <div className="tt live-trade">
+      <header className="tt-bar">
+        <div className="tt-market">
+          <select
+            id="live-pair"
+            className="tt-market-select"
+            aria-label="Market"
+            value={selectedPair}
+            onChange={(e) => setSelectedPair(e.target.value)}
+            disabled={tradeLocked}
+          >
+            {PAIRS.map((p) => (
+              <option key={p.value} value={p.value}>{p.label}</option>
+            ))}
+          </select>
+          <div className="tt-price">
+            <strong>${formatMoney(marketPrice)}</strong>
+            <span className={changeDirection === "up" ? "tt-up" : "tt-down"}>
+              {changeDirection === "up" ? <TrendingUp size={13} aria-hidden="true" /> : <TrendingDown size={13} aria-hidden="true" />}
+              {safeNumber(marketStats.changePercent) >= 0 ? "+" : ""}
+              {safeNumber(marketStats.changePercent).toFixed(2)}%
             </span>
           </div>
         </div>
+
+        <div className="tt-stats">
+          <div className="tt-stat">
+            <small>Available balance</small>
+            <b>${formatMoney(walletBalance)}</b>
+          </div>
+          <div className="tt-stat">
+            <small>In open trade</small>
+            <b>${formatMoney(activeExposure)}</b>
+          </div>
+          <div className="tt-stat">
+            <small>Closed P/L</small>
+            <b className={totalPnl >= 0 ? "tt-up" : "tt-down"}>{signedMoney(totalPnl)}</b>
+          </div>
+        </div>
+
+        <div className="tt-actions">
+          <button className="tt-icon-btn" type="button" onClick={() => setShowHistory(true)} aria-label="Open live trade history">
+            <History size={16} aria-hidden="true" />
+            <span>History</span>
+          </button>
+          <button className="tt-icon-btn" type="button" onClick={() => navigate("/dashboard/trade")} aria-label="Exit live trading">
+            <LogOut size={16} aria-hidden="true" />
+            <span>Exit</span>
+          </button>
+        </div>
       </header>
 
-      <section className="chart-wrapper live-chart-card" aria-label="Live TradingView chart">
-        <div className="live-chart-head">
-          <span><BarChart3 size={16} /> TradingView Chart</span>
-          <b>{selectedLabel}</b>
-        </div>
-        <iframe title="tradingview" src={buildTVSrc()} className="chart-frame" frameBorder="0" scrolling="no" />
-      </section>
-
-      <section className="trade-controls live-ticket-card" aria-label="Live trade ticket">
-        <div className="live-ticket-head">
-          <span>Trade Ticket</span>
-          <small>{activeTrade ? "Close active trade first" : "Ready"}</small>
-        </div>
-
-        <div className="live-ticket-grid">
-          <label>
-            <span>Amount</span>
-            <input type="number" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} placeholder="Amount (USD)" />
-          </label>
-          <label>
-            <span>Duration</span>
-            <select value={tradeDuration} onChange={(e) => setTradeDuration(parseInt(e.target.value, 10))}>
-              <option value={60}>1m</option>
-              <option value={300}>5m</option>
-              <option value={900}>15m</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="live-quick-amounts" aria-label="Quick trade amounts">
-          {[100, 500, 1000, 5000].map((amount) => (
-            <button type="button" key={amount} onClick={() => setTradeAmount(amount)} disabled={!!activeTrade}>${amount}</button>
-          ))}
-          <button type="button" onClick={() => setTradeAmount(Math.max(0, Math.floor(walletBalance)))} disabled={!!activeTrade}>MAX</button>
-        </div>
-
-        <div className="live-action-buttons">
-          <button className="buy-btn" onClick={() => placeTrade("buy")} disabled={!!activeTrade}>
-            <Activity size={16} /> Buy
-          </button>
-          <button className="sell-btn" onClick={() => placeTrade("sell")} disabled={!!activeTrade}>
-            <Activity size={16} /> Sell
-          </button>
-        </div>
-      </section>
-
-      {activeTrade ? (
-        <section className="active-trade live-position-card">
-          <div className="live-position-head">
-            <span>Open Position</span>
-            <b className={String(activeTrade.direction || "").toLowerCase() === "buy" ? "profit" : "loss"}>
-              {String(activeTrade.direction || "").toUpperCase()} {activeTrade.pair}
-            </b>
+      <div className="tt-body">
+        <section className="tt-chart" aria-label="Live TradingView chart">
+          <div className="tt-chart-head">
+            <span><b>{selectedLabel}</b> · TradingView</span>
+            <span>Live market</span>
           </div>
-          <div className="live-position-grid">
-            <div><small>Entry</small><b>${formatMoney(activeTrade.openPrice)}</b></div>
-            <div><small>Current</small><b>${formatMoney(marketPrice)}</b></div>
-            <div><small>Amount</small><b>${formatMoney(activeTrade.capital)}</b></div>
-            <div><small>Time Left</small><b>{timeLeft ?? 0}s</b></div>
-          </div>
-          <button className="live-close-position" onClick={closeTrade} disabled={isClosingRef.current}>Close Trade</button>
+          <iframe title="TradingView chart" src={buildTVSrc()} className="tt-chart-frame" frameBorder="0" scrolling="no" />
         </section>
-      ) : (
-        <section className="live-empty-position">
-          <span>No open position</span>
-          <small>Choose amount, duration, then Buy or Sell.</small>
-        </section>
-      )}
+
+        <aside className="tt-side">
+          <section className="tt-panel" aria-label="Order ticket">
+            <div className="tt-panel-head">
+              <h3>New trade</h3>
+              <small>{tradeLocked ? "One trade at a time" : selectedLabel}</small>
+            </div>
+
+            <label className="tt-field">
+              <span>Amount (USD)</span>
+              <input
+                className="tt-input"
+                type="number"
+                min="0"
+                inputMode="decimal"
+                value={tradeAmount || ""}
+                onChange={(e) => setTradeAmount(e.target.value)}
+                placeholder="0.00"
+                disabled={tradeLocked}
+              />
+            </label>
+
+            <div className="tt-chips tt-field" aria-label="Quick amounts">
+              {[100, 500, 1000, 5000].map((amount) => (
+                <button
+                  type="button"
+                  key={amount}
+                  className={`tt-chip ${safeNumber(tradeAmount) === amount ? "active" : ""}`}
+                  onClick={() => setTradeAmount(amount)}
+                  disabled={tradeLocked}
+                >
+                  {amount >= 1000 ? `${amount / 1000}k` : amount}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="tt-chip"
+                onClick={() => setTradeAmount(Math.max(0, Math.floor(walletBalance)))}
+                disabled={tradeLocked}
+              >
+                Max
+              </button>
+            </div>
+
+            <div className="tt-field">
+              <span>Duration</span>
+              <div className="tt-segment" role="radiogroup" aria-label="Duration">
+                {DURATIONS.map((d) => (
+                  <button
+                    type="button"
+                    key={d.value}
+                    role="radio"
+                    aria-checked={tradeDuration === d.value}
+                    className={tradeDuration === d.value ? "active" : ""}
+                    onClick={() => setTradeDuration(d.value)}
+                    disabled={tradeLocked}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tt-trade-buttons">
+              <button type="button" className="tt-buy" onClick={() => placeTrade("buy")} disabled={tradeLocked}>
+                Buy
+                <small>Price goes up</small>
+              </button>
+              <button type="button" className="tt-sell" onClick={() => placeTrade("sell")} disabled={tradeLocked}>
+                Sell
+                <small>Price goes down</small>
+              </button>
+            </div>
+
+            <p className="tt-note">
+              Trades open and close at the live market price on our servers. Profit or loss moves with the price,
+              and you can lose the amount you trade.
+            </p>
+          </section>
+
+          <section className="tt-panel" aria-label="Open position">
+            <div className="tt-panel-head">
+              <h3>Open position</h3>
+              {activeTrade && (
+                <span className={`tt-side-badge ${activeIsSell ? "sell" : "buy"}`}>
+                  {activeIsSell ? "SELL" : "BUY"} {pairLabel(`BINANCE:${activeTrade.pair}`)}
+                </span>
+              )}
+            </div>
+            {activeTrade ? (
+              <>
+                <dl className="tt-kv">
+                  <div><dt>Amount</dt><dd>${formatMoney(activeTrade.capital)}</dd></div>
+                  <div><dt>Entry</dt><dd>${formatMoney(activeTrade.openPrice)}</dd></div>
+                  <div><dt>Current</dt><dd>${formatMoney(marketPrice)}</dd></div>
+                  <div>
+                    <dt>Est. P/L</dt>
+                    <dd className={estimatedPnl >= 0 ? "tt-up" : "tt-down"}>{signedMoney(estimatedPnl)}</dd>
+                  </div>
+                </dl>
+                <div className="tt-timer">
+                  <div className="tt-timer-labels">
+                    <span>Closes in</span>
+                    <b>{formatClock(timeLeft)}</b>
+                  </div>
+                  <div className="tt-timer-bar"><span style={{ width: `${timePercent}%` }} /></div>
+                </div>
+                <button type="button" className="tt-close-btn" onClick={closeTrade} disabled={isClosingRef.current}>
+                  Close now
+                </button>
+              </>
+            ) : (
+              <p className="tt-empty">No open position. Choose an amount and duration, then buy or sell.</p>
+            )}
+          </section>
+        </aside>
+      </div>
 
       {showHistory && (
-        <div className="live-history-modal" role="dialog" aria-modal="true" aria-label="Live trade history">
-          <button className="live-history-backdrop" type="button" aria-label="Close history" onClick={() => setShowHistory(false)} />
-          <div className="live-history-sheet">
-            <div className="live-history-sheet-head">
+        <div className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="live-history-title">
+          <button className="tt-modal-backdrop" type="button" aria-label="Close history" onClick={() => setShowHistory(false)} />
+          <div className="tt-modal-sheet">
+            <div className="tt-modal-head">
               <div>
-                <span>Live History</span>
-                <small>{history.length} trades</small>
+                <h3 id="live-history-title">Live trade history</h3>
+                <small>{history.length} trade{history.length === 1 ? "" : "s"}</small>
               </div>
-              <button type="button" onClick={() => setShowHistory(false)} aria-label="Close live trade history">
+              <button type="button" className="tt-modal-close" onClick={() => setShowHistory(false)} aria-label="Close live trade history">
                 <X size={18} />
               </button>
             </div>
-            <div className="live-history-list">
+            <div className="tt-modal-body">
               {history.length === 0 ? (
-                <div className="live-history-empty">No live trades yet.</div>
+                <p className="tt-history-empty">No live trades yet.</p>
               ) : (
                 history.map((h) => {
                   const isClosed = h.status === "closed";
-                  const isProfit = h.result === "WIN" || safeNumber(h.profitLoss) >= 0;
+                  const pnl = safeNumber(h.profitLoss);
+                  const side = String(h.direction || "").toLowerCase() === "sell" ? "sell" : "buy";
                   return (
-                    <article key={h._id} className={`live-history-card ${isClosed ? (isProfit ? "green" : "red") : ""}`}>
-                      <div className="live-card-top">
-                        <strong>{h.pair}</strong>
-                        <span>{isClosed ? h.result : "OPEN"}</span>
+                    <div key={h._id} className="tt-history-row">
+                      <div className="tt-history-main">
+                        <span className={`tt-side-badge ${side}`}>{side.toUpperCase()}</span>
+                        {pairLabel(`BINANCE:${h.pair}`)}
                       </div>
-                      <div className="live-card-grid">
-                        <div><small>Side</small><b>{String(h.direction || "").toUpperCase()}</b></div>
-                        <div><small>Size</small><b>${formatMoney(h.capital)}</b></div>
-                        <div><small>Entry</small><b>${formatMoney(h.openPrice)}</b></div>
-                        <div><small>PnL</small><b className={isClosed ? (isProfit ? "profit" : "loss") : ""}>{isClosed ? formatMoney(h.profitLoss) : "—"}</b></div>
+                      <div className={`tt-history-result ${isClosed ? (pnl >= 0 ? "tt-up" : "tt-down") : ""}`}>
+                        {isClosed ? signedMoney(pnl) : "Open"}
                       </div>
-                    </article>
+                      <div className="tt-history-meta">
+                        ${formatMoney(h.capital)} · ${formatMoney(h.openPrice)} → {isClosed ? `$${formatMoney(h.closePrice)}` : "—"}
+                      </div>
+                      <div className="tt-history-meta right">
+                        {h.createdAt
+                          ? new Date(h.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+                          : ""}
+                      </div>
+                    </div>
                   );
                 })
               )}

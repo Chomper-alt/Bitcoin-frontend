@@ -1,605 +1,496 @@
-import React, { useEffect, useRef, useState } from "react";
+// src/dashboard/trade/DemoTrade.jsx
+// Demo (practice) trading on a simulated market, with a practice balance kept in this browser.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, FlaskConical, LogOut, RotateCcw, Timer, TrendingUp, Waves, X } from "lucide-react";
-import { GiNotebook } from "react-icons/gi";
-import "./DemoTrade.css";
+import { Activity, BarChart3, History, LogOut, RefreshCw, RotateCcw, TrendingDown, TrendingUp, Waves, X } from "lucide-react";
+import { useTheme } from "../../contexts/ThemeContext";
+import DemoChart from "./DemoChart";
+import { CHART_INTERVALS, DEMO_PAIRS, fetchCandles, mergeCandles } from "./marketData";
+import "./TradingTerminal.css";
+
+const STARTING_BALANCE = 10000;
+const POLL_MS = 1000; // simulated prices move every second
+const QUICK_AMOUNTS = [100, 500, 1000, 5000];
+const DEMO_DURATIONS = [
+  { value: 30, label: "30s" },
+  { value: 60, label: "1m" },
+  { value: 300, label: "5m" },
+  { value: 900, label: "15m" },
+];
+
+const formatMoney = (value) =>
+  Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signedMoney = (value) => `${Number(value) >= 0 ? "+" : "-"}$${formatMoney(Math.abs(Number(value) || 0))}`;
+const formatClock = (seconds) => {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+const loadBalance = () => {
+  const stored = parseFloat(localStorage.getItem("demoBalance"));
+  return Number.isFinite(stored) ? stored : STARTING_BALANCE;
+};
 
 export default function DemoTrade() {
-  const canvasRef = useRef(null);
   const navigate = useNavigate();
+  const { theme } = useTheme();
 
-  // === STATE ===
-  const [data, setData] = useState([]);
-  const [balance, setBalance] = useState(() => {
-    return parseFloat(localStorage.getItem("demoBalance")) || 10000;
-  });
+  // Market
+  const [pairId, setPairId] = useState(DEMO_PAIRS[0].id);
+  const [intervalId, setIntervalId] = useState("1m");
+  const [candles, setCandles] = useState([]);
+  const [feed, setFeed] = useState({ status: "loading", source: "", updatedAt: 0, error: "" });
+  const [reloadKey, setReloadKey] = useState(0);
+  const candlesRef = useRef([]);
+
+  // Account and trades
+  const [balance, setBalance] = useState(loadBalance);
   const [activeTrade, setActiveTrade] = useState(null);
   const [history, setHistory] = useState([]);
-  const [trades, setTrades] = useState([]);
   const [countdown, setCountdown] = useState(null);
+  const [tradeAmount, setTradeAmount] = useState("");
+  const [tradeDuration, setTradeDuration] = useState(60);
+  const [ticketError, setTicketError] = useState("");
   const [showHistory, setShowHistory] = useState(false);
-  const dataRef = useRef([]);
   const activeTradeRef = useRef(null);
 
-  // User input
-  const [tradeAmount, setTradeAmount] = useState("");
-  const [tradeDuration, setTradeDuration] = useState("5");
-  const [selectedSide, setSelectedSide] = useState("BUY");
-
-  // Toggles
+  // Indicators
   const [showEMA, setShowEMA] = useState(true);
   const [showRSI, setShowRSI] = useState(true);
   const [showVolume, setShowVolume] = useState(true);
 
-  // Reset balance
-  const resetBalance = () => {
-    setBalance(10000);
-    localStorage.setItem("demoBalance", 10000);
-  };
+  const pair = DEMO_PAIRS.find((p) => p.id === pairId) || DEMO_PAIRS[0];
+  const latestPrice = candles[candles.length - 1]?.close ?? 0;
+  const tradeLocked = Boolean(activeTrade);
 
-  // === Candle generator ===
-  const generateCandle = (prevClose) => {
-    const high = 120000;
-    const low = 100000;
-    const close = prevClose + (Math.random() - 0.5) * 500;
-    return {
-      open: prevClose,
-      close: Math.min(Math.max(close, low), high),
-      high: Math.min(Math.max(close + Math.random() * 200, low), high),
-      low: Math.min(Math.max(close - Math.random() * 200, low), high),
-      volume: Math.random() * 1000,
-    };
-  };
+  useEffect(() => {
+    localStorage.setItem("demoBalance", String(balance));
+  }, [balance]);
 
-  // === RSI calc ===
-  const calculateRSI = (candles, period = 14) => {
-    if (candles.length < period) return [];
-    const rsi = [];
-    for (let i = period; i < candles.length; i++) {
-      let gains = 0,
-        losses = 0;
-      for (let j = i - period; j < i; j++) {
-        const diff = candles[j + 1].close - candles[j].close;
-        if (diff >= 0) gains += diff;
-        else losses -= diff;
+  // Full history on market/interval change, then poll for the latest candles.
+  useEffect(() => {
+    let active = true;
+    setCandles([]);
+    candlesRef.current = [];
+    setFeed({ status: "loading", source: "", updatedAt: 0, error: "" });
+
+    const load = async () => {
+      try {
+        const { candles: rows, source } = await fetchCandles(pairId, intervalId, 300);
+        if (!active) return;
+        candlesRef.current = rows;
+        setCandles(rows);
+        setFeed({ status: "live", source, updatedAt: Date.now(), error: "" });
+      } catch (err) {
+        if (active) setFeed({ status: "error", source: "", updatedAt: 0, error: err.message });
       }
-      const rs = gains / (losses || 1);
-      rsi.push(100 - 100 / (1 + rs));
-    }
-    return rsi;
-  };
+    };
 
-  // === EMA calc ===
-  const calculateEMA = (candles, period = 9) => {
-    if (candles.length < period) return [];
-    let k = 2 / (period + 1);
-    let emaArray = [];
-    let ema = candles[0].close;
-    candles.forEach((candle) => {
-      ema = candle.close * k + ema * (1 - k);
-      emaArray.push(ema);
-    });
-    return emaArray;
-  };
+    const poll = async () => {
+      if (!candlesRef.current.length) return;
+      try {
+        const { candles: rows, source } = await fetchCandles(pairId, intervalId, 3);
+        if (!active) return;
+        const merged = mergeCandles(candlesRef.current, rows);
+        candlesRef.current = merged;
+        setCandles(merged);
+        setFeed({ status: "live", source, updatedAt: Date.now(), error: "" });
+      } catch {
+        /* keep the last prices; the stale badge shows after 30s */
+      }
+    };
 
-  const latestPrice = data[data.length - 1]?.close ?? 0;
-  const startingBalance = 10000;
-  const profitLoss = Number(balance || 0) - startingBalance;
-  const profitPercent = startingBalance > 0 ? (profitLoss / startingBalance) * 100 : 0;
-  const activePnL = activeTrade
-    ? ((activeTrade.type === "BUY" ? latestPrice - activeTrade.entryPrice : activeTrade.entryPrice - latestPrice) / Math.max(activeTrade.entryPrice, 1)) * activeTrade.amount
-    : 0;
+    load();
+    const timer = window.setInterval(poll, POLL_MS);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [pairId, intervalId, reloadKey]);
 
-  const quickAmounts = [100, 500, 1000, 5000];
+  // Settle at the latest real price, in proportion to the move (same as live trades).
+  const resolveTrade = useCallback((trade) => {
+    const rows = candlesRef.current;
+    const exitPrice = rows[rows.length - 1]?.close ?? trade.entryPrice;
+    const move = trade.type === "BUY" ? exitPrice - trade.entryPrice : trade.entryPrice - exitPrice;
+    const raw = (move / trade.entryPrice) * trade.amount;
+    const result = Math.round(Math.max(raw, -trade.amount) * 100) / 100;
 
-  // === Place Trade ===
-  const placeTrade = (type = selectedSide) => {
+    setBalance((prev) => Math.max(0, Math.round((Number(prev || 0) + result) * 100) / 100));
+    setHistory((prev) => [...prev, { ...trade, exitPrice, result, closedAt: Date.now() }]);
+    activeTradeRef.current = null;
+    setActiveTrade(null);
+    setCountdown(null);
+  }, []);
+
+  // Countdown for the open trade.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const trade = activeTradeRef.current;
+      if (!trade) return;
+      const remaining = Math.max(0, Math.ceil((trade.expiresAt - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (remaining <= 0) resolveTrade(trade);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [resolveTrade]);
+
+  const placeTrade = (type) => {
     const amount = Number(tradeAmount);
-    const duration = Number(tradeDuration);
-    const latestData = dataRef.current;
-    const currentCandle = latestData[latestData.length - 1];
-
-    if (!amount || amount <= 0 || !duration || !currentCandle) return;
+    setTicketError("");
     if (activeTradeRef.current) return;
+    if (!amount || amount <= 0) return setTicketError("Enter an amount to trade.");
+    if (amount > balance) return setTicketError("Amount is more than your demo balance.");
+    if (feed.status !== "live" || !latestPrice) return setTicketError("Waiting for prices.");
 
     const trade = {
       id: `${Date.now()}-${type}`,
       type,
+      pair: pair.label,
       amount,
-      entryPrice: currentCandle.close,
-      startIndex: latestData.length - 1,
-      expiresAt: Date.now() + duration * 1000,
+      duration: tradeDuration,
+      entryPrice: latestPrice,
+      entryTime: candlesRef.current[candlesRef.current.length - 1]?.time,
+      expiresAt: Date.now() + tradeDuration * 1000,
     };
-
     activeTradeRef.current = trade;
     setActiveTrade(trade);
-    setCountdown(duration);
-    setTrades((prev) => [...prev, trade]);
+    setCountdown(tradeDuration);
   };
 
-  const resolveTrade = (trade) => {
-    if (!trade) return;
-
-    const latestData = dataRef.current;
-    const exitPrice = latestData[latestData.length - 1]?.close ?? trade.entryPrice;
-    const won =
-      (trade.type === "BUY" && exitPrice > trade.entryPrice) ||
-      (trade.type === "SELL" && exitPrice < trade.entryPrice);
-    const result = won ? trade.amount : -trade.amount;
-
-    setBalance((prev) => Math.max(0, Number(prev || 0) + result));
-    setHistory((prev) => [...prev, { ...trade, exitPrice, result }]);
-    setActiveTrade(null);
-    activeTradeRef.current = null;
-    setCountdown(null);
+  const resetBalance = () => {
+    setBalance(STARTING_BALANCE);
+    setHistory([]);
   };
 
-  // === Countdown + Resolve Trade ===
-  useEffect(() => {
-    if (!activeTrade) {
-      setCountdown(null);
-      return undefined;
-    }
+  // Derived figures
+  const profitLoss = balance - STARTING_BALANCE;
+  const profitPercent = (profitLoss / STARTING_BALANCE) * 100;
+  const activePnL = activeTrade
+    ? Math.max(
+        ((activeTrade.type === "BUY" ? latestPrice - activeTrade.entryPrice : activeTrade.entryPrice - latestPrice) /
+          activeTrade.entryPrice) *
+          activeTrade.amount,
+        -activeTrade.amount
+      )
+    : 0;
+  const timePercent = activeTrade ? Math.max(0, Math.min(100, ((countdown ?? 0) / activeTrade.duration) * 100)) : 0;
+  const firstVisible = candles[0]?.close ?? 0;
+  const rangeChange = firstVisible > 0 ? ((latestPrice - firstVisible) / firstVisible) * 100 : 0;
+  const intervalLabel = CHART_INTERVALS.find((i) => i.id === intervalId)?.label || intervalId;
 
-    const timer = window.setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((activeTrade.expiresAt - Date.now()) / 1000));
-      setCountdown(remaining);
-
-      if (remaining <= 0) {
-        window.clearInterval(timer);
-        resolveTrade(activeTrade);
+  const markers = useMemo(() => {
+    const list = [];
+    const visibleFrom = candles[0]?.time ?? 0;
+    // Markers must sit on an existing candle: snap the entry to the candle that contains it.
+    const snap = (time) => {
+      let match = null;
+      for (const c of candles) {
+        if (c.time <= time) match = c.time;
+        else break;
       }
-    }, 250);
-
-    return () => window.clearInterval(timer);
-  }, [activeTrade]);
-
-  // === Price feed simulation ===
-  useEffect(() => {
-    let candles = [];
-    let prevClose = 110000;
-
-    const interval = setInterval(() => {
-      const newCandle = generateCandle(prevClose);
-      prevClose = newCandle.close;
-      candles.push(newCandle);
-      if (candles.length > 100) candles.shift();
-      const nextCandles = [...candles];
-      dataRef.current = nextCandles;
-      setData(nextCandles);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Save balance persistently
-  useEffect(() => {
-    localStorage.setItem("demoBalance", balance);
-  }, [balance]);
-
-  // === Chart Drawing: Terminal V3 ===
-  useEffect(() => {
-    if (!canvasRef.current || data.length === 0) return;
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(320, Math.floor(rect.width));
-    const height = Math.max(260, Math.floor(rect.height));
-
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-
-    const isMobileCanvas = width <= 640;
-    const pad = {
-      left: isMobileCanvas ? 12 : 16,
-      right: isMobileCanvas ? 54 : 66,
-      top: 14,
-      bottom: 16,
+      return match;
     };
-
-    const plotW = Math.max(180, width - pad.left - pad.right);
-    const plotH = Math.max(190, height - pad.top - pad.bottom);
-    const mainH = Math.floor(plotH * 0.70);
-    const volumeH = showVolume ? Math.floor(plotH * 0.16) : 0;
-    const rsiH = showRSI ? Math.max(44, plotH - mainH - volumeH - 16) : 0;
-    const volumeY = pad.top + mainH + 8;
-    const rsiY = volumeY + volumeH + (showVolume ? 8 : 0);
-    const mainY = pad.top;
-    const chartRight = pad.left + plotW;
-
-    const visibleTarget = isMobileCanvas ? 48 : 72;
-    const visibleData = data.slice(-visibleTarget);
-    const startIndex = Math.max(0, data.length - visibleData.length);
-    const highs = visibleData.map((c) => c.high);
-    const lows = visibleData.map((c) => c.low);
-    const rawMax = Math.max(...highs);
-    const rawMin = Math.min(...lows);
-    const rawRange = Math.max(1, rawMax - rawMin);
-    const maxPrice = rawMax + rawRange * 0.08;
-    const minPrice = rawMin - rawRange * 0.08;
-    const priceRange = Math.max(1, maxPrice - minPrice);
-    const step = plotW / Math.max(visibleData.length, 1);
-    const candleW = Math.max(3, Math.min(isMobileCanvas ? 7 : 9, step * 0.56));
-
-    const priceY = (price) => mainY + ((maxPrice - price) / priceRange) * mainH;
-    const candleX = (i) => pad.left + i * step + step / 2;
-    const money = (value) => Number(value || 0).toLocaleString(undefined, {
-      maximumFractionDigits: 0,
-    });
-
-    // background
-    const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, "#07131f");
-    bg.addColorStop(1, "#050b12");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, height);
-
-    // subtle grid
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
-    ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
-    ctx.font = isMobileCanvas ? "10px system-ui, -apple-system, Segoe UI" : "11px system-ui, -apple-system, Segoe UI";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-
-    const gridLines = 5;
-    for (let i = 0; i <= gridLines; i++) {
-      const y = mainY + (i / gridLines) * mainH;
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(chartRight, y);
-      ctx.stroke();
-
-      const value = maxPrice - (i / gridLines) * priceRange;
-      ctx.fillStyle = "rgba(226, 232, 240, 0.70)";
-      ctx.fillText(money(value), chartRight + 8, y);
-    }
-
-    const verticalLines = 4;
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.055)";
-    for (let i = 1; i < verticalLines; i++) {
-      const x = pad.left + (i / verticalLines) * plotW;
-      ctx.beginPath();
-      ctx.moveTo(x, mainY);
-      ctx.lineTo(x, mainY + mainH + volumeH + rsiH + 16);
-      ctx.stroke();
-    }
-
-    // volume zone divider
-    if (showVolume) {
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
-      ctx.beginPath();
-      ctx.moveTo(pad.left, volumeY);
-      ctx.lineTo(chartRight, volumeY);
-      ctx.stroke();
-    }
-
-    // RSI zone
-    if (showRSI) {
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
-      ctx.beginPath();
-      ctx.moveTo(pad.left, rsiY);
-      ctx.lineTo(chartRight, rsiY);
-      ctx.stroke();
-      ctx.fillStyle = "rgba(96, 165, 250, 0.82)";
-      ctx.font = "10px system-ui, -apple-system, Segoe UI";
-      ctx.fillText("RSI", pad.left, rsiY + 10);
-    }
-
-    // volume bars
-    if (showVolume) {
-      const maxVol = Math.max(1, ...visibleData.map((c) => c.volume));
-      visibleData.forEach((candle, i) => {
-        const x = candleX(i) - candleW / 2;
-        const barH = Math.max(1, (candle.volume / maxVol) * (volumeH - 4));
-        const up = candle.close >= candle.open;
-        ctx.fillStyle = up ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.25)";
-        ctx.fillRect(x, volumeY + volumeH - barH, candleW, barH);
-      });
-    }
-
-    // candles
-    visibleData.forEach((candle, i) => {
-      const x = candleX(i);
-      const openY = priceY(candle.open);
-      const closeY = priceY(candle.close);
-      const highY = priceY(candle.high);
-      const lowY = priceY(candle.low);
-      const up = candle.close >= candle.open;
-      const wick = up ? "rgba(34, 197, 94, 0.85)" : "rgba(239, 68, 68, 0.85)";
-      const body = up ? "#22e065" : "#ff3b3b";
-      const top = Math.min(openY, closeY);
-      const bodyH = Math.max(2, Math.abs(closeY - openY));
-
-      ctx.strokeStyle = wick;
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(x, highY);
-      ctx.lineTo(x, lowY);
-      ctx.stroke();
-
-      ctx.fillStyle = body;
-      ctx.fillRect(x - candleW / 2, top, candleW, bodyH);
-    });
-
-    // EMA line
-    if (showEMA) {
-      const ema = calculateEMA(visibleData, 9);
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.95)";
-      ctx.lineWidth = 1.45;
-      ctx.beginPath();
-      ema.forEach((value, i) => {
-        const x = candleX(i);
-        const y = priceY(value);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-
-    // RSI line in its own small zone
-    if (showRSI && rsiH > 0) {
-      const rsi = calculateRSI(visibleData, 14);
-      const offset = visibleData.length - rsi.length;
-      const rsiScaleY = (value) => rsiY + 4 + ((100 - value) / 100) * (rsiH - 8);
-      ctx.strokeStyle = "rgba(59, 130, 246, 0.95)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      rsi.forEach((value, i) => {
-        const x = candleX(i + offset);
-        const y = rsiScaleY(value);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      // 70/30 guide lines
-      ctx.strokeStyle = "rgba(96, 165, 250, 0.18)";
-      [70, 30].forEach((level) => {
-        const y = rsiScaleY(level);
-        ctx.beginPath();
-        ctx.moveTo(pad.left, y);
-        ctx.lineTo(chartRight, y);
-        ctx.stroke();
-      });
-    }
-
-    // current price marker
-    const latest = visibleData[visibleData.length - 1];
-    if (latest) {
-      const y = priceY(latest.close);
-      const markerColor = latest.close >= latest.open ? "#22c55e" : "#ef4444";
-      ctx.strokeStyle = `${markerColor}99`;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(chartRight, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const label = `$${money(latest.close)}`;
-      ctx.font = "10px system-ui, -apple-system, Segoe UI";
-      const labelW = ctx.measureText(label).width + 12;
-      ctx.fillStyle = markerColor;
-      ctx.fillRect(chartRight + 4, y - 10, labelW, 20);
-      ctx.fillStyle = "#03110a";
-      ctx.textAlign = "center";
-      ctx.fillText(label, chartRight + 4 + labelW / 2, y);
-      ctx.textAlign = "left";
-    }
-
-    // trade markers
-    trades.forEach((trade) => {
-      if (trade.startIndex < startIndex) return;
-      const idx = trade.startIndex - startIndex;
-      if (idx < 0 || idx >= visibleData.length) return;
-      const x = candleX(idx);
-      const y = priceY(trade.entryPrice);
-      const color = trade.type === "BUY" ? "#22c55e" : "#ef4444";
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      if (trade.type === "BUY") {
-        ctx.moveTo(x, y - 13);
-        ctx.lineTo(x - 6, y - 3);
-        ctx.lineTo(x + 6, y - 3);
-      } else {
-        ctx.moveTo(x, y + 13);
-        ctx.lineTo(x - 6, y + 3);
-        ctx.lineTo(x + 6, y + 3);
-      }
-      ctx.closePath();
-      ctx.fill();
-    });
-
-    // time labels
-    ctx.fillStyle = "rgba(226, 232, 240, 0.65)";
-    ctx.font = "10px system-ui, -apple-system, Segoe UI";
-    ctx.textAlign = "center";
-    const labelY = height - 8;
-    const labelCount = 4;
-    for (let i = 0; i <= labelCount; i++) {
-      const x = pad.left + (i / labelCount) * plotW;
-      const mins = 15 * i;
-      ctx.fillText(`${String(10 + Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`, x, labelY);
-    }
-  }, [data, showEMA, showRSI, showVolume, trades]);
+    const tradeMarker = (t, text) =>
+      t.entryTime >= visibleFrom && t.pair === pair.label && snap(t.entryTime) !== null
+        ? {
+            time: snap(t.entryTime),
+            position: t.type === "BUY" ? "belowBar" : "aboveBar",
+            shape: t.type === "BUY" ? "arrowUp" : "arrowDown",
+            color: t.type === "BUY" ? "#16c784" : "#f0525f",
+            text,
+          }
+        : null;
+    history.slice(-20).forEach((t) => list.push(tradeMarker(t, t.type)));
+    if (activeTrade) list.push(tradeMarker(activeTrade, `${activeTrade.type} (open)`));
+    return list.filter(Boolean).sort((a, b) => a.time - b.time);
+  }, [history, activeTrade, candles, pair.label]);
 
   return (
-    <div className="demo-trade demo-terminal-v2">
-      <section className="demo-account-card">
-        <div className="demo-account-copy">
-          <span className="demo-kicker"><FlaskConical size={16} /> Demo Account</span>
-          <p>Balance</p>
-          <strong>${Number(balance || 0).toFixed(2)}</strong>
+    <div className="tt demo-trade">
+      <header className="tt-bar">
+        <div className="tt-market">
+          <select
+            className="tt-market-select"
+            aria-label="Market"
+            value={pairId}
+            onChange={(e) => setPairId(e.target.value)}
+            disabled={tradeLocked}
+          >
+            {DEMO_PAIRS.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+          </select>
+          <div className="tt-price">
+            <strong>{latestPrice ? `$${formatMoney(latestPrice)}` : "—"}</strong>
+            {latestPrice > 0 && (
+              <span className={rangeChange >= 0 ? "tt-up" : "tt-down"}>
+                {rangeChange >= 0 ? <TrendingUp size={13} aria-hidden="true" /> : <TrendingDown size={13} aria-hidden="true" />}
+                {rangeChange >= 0 ? "+" : ""}
+                {rangeChange.toFixed(2)}% · simulated
+              </span>
+            )}
+          </div>
         </div>
-        <div className="demo-account-actions">
-          <button className="terminal-action-btn" onClick={resetBalance} aria-label="Reset demo balance" title="Reset balance">
-            <RotateCcw size={18} aria-hidden="true" />
+
+        <div className="tt-stats">
+          <div className="tt-stat">
+            <small>Demo balance</small>
+            <b>${formatMoney(balance)}</b>
+          </div>
+          <div className="tt-stat">
+            <small>Demo P/L</small>
+            <b className={profitLoss >= 0 ? "tt-up" : "tt-down"}>
+              {signedMoney(profitLoss)} ({profitPercent >= 0 ? "+" : ""}{profitPercent.toFixed(2)}%)
+            </b>
+          </div>
+        </div>
+
+        <div className="tt-actions">
+          <button className="tt-icon-btn" type="button" onClick={() => setShowHistory(true)} aria-label="Open demo trade history">
+            <History size={16} aria-hidden="true" />
+            <span>History</span>
+          </button>
+          <button className="tt-icon-btn" type="button" onClick={resetBalance} aria-label="Reset demo balance" disabled={tradeLocked}>
+            <RotateCcw size={16} aria-hidden="true" />
             <span>Reset</span>
           </button>
-          <button className="terminal-action-btn" onClick={() => navigate("/dashboard/trade")} aria-label="Exit demo trading" title="Exit">
-            <LogOut size={18} aria-hidden="true" />
+          <button className="tt-icon-btn" type="button" onClick={() => navigate("/dashboard/trade")} aria-label="Exit demo trading">
+            <LogOut size={16} aria-hidden="true" />
             <span>Exit</span>
           </button>
         </div>
-      </section>
+      </header>
 
-      <section className="demo-pair-card">
-        <div className="demo-pair-left">
-          <span className="demo-coin-icon"><Bitcoin size={22} /></span>
-          <div>
-            <strong>BTC/USDT</strong>
-            <p>Bitcoin / Tether</p>
+      <div className="tt-body">
+        <section className="tt-chart" aria-label={`${pair.label} chart`}>
+          <div className="tt-chart-head tt-chart-toolbar">
+            <div className="tt-segment tt-intervals" role="radiogroup" aria-label="Chart interval">
+              {CHART_INTERVALS.map((i) => (
+                <button
+                  key={i.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={intervalId === i.id}
+                  className={intervalId === i.id ? "active" : ""}
+                  onClick={() => setIntervalId(i.id)}
+                >
+                  {i.label}
+                </button>
+              ))}
+            </div>
+            <div className="tt-toggles" aria-label="Indicators">
+              <button type="button" className={`tt-toggle ${showEMA ? "active" : ""}`} onClick={() => setShowEMA(!showEMA)} aria-pressed={showEMA}>
+                <Activity size={13} aria-hidden="true" /> EMA 9
+              </button>
+              <button type="button" className={`tt-toggle ${showRSI ? "active" : ""}`} onClick={() => setShowRSI(!showRSI)} aria-pressed={showRSI}>
+                <Waves size={13} aria-hidden="true" /> RSI
+              </button>
+              <button type="button" className={`tt-toggle ${showVolume ? "active" : ""}`} onClick={() => setShowVolume(!showVolume)} aria-pressed={showVolume}>
+                <BarChart3 size={13} aria-hidden="true" /> Vol
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="demo-pair-price">
-          <strong>${Number(latestPrice || 110000).toFixed(2)}</strong>
-          <span><TrendingUp size={14} /> 24h +2.45%</span>
-        </div>
-      </section>
 
-      <section className="demo-chart-card">
-        <div className="demo-chart-tabs" aria-label="Timeframes">
-          <span>1m</span>
-          <span className="active">5m</span>
-          <span>15m</span>
-          <span>1H</span>
-          <span>4H</span>
-          <span>1D</span>
-        </div>
-        <canvas ref={canvasRef} className="chart"></canvas>
-      </section>
-
-      <section className="demo-ticket-card">
-        <div className="side-switch" role="tablist" aria-label="Trade side">
-          <button type="button" className={selectedSide === "BUY" ? "active buy" : ""} onClick={() => setSelectedSide("BUY")} disabled={!!activeTrade}>BUY</button>
-          <button type="button" className={selectedSide === "SELL" ? "active sell" : ""} onClick={() => setSelectedSide("SELL")} disabled={!!activeTrade}>SELL</button>
-        </div>
-
-        <div className="ticket-fields">
-          <label>
-            <span>Amount (USDT)</span>
-            <input
-              type="number"
-              placeholder="Amount"
-              className="amount-input"
-              value={tradeAmount}
-              onChange={(e) => setTradeAmount(e.target.value)}
+          <div className="tt-chart-area">
+            <DemoChart
+              candles={candles}
+              dataKey={`${pairId}|${intervalId}`}
+              theme={theme}
+              showEMA={showEMA}
+              showRSI={showRSI}
+              showVolume={showVolume}
+              markers={markers}
+              entryPrice={activeTrade?.pair === pair.label ? activeTrade.entryPrice : null}
+              entrySide={activeTrade?.type}
             />
-          </label>
-          <label>
-            <span>Duration</span>
-            <select
-              className="duration-select"
-              value={tradeDuration}
-              onChange={(e) => setTradeDuration(e.target.value)}
-            >
-              <option value="5">5 sec</option>
-              <option value="10">10 sec</option>
-              <option value="30">30 sec</option>
-              <option value="60">1 min</option>
-              <option value="300">5 min</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="quick-amounts">
-          {quickAmounts.map((amount) => (
-            <button key={amount} type="button" className={Number(tradeAmount) === amount ? "active" : ""} onClick={() => setTradeAmount(String(amount))} disabled={!!activeTrade}>
-              {amount.toLocaleString()}
-            </button>
-          ))}
-          <button type="button" onClick={() => setTradeAmount(String(Math.floor(Number(balance || 0))))} disabled={!!activeTrade}>MAX</button>
-        </div>
-
-        <button className={`execute-trade ${selectedSide.toLowerCase()}`} onClick={() => placeTrade(selectedSide)} disabled={!!activeTrade}>
-          Execute Trade ({selectedSide})
-          <ArrowUpRight size={18} />
-        </button>
-      </section>
-
-      <section className="indicator-pill-row" aria-label="Indicators">
-        <button type="button" className={showEMA ? "active" : ""} onClick={() => setShowEMA(!showEMA)}><Activity size={16} /> EMA</button>
-        <button type="button" className={showRSI ? "active" : ""} onClick={() => setShowRSI(!showRSI)}><Waves size={16} /> RSI</button>
-        <button type="button" className={showVolume ? "active" : ""} onClick={() => setShowVolume(!showVolume)}><BarChart3 size={16} /> Volume</button>
-      </section>
-
-      {activeTrade && (
-        <section className="open-trade-card">
-          <div className="open-trade-head">
-            <h3>Open Trade</h3>
-            <span className={activeTrade.type === "BUY" ? "trade-badge buy" : "trade-badge sell"}>{activeTrade.type}</span>
+            {feed.status !== "live" && (
+              <div className="tt-chart-overlay" role="status">
+                {feed.status === "loading" ? (
+                  <span>Loading {pair.label} prices…</span>
+                ) : (
+                  <>
+                    <span>{feed.error}</span>
+                    <button type="button" className="tt-icon-btn" onClick={() => setReloadKey((k) => k + 1)}>
+                      <RefreshCw size={15} aria-hidden="true" /> Retry
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
-          <strong className="open-symbol">BTC/USDT</strong>
-          <div className="open-trade-grid">
-            <div><span>Entry</span><strong>${activeTrade.entryPrice.toFixed(2)}</strong></div>
-            <div><span>Current</span><strong>${Number(latestPrice || activeTrade.entryPrice).toFixed(2)}</strong></div>
-            <div><span>PnL</span><strong className={activePnL >= 0 ? "profit" : "loss"}>{activePnL >= 0 ? "+" : ""}${activePnL.toFixed(2)}</strong></div>
-            <div><span>Time Left</span><strong><Timer size={14} /> {countdown ?? 0}s</strong></div>
+
+          <div className="tt-chart-foot">
+            <span>
+              {pair.label} · {intervalLabel} candles
+              {" · Simulated prices for practice, not real market data"}
+            </span>
+            {feed.status === "live" && (
+              <span className="tt-feed simulated">
+                <span className="tt-feed-dot" aria-hidden="true" />
+                Simulated
+              </span>
+            )}
           </div>
         </section>
-      )}
 
-      <section className="performance-card">
-        <div className="performance-head">
-          <h3>Performance</h3>
-          <button
-            type="button"
-            className="history-icon-btn"
-            onClick={() => setShowHistory(true)}
-            aria-label="Open trade history"
-            title="Trade history"
-          >
-            <GiNotebook aria-hidden="true" />
-          </button>
-        </div>
-        <div className="performance-grid">
-          <div><span>Starting Balance</span><strong>${startingBalance.toFixed(2)}</strong></div>
-          <div><span>Current Balance</span><strong>${Number(balance || 0).toFixed(2)}</strong></div>
-          <div><span>Profit / Loss</span><strong className={profitLoss >= 0 ? "profit" : "loss"}>{profitLoss >= 0 ? "+" : ""}${profitLoss.toFixed(2)} ({profitPercent.toFixed(2)}%)</strong></div>
-        </div>
-      </section>
+        <aside className="tt-side">
+          <section className="tt-panel" aria-label="Demo order ticket">
+            <div className="tt-panel-head">
+              <h3>New demo trade</h3>
+              <small>{tradeLocked ? "One trade at a time" : pair.label}</small>
+            </div>
 
-      {showHistory && (
-        <div className="history-modal-backdrop" role="presentation" onClick={() => setShowHistory(false)}>
-          <section
-            className="history-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="demo-trade-history-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="history-modal-head">
-              <div>
-                <span className="history-modal-kicker">Demo Trades</span>
-                <h3 id="demo-trade-history-title">Trade History</h3>
-              </div>
-              <button type="button" className="history-close-btn" onClick={() => setShowHistory(false)} aria-label="Close trade history">
-                <X size={18} aria-hidden="true" />
+            <label className="tt-field">
+              <span>Amount (USDT)</span>
+              <input
+                className="tt-input"
+                type="number"
+                min="0"
+                inputMode="decimal"
+                placeholder="0.00"
+                value={tradeAmount}
+                onChange={(e) => {
+                  setTradeAmount(e.target.value);
+                  setTicketError("");
+                }}
+                disabled={tradeLocked}
+              />
+            </label>
+
+            <div className="tt-chips tt-field" aria-label="Quick amounts">
+              {QUICK_AMOUNTS.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className={`tt-chip ${Number(tradeAmount) === amount ? "active" : ""}`}
+                  onClick={() => setTradeAmount(String(amount))}
+                  disabled={tradeLocked}
+                >
+                  {amount >= 1000 ? `${amount / 1000}k` : amount}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="tt-chip"
+                onClick={() => setTradeAmount(String(Math.floor(balance)))}
+                disabled={tradeLocked}
+              >
+                Max
               </button>
             </div>
 
-            {history.length === 0 ? (
-              <p className="empty-history">No closed demo trades yet.</p>
-            ) : (
-              <div className="history-card-list">
-                {history.slice().reverse().map((h, idx) => (
-                  <article className="history-card" key={`${h.id}-${idx}`}>
-                    <div><strong>{h.type}</strong><span>${Number(h.amount || 0).toLocaleString()}</span></div>
-                    <div><span>Entry</span><strong>${Number(h.entryPrice || 0).toFixed(2)}</strong></div>
-                    <div><span>Exit</span><strong>${Number(h.exitPrice || 0).toFixed(2)}</strong></div>
-                    <div><span>Result</span><strong className={h.result >= 0 ? "profit" : "loss"}>{h.result >= 0 ? "+" : ""}${Number(h.result || 0).toLocaleString()}</strong></div>
-                  </article>
+            <div className="tt-field">
+              <span>Duration</span>
+              <div className="tt-segment" role="radiogroup" aria-label="Duration">
+                {DEMO_DURATIONS.map((d) => (
+                  <button
+                    type="button"
+                    key={d.value}
+                    role="radio"
+                    aria-checked={tradeDuration === d.value}
+                    className={tradeDuration === d.value ? "active" : ""}
+                    onClick={() => setTradeDuration(d.value)}
+                    disabled={tradeLocked}
+                  >
+                    {d.label}
+                  </button>
                 ))}
               </div>
+            </div>
+
+            <div className="tt-trade-buttons">
+              <button type="button" className="tt-buy" onClick={() => placeTrade("BUY")} disabled={tradeLocked || feed.status !== "live"}>
+                Buy
+                <small>Price goes up</small>
+              </button>
+              <button type="button" className="tt-sell" onClick={() => placeTrade("SELL")} disabled={tradeLocked || feed.status !== "live"}>
+                Sell
+                <small>Price goes down</small>
+              </button>
+            </div>
+
+            {ticketError && <p className="tt-error" role="alert">{ticketError}</p>}
+
+            <p className="tt-note">
+              Demo trades use simulated prices and a practice balance kept on this device. Profit or loss moves with
+              the price, the same way live trades settle.
+            </p>
+          </section>
+
+          <section className="tt-panel" aria-label="Open demo position">
+            <div className="tt-panel-head">
+              <h3>Open position</h3>
+              {activeTrade && (
+                <span className={`tt-side-badge ${activeTrade.type === "SELL" ? "sell" : "buy"}`}>
+                  {activeTrade.type} {activeTrade.pair}
+                </span>
+              )}
+            </div>
+            {activeTrade ? (
+              <>
+                <dl className="tt-kv">
+                  <div><dt>Amount</dt><dd>${formatMoney(activeTrade.amount)}</dd></div>
+                  <div><dt>Entry</dt><dd>${formatMoney(activeTrade.entryPrice)}</dd></div>
+                  <div><dt>Current</dt><dd>${formatMoney(latestPrice || activeTrade.entryPrice)}</dd></div>
+                  <div>
+                    <dt>P/L</dt>
+                    <dd className={activePnL >= 0 ? "tt-up" : "tt-down"}>{signedMoney(activePnL)}</dd>
+                  </div>
+                </dl>
+                <div className="tt-timer">
+                  <div className="tt-timer-labels">
+                    <span>Closes in</span>
+                    <b>{formatClock(countdown)}</b>
+                  </div>
+                  <div className="tt-timer-bar"><span style={{ width: `${timePercent}%` }} /></div>
+                </div>
+                <button type="button" className="tt-close-btn" onClick={() => resolveTrade(activeTrade)}>
+                  Close now
+                </button>
+              </>
+            ) : (
+              <p className="tt-empty">No open position. Choose an amount and duration, then buy or sell.</p>
             )}
           </section>
+        </aside>
+      </div>
+
+      {showHistory && (
+        <div className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="demo-history-title">
+          <button className="tt-modal-backdrop" type="button" aria-label="Close history" onClick={() => setShowHistory(false)} />
+          <div className="tt-modal-sheet">
+            <div className="tt-modal-head">
+              <div>
+                <h3 id="demo-history-title">Demo trade history</h3>
+                <small>{history.length} closed trade{history.length === 1 ? "" : "s"} this session</small>
+              </div>
+              <button type="button" className="tt-modal-close" onClick={() => setShowHistory(false)} aria-label="Close demo trade history">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="tt-modal-body">
+              {history.length === 0 ? (
+                <p className="tt-history-empty">No closed demo trades yet.</p>
+              ) : (
+                history.slice().reverse().map((h) => (
+                  <div key={h.id} className="tt-history-row">
+                    <div className="tt-history-main">
+                      <span className={`tt-side-badge ${h.type === "SELL" ? "sell" : "buy"}`}>{h.type}</span>
+                      {h.pair}
+                    </div>
+                    <div className={`tt-history-result ${h.result >= 0 ? "tt-up" : "tt-down"}`}>{signedMoney(h.result)}</div>
+                    <div className="tt-history-meta">
+                      ${formatMoney(h.amount)} · ${formatMoney(h.entryPrice)} → ${formatMoney(h.exitPrice)}
+                    </div>
+                    <div className="tt-history-meta right">
+                      {new Date(h.closedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
