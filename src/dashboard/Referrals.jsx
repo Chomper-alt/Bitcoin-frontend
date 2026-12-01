@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FaCopy, FaLink, FaTicketAlt, FaUserFriends } from "react-icons/fa";
+import { Check, Copy } from "lucide-react";
 import api from "../utils/axiosInstance.js";
 import "./Referrals.css";
 import AppLoader from "../components/AppLoader";
@@ -85,96 +85,73 @@ const Referrals = () => {
 
   if (loading) return <AppLoader label="Loading referrals..." compact />;
 
+  const shareItems = [
+    { key: "link", title: "Referral link", hint: "Share the full sign-up link.", value: referralLink, button: "Copy link" },
+    { key: "code", title: "Referral code", hint: "Or share just your code.", value: referralCode, button: "Copy code", mono: true },
+  ];
+
   return (
     <div className="referral-container">
-      <div className="referral-hero-card">
-        <div>
-          <p className="referral-eyebrow">Referral Program</p>
-          <h2>My Referrals</h2>
-          <p className="referral-subtitle">Share your link or referral code and grow your network.</p>
-        </div>
-        <div className="referral-hero-icon" aria-hidden="true">
-          <FaUserFriends />
-        </div>
-      </div>
+      <p className="referral-subtitle">Invite friends to MetaTraderX with your personal link or code.</p>
 
       {error && <p className="referral-error">{error}</p>}
 
       <div className="referral-stats-grid">
         <div className="referral-stat-card">
-          <span>Total Referrals</span>
+          <span>Total referrals</span>
           <strong>{referrals.length}</strong>
         </div>
         <div className="referral-stat-card">
-          <span>Earnings</span>
-          <strong>${referralEarnings.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong>
+          <span>Referral earnings</span>
+          <strong>${referralEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
         </div>
       </div>
 
-      <div className="referral-share-grid">
-        <section className="referral-share-card">
-          <div className="referral-share-head">
-            <span className="referral-share-icon"><FaLink /></span>
-            <div>
-              <h3>Referral Link</h3>
-              <p>Send the full registration link.</p>
+      <section className="referral-share-card" aria-label="Share your referral details">
+        {shareItems.map((item) => (
+          <div key={item.key} className="referral-share-row">
+            <div className="referral-share-text">
+              <h3>{item.title}</h3>
+              <p>{item.hint}</p>
+            </div>
+            <div className="referral-share-field">
+              <span className={`referral-value-box ${item.mono ? "referral-code-box" : ""}`} title={item.value || "Unavailable"}>
+                {item.value || "Unavailable"}
+              </span>
+              <button
+                type="button"
+                className="mx-btn mx-btn-secondary referral-copy-btn"
+                disabled={!item.value}
+                onClick={() => handleCopy(item.key, item.value)}
+              >
+                {copied === item.key ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                {copied === item.key ? "Copied" : item.button}
+              </button>
             </div>
           </div>
-          <div className="referral-value-box" title={referralLink || "Referral link unavailable"}>
-            {referralLink || "Referral link unavailable"}
-          </div>
-          <button
-            type="button"
-            className="referral-copy-btn"
-            disabled={!referralLink}
-            onClick={() => handleCopy("link", referralLink)}
-          >
-            <FaCopy /> {copied === "link" ? "Copied" : "Copy Link"}
-          </button>
-        </section>
+        ))}
+      </section>
 
-        <section className="referral-share-card">
-          <div className="referral-share-head">
-            <span className="referral-share-icon"><FaTicketAlt /></span>
-            <div>
-              <h3>Referral Code</h3>
-              <p>Share only your code.</p>
-            </div>
-          </div>
-          <div className="referral-value-box referral-code-box" title={referralCode || "Referral code unavailable"}>
-            {referralCode || "Unavailable"}
-          </div>
-          <button
-            type="button"
-            className="referral-copy-btn secondary"
-            disabled={!referralCode}
-            onClick={() => handleCopy("code", referralCode)}
-          >
-            <FaCopy /> {copied === "code" ? "Copied" : "Copy Code"}
-          </button>
-        </section>
-      </div>
-
-      <section className="referral-list-card">
+      <section className="referral-list-card" aria-labelledby="referral-list-title">
         <div className="referral-list-head">
-          <h3>Referral List</h3>
+          <h3 id="referral-list-title">Your referrals</h3>
           <span>{referrals.length}</span>
         </div>
 
         {referrals.length === 0 ? (
-          <div className="referral-empty-state">No referrals yet.</div>
+          <div className="referral-empty-state">No referrals yet. People who sign up with your link will appear here.</div>
         ) : (
-          <div className="referrals-list">
+          <ul className="referrals-list">
             {referrals.map((ref) => (
-              <div key={ref._id || ref.email} className="referral-card">
+              <li key={ref._id || ref.email} className="referral-card">
                 <div>
-                  <strong>{ref.email || ref.name || "Referral User"}</strong>
-                  <small>Joined: {ref.createdAt ? new Date(ref.createdAt).toLocaleDateString() : "Pending"}</small>
+                  <strong>{ref.email || ref.name || "Referral user"}</strong>
+                  <small>Joined {ref.createdAt ? new Date(ref.createdAt).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" }) : "recently"}</small>
                 </div>
                 <span className="referral-status">Active</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </section>
     </div>

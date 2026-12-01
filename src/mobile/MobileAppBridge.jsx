@@ -66,8 +66,8 @@ export default function MobileAppBridge() {
       listener = await CapacitorApp.addListener("backButton", ({ canGoBack }) => {
         const path = window.location.pathname;
 
-        if (path.startsWith("/dashboard/") && path !== "/dashboard/profile") {
-          navigate("/dashboard/profile");
+        if (path.startsWith("/dashboard/") && path !== "/dashboard/overview") {
+          navigate("/dashboard/overview");
           return;
         }
 

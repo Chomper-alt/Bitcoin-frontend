@@ -9,7 +9,6 @@ import {
   FaSignOutAlt,
   FaSun,
   FaUpload,
-  FaUserCircle,
 } from "react-icons/fa";
 import { useTheme } from "../contexts/ThemeContext";
 import { useUser } from "../contexts/UserContext";
@@ -233,16 +232,7 @@ const Settings = () => {
 
   return (
     <div className="settings-page">
-      <div className="settings-hero-card">
-        <div>
-          <span className="settings-eyebrow">Account Center</span>
-          <h2>Settings</h2>
-          <p>Manage your profile, security, theme, and account access.</p>
-        </div>
-        <div className="settings-hero-icon" aria-hidden="true">
-          <FaUserCircle />
-        </div>
-      </div>
+      <p className="settings-intro">Manage your profile photo, appearance, security and session.</p>
 
       <section className="settings-card profile-settings-card">
         <div className="settings-card-head">

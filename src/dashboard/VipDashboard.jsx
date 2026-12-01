@@ -1,155 +1,122 @@
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { Crown } from "lucide-react";
 import "./VipDashboard.css";
 import { useUser } from "../contexts/UserContext";
-import api from "../utils/axiosInstance"; // ✅ USE CENTRALIZED API
+import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
+
+const vipNames = [
+  "Beginner",
+  "Amateur",
+  "Senior",
+  "Talented",
+  "Expert",
+  "Professional",
+  "Master",
+  "Legendary",
+  "Eternal",
+];
+
+const SOURCE_LABELS = { livetrade: "Live trade", copytrade: "Copy trade", referral: "Referral" };
+
+const levelName = (level) => (Number.isInteger(level) ? vipNames[level] : level) || null;
 
 export default function VipDashboard() {
   const { user } = useUser();
-
   const [history, setHistory] = useState([]);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const vipNames = [
-    "Beginner",
-    "Amateur",
-    "Senior",
-    "Talented",
-    "Expert",
-    "Professional",
-    "Master",
-    "Legendary",
-    "Eternal",
-  ];
-
-  const currentVIP = user?.vipTitle || vipNames[0];
-  const currentLevel = user?.vipLevelNumber ?? 0;
-  const badge = user?.vipBadge || vipNames[0];
-
-  const getLevelClass = (name) => {
-    if (!name) return "";
-    return name.toLowerCase().replace(/\s+/g, "-");
-  };
-
-  const levelClass = getLevelClass(currentVIP);
-
   useEffect(() => {
-    const fetchVipData = async () => {
-      try {
-        const [historyRes, progressRes] = await Promise.all([
-          api.get("/api/vip/history"),
-          api.get("/api/vip/progress"),
-        ]);
-
-        // ✅ FORCE ARRAY SHAPE (PREVENTS map() CRASH)
-        const historyList =
-          historyRes.data?.history ||
-          historyRes.data?.data ||
-          historyRes.data ||
-          [];
-
-        setHistory(Array.isArray(historyList) ? historyList : []);
-
-        // ✅ SAFE PROGRESS OBJECT
-       setProgress(progressRes.data)
-      } catch (err) {
-        console.error("❌ Failed to fetch VIP data:", err);
-        setHistory([]);
-        setProgress(null);
-      } finally {
-        setLoading(false);
+    (async () => {
+      const [historyRes, progressRes] = await Promise.allSettled([
+        api.get("/api/vip/history"),
+        api.get("/api/vip/progress"),
+      ]);
+      if (historyRes.status === "fulfilled") {
+        const data = historyRes.value.data;
+        const list = data?.history || data?.data || data || [];
+        setHistory(Array.isArray(list) ? list : []);
       }
-    };
-
-    fetchVipData();
+      if (progressRes.status === "fulfilled") setProgress(progressRes.value.data);
+      setLoading(false);
+    })();
   }, []);
 
   if (loading) return <AppLoader label="Loading VIP status..." compact />;
 
+  const currentLevel = progress?.level ?? user?.vipLevelNumber ?? 0;
+  const currentName = progress?.currentName || user?.vipTitle || levelName(currentLevel) || vipNames[0];
+  const points = Number(progress?.points ?? user?.vipPoints ?? 0);
+  const nextName = levelName(progress?.nextLevel);
+  const nextPoints = Number(progress?.nextLevelPoints);
+  const percent = Math.min(100, Math.max(0, Number(progress?.progress) || 0));
+  const remaining = Number.isFinite(nextPoints) ? Math.max(0, nextPoints - points) : null;
+
   return (
-    <motion.div
-      className={`vip-dashboard ${levelClass}`}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-    >
-      <motion.h2
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-      >
-        VIP Dashboard
-      </motion.h2>
-
-      {/* VIP Status */}
-      <motion.div
-        className={`vip-status ${levelClass}`}
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <p>
-          <strong>Current Level:</strong> {currentVIP} (LVL {currentLevel})
-        </p>
-        <p>
-          <strong>Badge:</strong> {badge}
-        </p>
-      </motion.div>
-
-      {/* Progress Bar */}
-      {progress?.progress !== undefined && (
-        <motion.div
-          className="vip-progress"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          <p>Progress towards next level:</p>
-          <div className="progress-bar">
-            <motion.div
-              className={`progress-fill ${levelClass}`}
-              initial={{ width: 0 }}
-              animate={{ width: `${progress.progress}%` }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-            />
+    <div className="vip-dashboard">
+      <section className="vip-level-card" aria-labelledby="vip-level-title">
+        <div className="vip-level-top">
+          <span className="vip-level-icon" aria-hidden="true">
+            <Crown size={22} strokeWidth={1.8} />
+          </span>
+          <div>
+            <span className="vip-level-label">Current level</span>
+            <h2 id="vip-level-title">
+              {currentName} <span className="vip-level-number">Level {currentLevel}</span>
+            </h2>
           </div>
-        </motion.div>
-      )}
+          <div className="vip-points">
+            <span className="vip-level-label">Points</span>
+            <strong>{points.toLocaleString("en-US")}</strong>
+          </div>
+        </div>
 
-      {/* VIP History */}
-      <motion.div
-        className="vip-history"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
-      >
-        <h3>VIP Points History</h3>
-        <ul>
-          {Array.isArray(history) && history.length > 0 ? (
-            history.map((h, idx) => (
-              <motion.li
-                key={idx}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.8 + idx * 0.1 }}
-              >
-                <span>
-                  {h.details || h.source || "VIP Activity"} — {h.points || 0} pts
-                </span>
-                <span>
-                  {h.createdAt
-                    ? new Date(h.createdAt).toLocaleDateString("en-US")
-                    : "—"}
-                </span>
-              </motion.li>
-            ))
-          ) : (
-            <li>No VIP history yet.</li>
-          )}
-        </ul>
-      </motion.div>
-    </motion.div>
+        {nextName ? (
+          <div className="vip-progress">
+            <div className="vip-progress-labels">
+              <span>Progress to {nextName}</span>
+              <span>{percent.toFixed(0)}%</span>
+            </div>
+            <div className="vip-progress-bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+              <span style={{ width: `${percent}%` }} />
+            </div>
+            {remaining !== null && (
+              <p className="vip-progress-note">
+                {remaining.toLocaleString("en-US")} more points to reach {nextName}.
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="vip-progress-note">You've reached the highest VIP level.</p>
+        )}
+      </section>
+
+      <section className="vip-history" aria-labelledby="vip-history-title">
+        <div className="vip-history-head">
+          <h3 id="vip-history-title">Points history</h3>
+        </div>
+        {history.length ? (
+          <ul className="vip-history-list">
+            {history.map((h, idx) => (
+              <li key={h._id || idx}>
+                <div className="vip-history-main">
+                  <span className="vip-history-source">{SOURCE_LABELS[h.source] || h.source || "VIP activity"}</span>
+                  <span className="vip-history-details">{h.details || ""}</span>
+                </div>
+                <div className="vip-history-side">
+                  <span className="vip-history-points">+{Number(h.points || 0).toLocaleString("en-US")} pts</span>
+                  <span className="vip-history-date">
+                    {h.createdAt ? new Date(h.createdAt).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" }) : "—"}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="vip-empty">No points yet. You earn VIP points from closed live trades.</p>
+        )}
+      </section>
+    </div>
   );
 }

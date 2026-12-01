@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Settings } from "lucide-react";
 import "./UserProfile.css";
 import { useUser } from "../contexts/UserContext";
 import { getUserAvatarUrl } from "../utils/normalizeImageUrl";
@@ -43,64 +45,62 @@ const UserProfile = () => {
   if (!user) return <div className="user-profile">No user data found.</div>;
 
   const vipName = vipNames[user.vipLevelNumber ?? 0];
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username;
+  const memberSince = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString([], { year: "numeric", month: "long" })
+    : null;
+
+  const details = [
+    { label: "First name", value: user.firstName },
+    { label: "Last name", value: user.lastName },
+    { label: "Username", value: user.username },
+    { label: "Email", value: user.email },
+    { label: "Phone number", value: user.phone },
+    {
+      label: "Country",
+      value: user.country ? `${user.country.name || ""}${user.country.code ? ` (${user.country.code})` : ""}` : "",
+    },
+  ];
 
   return (
     <div className="user-profile">
-      <h2>User Profile</h2>
-
-      {/* Profile Picture */}
-      <div className="profile-picture-section">
-        <div className="avatar-wrapper">
-          <img
-            src={profileImage}
-            alt="Profile"
-            className="profile-avatar"
-            onError={(e) => {
-              if (e.currentTarget.src.includes("default-avatar")) return;
-              setAvatarFailed(true);
-              e.currentTarget.src = "/images/default-avatar.png";
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Admin Badge */}
-      {user.isAdmin && (
-        <div className="admin-badge">
-          <span>Admin</span>
-        </div>
-      )}
-
-      {/* Profile Details */}
-      <form className="profile-form">
-        <label>First Name</label>
-        <input type="text" disabled value={user.firstName || ""} />
-
-        <label>Last Name</label>
-        <input type="text" disabled value={user.lastName || ""} />
-
-        <label>Email</label>
-        <input type="email" disabled value={user.email || ""} />
-
-        <label>Phone Number</label>
-        <input type="text" disabled value={user.phone || ""} />
-
-        <label>Country</label>
-        <input
-          type="text"
-          disabled
-          value={
-            user.country
-              ? `${user.country.name || ""} (${user.country.code || ""})`
-              : ""
-          }
+      <section className="profile-header-card">
+        <img
+          src={profileImage}
+          alt="Profile"
+          className="profile-avatar"
+          onError={(e) => {
+            if (e.currentTarget.src.includes("default-avatar")) return;
+            setAvatarFailed(true);
+            e.currentTarget.src = "/images/default-avatar.png";
+          }}
         />
-
-        {/* VIP Level */}
-        <div className="vip-section simple-vip">
-          <span className="vip-name">{vipName}</span>
+        <div className="profile-identity">
+          <h2>{fullName}</h2>
+          <p>{user.email}</p>
+          <div className="profile-badges">
+            <span className="profile-badge vip">{vipName}</span>
+            {user.isAdmin && <span className="profile-badge admin">Admin</span>}
+            {memberSince && <span className="profile-since">Member since {memberSince}</span>}
+          </div>
         </div>
-      </form>
+        <Link to="/dashboard/settings" className="mx-btn mx-btn-secondary profile-edit">
+          <Settings size={16} aria-hidden="true" />
+          Account settings
+        </Link>
+      </section>
+
+      <section className="profile-details-card" aria-labelledby="profile-details-title">
+        <h3 id="profile-details-title">Personal details</h3>
+        <dl className="profile-details">
+          {details.map((item) => (
+            <div key={item.label} className="profile-detail">
+              <dt>{item.label}</dt>
+              <dd>{item.value || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 };

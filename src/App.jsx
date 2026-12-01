@@ -16,6 +16,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./auth/ResetPassword";
 
 import DashboardLayout from "./pages/DashboardLayout";
+import Overview from "./dashboard/Overview";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -56,7 +57,7 @@ function App() {
     user ? children : <Navigate to="/login" replace />;
 
   const RequireAdmin = ({ children }) =>
-    user?.isAdmin ? children : <Navigate to="/dashboard/profile" replace />;
+    user?.isAdmin ? children : <Navigate to="/dashboard/overview" replace />;
 
   return (
     <>
@@ -74,11 +75,11 @@ function App() {
         {/* AUTH ROUTES */}
         <Route
           path="/login"
-          element={!user ? <Login /> : <Navigate to="/dashboard/profile" replace />}
+          element={!user ? <Login /> : <Navigate to="/dashboard/overview" replace />}
         />
         <Route
           path="/register"
-          element={!user ? <Register /> : <Navigate to="/dashboard/profile" replace />}
+          element={!user ? <Register /> : <Navigate to="/dashboard/overview" replace />}
         />
         <Route path="/logout" element={<Logout />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -93,7 +94,8 @@ function App() {
             </RequireUser>
           }
         >
-          <Route index element={<Navigate to="profile" replace />} />
+          <Route index element={<Navigate to="overview" replace />} />
+          <Route path="overview" element={<Overview />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />

@@ -2,15 +2,15 @@ import React, { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BarChart3,
-  CircleDollarSign,
   Crown,
   FileText,
   Home,
-  Info,
+  LayoutDashboard,
   Menu,
   MessageCircle,
   ReceiptText,
   Settings,
+  ShieldCheck,
   Star,
   UserRound,
   UsersRound,
@@ -20,6 +20,72 @@ import "../styles/DashboardLayout.css";
 import { useUser } from "../contexts/UserContext";
 import AppLoader from "../components/AppLoader";
 import { useTheme } from "../contexts/ThemeContext.jsx";
+import { getUserAvatarUrl } from "../utils/normalizeImageUrl";
+
+const NAV_GROUPS = [
+  {
+    label: "Trading",
+    items: [
+      { name: "Overview", path: "/dashboard/overview", icon: LayoutDashboard },
+      { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
+      { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
+      { name: "Transactions", path: "/dashboard/transactions", icon: ReceiptText },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { name: "Profile", path: "/dashboard/profile", icon: UserRound },
+      { name: "VIP", path: "/dashboard/vip", icon: Crown },
+      { name: "Referrals", path: "/dashboard/referrals", icon: UsersRound },
+      { name: "Settings", path: "/dashboard/settings", icon: Settings },
+    ],
+  },
+  {
+    label: "Help",
+    items: [
+      { name: "Support", path: "/support", icon: MessageCircle },
+      { name: "Reviews", path: "/review", icon: Star },
+      { name: "Terms", path: "/terms", icon: FileText },
+    ],
+  },
+];
+
+const BOTTOM_ITEMS = [
+  { name: "Overview", path: "/dashboard/overview", icon: LayoutDashboard },
+  { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
+  { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
+  { name: "History", path: "/dashboard/transactions", icon: ReceiptText },
+];
+
+const PAGE_TITLES = [
+  ["/dashboard/overview", "Overview"],
+  ["/dashboard/trade/demo", "Demo trading"],
+  ["/dashboard/trade/live", "Live trading"],
+  ["/dashboard/trade", "Trade"],
+  ["/dashboard/wallet", "Wallet"],
+  ["/dashboard/transactions", "Transactions"],
+  ["/dashboard/profile", "Profile"],
+  ["/dashboard/vip", "VIP"],
+  ["/dashboard/referrals", "Referrals"],
+  ["/dashboard/settings", "Settings"],
+];
+
+const isActivePath = (current, path) => current === path || current.startsWith(`${path}/`);
+
+const NavItem = ({ item, current, onClick, className }) => {
+  const Icon = item.icon;
+  return (
+    <NavLink
+      to={item.path}
+      className={`${className} ${isActivePath(current, item.path) ? "active" : ""}`}
+      onClick={onClick}
+    >
+      <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
+      <span>{item.name}</span>
+    </NavLink>
+  );
+};
 
 const DashboardLayout = () => {
   const { user, loading } = useUser();
@@ -27,107 +93,95 @@ const DashboardLayout = () => {
   const current = location.pathname;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
-  const dashboardLogoSrc = theme === "light" ? "/logos/MetaX-light.png" : "/logos/MetaX-dark.png";
+  const logoSrc = theme === "light" ? "/logos/MetaX-light.png" : "/logos/MetaX-dark.png";
 
   if (loading) {
     return <AppLoader label="Loading account..." />;
   }
 
-  const navItems = [
-    { name: "Profile", path: "/dashboard/profile", icon: UserRound },
-    { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
-    { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
-    { name: "Transaction", path: "/dashboard/transactions", icon: ReceiptText },
-    { name: "VIP", path: "/dashboard/vip", icon: Crown },
-    { name: "Referral", path: "/dashboard/referrals", icon: UsersRound },
-    { name: "Review", path: "/review", icon: Star },
-    { name: "Support", path: "/support", icon: MessageCircle },
-    { name: "About", path: "/about", icon: Info },
-    { name: "Terms", path: "/terms", icon: FileText },
-    { name: "Settings", path: "/dashboard/settings", icon: Settings },
-  ];
+  const groups = user?.isAdmin
+    ? [...NAV_GROUPS, { label: "Admin", items: [{ name: "Admin panel", path: "/admin", icon: ShieldCheck }] }]
+    : NAV_GROUPS;
 
-  if (user?.isAdmin) {
-    navItems.push({ name: "Admin Panel", path: "/admin", icon: CircleDollarSign });
-  }
+  const pageTitle = PAGE_TITLES.find(([path]) => isActivePath(current, path))?.[1] || "Dashboard";
+  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Account";
+  const avatar = getUserAvatarUrl(user) || "/images/default-avatar.png";
 
-  const bottomItems = [
-    { name: "Profile", path: "/dashboard/profile", icon: UserRound },
-    { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
-    { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
-    { name: "Transaction", path: "/dashboard/transactions", icon: ReceiptText },
-  ];
-
-  const isWalletRoute = current === "/dashboard/wallet" || current.startsWith("/dashboard/wallet/");
-
+  const isWalletRoute = isActivePath(current, "/dashboard/wallet");
   const isDedicatedSimulator =
-    current === "/dashboard/trade/demo" ||
-    current.startsWith("/dashboard/trade/demo/") ||
-    current === "/dashboard/trade/live" ||
-    current.startsWith("/dashboard/trade/live/");
+    isActivePath(current, "/dashboard/trade/demo") || isActivePath(current, "/dashboard/trade/live");
 
   const closeSidebar = () => setSidebarOpen(false);
-  const openSidebar = () => setSidebarOpen(true);
 
   return (
-    <div className={`dashboard-container ${isDedicatedSimulator ? "dashboard-simulator-mode" : ""} ${isWalletRoute ? "dashboard-wallet-mode" : ""}`}>
+    <div
+      className={`dashboard-container ${isDedicatedSimulator ? "dashboard-simulator-mode" : ""} ${isWalletRoute ? "dashboard-wallet-mode" : ""}`}
+    >
+      {/* Mobile top bar */}
       <header className="dashboard-mobile-topbar">
-        <div className="mobile-logo dashboard-logo-link" aria-label="Meta X Broker">
-          <img src={dashboardLogoSrc} alt="Meta X Broker" className="dashboard-logo-img" />
-        </div>
-
-        <Link to="/" className="dashboard-header-home" aria-label="Open home page" onClick={closeSidebar}>
-          <Home size={18} aria-hidden="true" />
-          <span>Home</span>
+        <Link to="/" className="mobile-logo dashboard-logo-link" aria-label="Meta X Broker home">
+          <img src={logoSrc} alt="Meta X Broker" className="dashboard-logo-img" />
         </Link>
+        <span className="dashboard-mobile-title">{pageTitle}</span>
       </header>
 
       {sidebarOpen && <button className="sidebar-backdrop" onClick={closeSidebar} aria-label="Close menu" />}
 
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Dashboard full menu">
-        <div className="sidebar-title">Dashboard Menu</div>
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Dashboard menu">
+        <Link to="/" className="sidebar-brand" onClick={closeSidebar} aria-label="Meta X Broker home">
+          <img src={logoSrc} alt="Meta X Broker" />
+        </Link>
 
-        <nav className="nav-links" aria-label="Dashboard navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = current === item.path || current.startsWith(`${item.path}/`);
-
-            return (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                className={`nav-link ${active ? "active" : ""}`}
-                onClick={closeSidebar}
-              >
-                <Icon size={18} aria-hidden="true" />
-                <span>{item.name}</span>
-              </NavLink>
-            );
-          })}
+        <nav className="sidebar-nav" aria-label="Dashboard navigation">
+          {groups.map((group) => (
+            <div key={group.label} className="sidebar-group">
+              <span className="sidebar-group-label">{group.label}</span>
+              {group.items.map((item) => (
+                <NavItem key={item.path} item={item} current={current} onClick={closeSidebar} className="nav-link" />
+              ))}
+            </div>
+          ))}
         </nav>
+
+        <Link to="/dashboard/profile" className="sidebar-account" onClick={closeSidebar}>
+          <img
+            src={avatar}
+            alt=""
+            onError={(e) => {
+              e.currentTarget.src = "/images/default-avatar.png";
+            }}
+          />
+          <span className="sidebar-account-text">
+            <span className="sidebar-account-name">{displayName}</span>
+            <span className="sidebar-account-meta">{user?.vipTitle || "Beginner"} member</span>
+          </span>
+        </Link>
       </aside>
 
-      <main className="dashboard-content">
-        <Outlet />
-      </main>
+      <div className="dashboard-main">
+        <header className="dashboard-topbar">
+          <h1 className="dashboard-page-title">{pageTitle}</h1>
+          <Link to="/" className="dashboard-home-link">
+            <Home size={16} aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+        </header>
+
+        <main className="dashboard-content">
+          <Outlet />
+        </main>
+      </div>
 
       {!isDedicatedSimulator && (
         <nav className="dashboard-bottom-nav" aria-label="Mobile dashboard navigation">
-          {bottomItems.map((item) => {
-            const Icon = item.icon;
-            const active = current === item.path || current.startsWith(`${item.path}/`);
-            return (
-              <NavLink key={item.name} to={item.path} className={`bottom-nav-link ${active ? "active" : ""}`}>
-                <Icon size={18} aria-hidden="true" />
-                <span>{item.name}</span>
-              </NavLink>
-            );
-          })}
+          {BOTTOM_ITEMS.map((item) => (
+            <NavItem key={item.path} item={item} current={current} className="bottom-nav-link" />
+          ))}
           <button
             type="button"
             className={`bottom-nav-link bottom-nav-button ${sidebarOpen ? "active" : ""}`}
-            onClick={openSidebar}
-            aria-label="Open dashboard full menu"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open dashboard menu"
           >
             <Menu size={18} aria-hidden="true" />
             <span>Menu</span>

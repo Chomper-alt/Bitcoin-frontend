@@ -40,7 +40,7 @@ const SiteHeader = () => {
 
         <div className="nav-buttons">
           {isLoggedIn ? (
-            <Link to="/dashboard/profile" className="mx-btn mx-btn-primary nav-btn-dashboard">
+            <Link to="/dashboard/overview" className="mx-btn mx-btn-primary nav-btn-dashboard">
               <LayoutDashboard size={16} aria-hidden="true" />
               <span>Dashboard</span>
             </Link>

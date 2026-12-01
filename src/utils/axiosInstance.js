@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://api.metaxtrader.com",
+  // Production builds use the live API. In local dev, VITE_API_URL="" sends calls
+  // to the Vite dev proxy instead (see vite.config.js).
+  baseURL: import.meta.env.VITE_API_URL ?? "https://api.metaxtrader.com",
   withCredentials: true, // ✅ important for cookies & auth sync
 });
 
