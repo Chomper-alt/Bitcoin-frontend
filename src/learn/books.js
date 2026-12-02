@@ -52,16 +52,27 @@ export function useCatalog() {
 
 /**
  * Where a book stands for this reader:
- * "soon" (unpublished), "open", "plan" (needs an Academy plan) or "sequence" (opens later).
+ * "soon" (unpublished), "open", "plan" (needs an Academy plan), "track" (outside the
+ * member's plan: a higher plan covers it) or "sequence" (opens later).
  */
 export function bookState(book, access, reading) {
   if (!book?.published) return "soon";
   if (book.free) return "open";
   if (!access?.active) return "plan";
+  if (!inPlanTracks(book, access.tracks)) return "track";
   return reading?.openBooks?.includes(book.id) ? "open" : "sequence";
 }
 
+// Ten books per track, in track order. `tracks` is how many tracks the plan covers (null = all).
+export const trackNumber = (book) => Math.floor((book.number - 1) / 10) + 1;
+export const inPlanTracks = (book, tracks) => tracks == null || trackNumber(book) <= tracks;
+
 export const canReadBook = (book, access, reading) => bookState(book, access, reading) === "open";
+
+/** Free books always have a PDF; member books do on the 1-year and 5-year plans, once unlocked. */
+export const canDownloadPdf = (book, access, reading) =>
+  Boolean(book?.hasPdf) &&
+  (book.free || (bookState(book, access, reading) === "open" && Boolean(access?.pdf) && access.pdf !== "none"));
 
 /** The books in the open set that still need finishing, in order. */
 export const unfinishedOpenBooks = (books, reading) =>
@@ -102,7 +113,8 @@ export const libraryStats = (books) => {
 };
 
 /**
- * Chapter text. Rejects with err.locked = "plan" when the chapter needs a plan, or
+ * Chapter text. Rejects with err.locked = "plan" when the chapter needs a plan, "track"
+ * when it's outside the member's plan, or
  * "sequence" when its book hasn't opened yet (with err.nextUnlockAt when known).
  */
 export async function fetchChapter(bookId, slug) {
@@ -112,6 +124,7 @@ export async function fetchChapter(bookId, slug) {
   } catch (err) {
     const status = err.response?.status;
     if (status === 402) throw Object.assign(new Error("locked"), { locked: "plan" });
+    if (status === 403 && err.response.data?.reason === "track") throw Object.assign(new Error("locked"), { locked: "track", tracks: err.response.data.tracks });
     if (status === 423) throw Object.assign(new Error("locked"), { locked: "sequence", nextUnlockAt: err.response.data?.nextUnlockAt || null });
     throw err;
   }
@@ -136,7 +149,10 @@ export async function finishChapter(bookId, slug) {
 
 export const pdfFileName = (book) => `metatraderx-academy-book-${String(book.number).padStart(3, "0")}-${book.id}.pdf`;
 
-/** Download a free book's PDF (fetched with the user's login). Member books have no PDF. */
+/**
+ * Download a book's PDF (fetched with the user's login). Member books come back marked with
+ * the member's account ID; they're only offered when canDownloadPdf() says so.
+ */
 export async function downloadPdf(book) {
   const res = await api.get(`/api/academy/books/${book.id}/pdf`, { responseType: "blob" });
   const url = URL.createObjectURL(res.data);

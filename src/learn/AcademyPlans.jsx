@@ -15,7 +15,13 @@ const SATS = 100_000_000;
 const usd = (n) => Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const btc = (sats) => (Number(sats) / SATS).toFixed(8);
 const formatDate = (value) => new Date(value).toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" });
-const PLAN_NOTES = { monthly: "Billed once for 30 days", halfyear: "Save about 17%", yearly: "Best value: save about 17%" };
+const PLAN_NOTES = {
+  monthly: "Billed once for 30 days",
+  halfyear: "About $83 a month",
+  yearly: "About $83 a month, with PDFs",
+  fiveyear: "Best value: about $58 a month",
+};
+const tracksText = (tracks) => (tracks == null ? "every track" : `Tracks 1–${tracks}`);
 
 const useCountdown = (until) => {
   const [now, setNow] = useState(Date.now());
@@ -214,7 +220,8 @@ export default function AcademyPlans() {
         <span className="mx-eyebrow">Academy plans</span>
         <h2>Unlock the full Trading Academy</h2>
         <p>
-          Every published book in the library and every new book released during your plan, read here on the site. Books open five at a time: finish the open ones, and the next five open a day later.
+          Each plan covers a set of tracks, including new books released in them during your plan, read here on the site. Books open five at a time: finish the open ones, and the next five open a day later.
+          The 1-year and 5-year plans cover every track and can also download PDFs of the books they've unlocked.
           This is an education product: it is not an investment and does not add to any trading balance.
         </p>
       </header>
@@ -225,8 +232,9 @@ export default function AcademyPlans() {
         <div className="ac-access active">
           <Check size={18} aria-hidden="true" />
           <p>
-            Your plan is active until <strong>{formatDate(access.endsAt)}</strong>. Buying another plan adds its time to the
-            end of your current one.
+            Your <strong>{access.planLabel}</strong> plan covers {tracksText(access.tracks)}
+            {access.pdf !== "none" ? ", with PDF downloads," : ""} and is active until <strong>{formatDate(access.endsAt)}</strong>.
+            A higher plan upgrades you straight away; any plan's time is added to the end of your current one.
           </p>
           <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
           <Link to="/dashboard/learn" className="ac-link">Go to the books</Link>
@@ -273,6 +281,13 @@ export default function AcademyPlans() {
                   <span className="pl-plan-price">{usd(p.priceUsd)}</span>
                   {p.approxBtc && <span className="pl-plan-btc">≈ {p.approxBtc} BTC</span>}
                   <span className="pl-plan-note">{PLAN_NOTES[p.id]}</span>
+                  {p.features?.length > 0 && (
+                    <ul className="pl-plan-features">
+                      {p.features.map((f) => (
+                        <li key={f}><Check size={14} aria-hidden="true" /> {f}</li>
+                      ))}
+                    </ul>
+                  )}
                 </button>
               ))}
             </div>
