@@ -6,6 +6,7 @@ import WhatWeDo from "../components/WhatWeDo";
 import JoinTheCommunity from "../components/JoinTheCommunity";
 import Footer from "../components/Footer";
 import "../styles/Home.css";
+import "../styles/HomeMobile.css";
 
 const Home = () => {
   return (

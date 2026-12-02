@@ -217,7 +217,7 @@ export default function AcademyPlans() {
         <span className="mx-eyebrow">Academy plans</span>
         <h2>Unlock the full Trading Academy</h2>
         <p>
-          Every published book in the library, every new book released during your plan, and PDF downloads of each one.
+          Every published book in the library and every new book released during your plan, read here on the site. Books open five at a time: finish the open ones, and the next five open a day later.
           This is an education product: it is not an investment and does not add to any trading balance.
         </p>
       </header>

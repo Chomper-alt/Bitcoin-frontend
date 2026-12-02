@@ -1,15 +1,15 @@
 // src/components/AcademySection.jsx
 // Home page: the Trading Academy at a glance: free books, the tracks, and plan status.
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, GraduationCap, Lock } from "lucide-react";
-import { bookProgress, libraryStats, loadProgress, useCatalog } from "../learn/books";
+import { bookProgress, libraryStats, useCatalog } from "../learn/books";
 import { PdfButton } from "../learn/Learn";
 import "../styles/AcademySection.css";
 
 export default function AcademySection() {
-  const { loading, tracks, books, access } = useCatalog();
-  const [progress] = useState(loadProgress);
+  const { loading, tracks, books, access, reading } = useCatalog();
+  const progress = reading.progress;
   if (loading || !books.length) return null;
 
   const stats = libraryStats(books);
@@ -33,7 +33,7 @@ export default function AcademySection() {
               <>
                 <span className="academy-progress-label">Your plan</span>
                 <strong>Active</strong>
-                <span className="academy-progress-label">every book included</span>
+                <span className="academy-progress-label">five books open at a time</span>
                 <Link to="/dashboard/learn" className="mx-btn mx-btn-primary">
                   Open the Academy <ArrowRight size={16} aria-hidden="true" />
                 </Link>
@@ -71,7 +71,7 @@ export default function AcademySection() {
                     {p.read === p.total ? "Completed" : p.read ? `${p.read}/${p.total} read` : `${book.chapters.length} chapters`}
                   </span>
                   <div className="academy-book-bar" aria-hidden="true"><span style={{ width: `${p.percent}%` }} /></div>
-                  <PdfButton book={book} access={access} className="academy-book-pdf" compact />
+                  <PdfButton book={book} className="academy-book-pdf" compact />
                 </div>
               </li>
             );

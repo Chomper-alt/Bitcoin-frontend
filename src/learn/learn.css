@@ -882,3 +882,106 @@ button.ac-pdf-link {
     align-items: flex-start;
   }
 }
+
+/* ---------- Five-at-a-time unlocking and member stamps ---------- */
+.ac-unlock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-color));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 6%, var(--card-bg));
+}
+
+.ac-unlock-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ac-unlock-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ac-unlock-text strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.ac-unlock-text small {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.ac-unlock .ac-progress {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.ac-unlock-btn {
+  grid-column: 2;
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .ac-unlock {
+    grid-template-columns: 1fr;
+  }
+  .ac-unlock-btn {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: center;
+  }
+}
+
+.ac-card.waiting {
+  opacity: 0.72;
+}
+
+.ac-opens,
+.ac-opens-pill {
+  color: var(--text-secondary);
+}
+
+.ac-opens-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px dashed var(--border-color);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.ac-stamp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  user-select: text;
+}
+
+.ac-stamped + .ac-stamp {
+  margin: 18px 0 0;
+}
+
+.ac-stamped {
+  border-radius: var(--radius-md, 10px);
+}
+
+@media print {
+  .ac-stamped {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

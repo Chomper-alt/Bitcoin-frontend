@@ -95,3 +95,49 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Phones and the Android app: a slim footer. Column headings are dropped and every
+   link sits in one wrapped row, instead of tall columns of links. */
+@media (max-width: 640px) {
+  .site-footer {
+    padding: 24px 0 20px;
+  }
+
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-bottom: 16px;
+  }
+
+  .footer-brand {
+    flex: 1 0 100%;
+    margin-bottom: 6px;
+  }
+
+  .footer-brand p {
+    display: none;
+  }
+
+  .footer-column {
+    display: contents;
+  }
+
+  .footer-column h3 {
+    display: none;
+  }
+
+  .footer-column ul {
+    display: contents;
+  }
+
+  .footer-column li {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .footer-bottom {
+    padding-top: 14px;
+    font-size: 0.75rem;
+  }
+}

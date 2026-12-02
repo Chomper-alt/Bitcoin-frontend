@@ -1,15 +1,34 @@
 // src/learn/Learn.jsx
 // Trading Academy: the library (grouped into tracks), a book's contents page, and the
-// chapter reader. Chapter text and PDFs come from the backend: free books are open to
-// everyone signed in, the rest need an active Academy plan. Unpublished books are
-// shown as "Coming soon".
+// chapter reader. Chapter text comes from the backend: free books are open to everyone
+// signed in (with PDFs); member books need an Academy plan, are read online only with a
+// stamp of the member's account ID, and open five at a time as the member finishes the
+// books before them. Unpublished books are shown as "Coming soon".
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Download, FlaskConical, Hourglass, Lock, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Download, FlaskConical, Hourglass, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import Markdown from "./Markdown";
 import AppLoader from "../components/AppLoader";
-import { bookProgress, canReadBook, downloadPdf, fetchChapter, libraryStats, loadProgress, markChapterRead, useCatalog } from "./books";
+import {
+  bookProgress,
+  bookState,
+  downloadPdf,
+  fetchChapter,
+  finishChapter,
+  libraryStats,
+  openSetLabel,
+  opensLabel,
+  unfinishedOpenBooks,
+  useCatalog,
+} from "./books";
 import "./learn.css";
+
+// A faint, repeating member-ID mark behind the text of member chapters.
+const watermarkStyle = (text) => {
+  const safe = text.replace(/[<>&"']/g, "");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200"><text x="20" y="110" transform="rotate(-24 170 100)" font-family="sans-serif" font-size="14" fill="rgba(128,140,160,0.13)">${safe}</text></svg>`;
+  return { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, backgroundRepeat: "repeat" };
+};
 
 const LevelTag = ({ level }) => <span className={`ac-level ${level.toLowerCase()}`}>{level}</span>;
 
@@ -20,6 +39,8 @@ const ProgressBar = ({ percent }) => (
 );
 
 const formatDate = (value) => new Date(value).toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" });
+const formatDateTime = (value) =>
+  new Date(value).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 // Where to resume: the first unread chapter, or the first chapter.
 const resumeChapter = (book, progress) => {
@@ -27,17 +48,11 @@ const resumeChapter = (book, progress) => {
   return book.chapters.find((c) => !read.has(c.index)) || book.chapters[0];
 };
 
-export function PdfButton({ book, access, className = "mx-btn mx-btn-secondary", compact = false }) {
+// Only the free books have PDFs; member books are read on the site.
+export function PdfButton({ book, className = "mx-btn mx-btn-secondary", compact = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (!book.hasPdf) return null;
-  if (!canReadBook(book, access)) {
-    return (
-      <Link to="/dashboard/learn/plans" className={className} title="PDF downloads are included with an Academy plan">
-        <Lock size={compact ? 13 : 16} aria-hidden="true" /> PDF
-      </Link>
-    );
-  }
+  if (!book.hasPdf || !book.free) return null;
   const onClick = async () => {
     setBusy(true);
     setError("");
@@ -65,8 +80,8 @@ export function AccessBanner({ access, stats }) {
       <div className="ac-access active">
         <Check size={18} aria-hidden="true" />
         <p>
-          Your Academy plan is active until <strong>{formatDate(access.endsAt)}</strong>. Every published book, and every
-          book we publish while your plan is active, is yours to read and download.
+          Your Academy plan is active until <strong>{formatDate(access.endsAt)}</strong>. Books open five at a time: finish the
+          open books and the next five open a day later.
         </p>
         <Link to="/dashboard/learn/plans" className="ac-link">Plan & receipts</Link>
       </div>
@@ -76,15 +91,47 @@ export function AccessBanner({ access, stats }) {
     <div className="ac-access">
       <Sparkles size={18} aria-hidden="true" />
       <p>
-        The first {stats.free} books are free, PDFs included. An Academy plan unlocks all {stats.published} published books and
-        every new book as it's released.
+        The first {stats.free} books are free, PDFs included. An Academy plan opens the other {stats.published - stats.free} published
+        books, five at a time as you read, plus every new book as it's released.
       </p>
       <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">See plans</Link>
     </div>
   );
 }
 
-export function BookCard({ book, progress, access }) {
+// Members: which set of books is open, what's left in it, and when the next set opens.
+export function UnlockPanel({ books, access, reading }) {
+  if (!access?.active || reading.allOpen) return null;
+  const left = unfinishedOpenBooks(books, reading);
+  const size = reading.batch.books.length;
+  const percent = size ? Math.round((reading.batch.finished / size) * 100) : 0;
+  return (
+    <section className="ac-unlock" aria-label="Your open books">
+      <div className="ac-unlock-text">
+        <span className="ac-unlock-label">Open now: {openSetLabel(books, reading)}</span>
+        {reading.nextUnlockAt ? (
+          <strong>The next {reading.batchSize} books open {formatDateTime(reading.nextUnlockAt)}</strong>
+        ) : (
+          <strong>
+            Finish {left.length === size ? "these books" : `the ${left.length} remaining`} to open the next {reading.batchSize}
+          </strong>
+        )}
+        <small>
+          {reading.batch.finished} of {size} finished · the next set opens {reading.delayHours} hours after you finish the last one
+        </small>
+      </div>
+      <ProgressBar percent={percent} />
+      {left[0] && (
+        <Link to={`/dashboard/learn/${left[0].id}`} className="mx-btn mx-btn-primary ac-unlock-btn">
+          Continue Book {left[0].number} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+export function BookCard({ book, books, access, reading }) {
+  const progress = reading.progress;
   if (!book.published) {
     return (
       <article className="ac-card soon">
@@ -103,9 +150,10 @@ export function BookCard({ book, progress, access }) {
   const p = bookProgress(progress, book);
   const next = resumeChapter(book, progress);
   const done = p.read === p.total;
-  const readable = canReadBook(book, access);
+  const state = bookState(book, access, reading);
+  const readable = state === "open";
   return (
-    <article className="ac-card">
+    <article className={`ac-card ${state === "sequence" ? "waiting" : ""}`}>
       <div className="ac-card-top">
         <span className="ac-book-number">Book {book.number}</span>
         {book.free && !access?.active ? <span className="ac-free-tag">Free</span> : <LevelTag level={book.level} />}
@@ -115,12 +163,13 @@ export function BookCard({ book, progress, access }) {
       <div className="ac-card-meta">
         <span><BookOpen size={14} aria-hidden="true" /> {book.chapters.length} chapters</span>
         <span><Clock size={14} aria-hidden="true" /> {book.minutes} min</span>
-        {!readable && <span><Lock size={13} aria-hidden="true" /> Members</span>}
+        {state === "plan" && <span><Lock size={13} aria-hidden="true" /> Members</span>}
+        {state === "sequence" && <span className="ac-opens"><Lock size={13} aria-hidden="true" /> {opensLabel(book, books, reading)}</span>}
       </div>
       <ProgressBar percent={p.percent} />
       <div className="ac-card-actions">
         <span className="ac-card-progress">{done ? "Completed" : p.read ? `${p.read} of ${p.total} read` : "Not started"}</span>
-        <PdfButton book={book} access={access} className="ac-pdf-link" compact />
+        <PdfButton book={book} className="ac-pdf-link" compact />
         <Link to={p.read && !done && readable ? `/dashboard/learn/${book.id}/${next.slug}` : `/dashboard/learn/${book.id}`} className="ac-link">
           {done ? "Review" : p.read ? "Continue" : "Open"} <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -139,8 +188,8 @@ const CatalogError = ({ error, reload }) => (
 );
 
 export function LearnLibrary() {
-  const { loading, error, tracks, books, access, reload } = useCatalog();
-  const [progress] = useState(loadProgress);
+  const { loading, error, tracks, books, access, reading, reload } = useCatalog();
+  const progress = reading.progress;
   const [trackFilter, setTrackFilter] = useState("all");
   const stats = useMemo(() => libraryStats(books), [books]);
   const totals = useMemo(() => {
@@ -176,6 +225,7 @@ export function LearnLibrary() {
       </section>
 
       <AccessBanner access={access} stats={stats} />
+      <UnlockPanel books={books} access={access} reading={reading} />
 
       <nav className="ac-track-filter" aria-label="Tracks">
         <button type="button" className={trackFilter === "all" ? "active" : ""} onClick={() => setTrackFilter("all")}>
@@ -205,7 +255,7 @@ export function LearnLibrary() {
             </div>
             <div className="ac-grid">
               {trackBooks.map((book) => (
-                <BookCard key={book.id} book={book} progress={progress} access={access} />
+                <BookCard key={book.id} book={book} books={books} access={access} reading={reading} />
               ))}
             </div>
             
@@ -226,8 +276,8 @@ export function LearnLibrary() {
 
 export function LearnBook() {
   const { bookId } = useParams();
-  const { loading, error, tracks, books, access, reload } = useCatalog();
-  const [progress] = useState(loadProgress);
+  const { loading, error, tracks, books, access, reading, reload } = useCatalog();
+  const progress = reading.progress;
 
   if (loading) return <AppLoader label="Loading book..." compact />;
   if (error) return <CatalogError error={error} reload={reload} />;
@@ -257,7 +307,9 @@ export function LearnBook() {
   const read = new Set(progress[book.id] || []);
   const p = bookProgress(progress, book);
   const next = resumeChapter(book, progress);
-  const readable = canReadBook(book, access);
+  const state = bookState(book, access, reading);
+  const readable = state === "open";
+  const nextToFinish = unfinishedOpenBooks(books, reading)[0];
 
   return (
     <div className="academy ac-book">
@@ -276,12 +328,21 @@ export function LearnBook() {
             <Link to={`/dashboard/learn/${book.id}/${next.slug}`} className="mx-btn mx-btn-primary">
               {p.read ? (p.read === p.total ? "Read again" : "Continue reading") : "Start reading"} <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          ) : (
+          ) : state === "plan" ? (
             <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">
               <Lock size={16} aria-hidden="true" /> Unlock this book
             </Link>
+          ) : (
+            <>
+              <span className="ac-opens-pill"><Lock size={15} aria-hidden="true" /> {opensLabel(book, books, reading)}</span>
+              {nextToFinish && (
+                <Link to={`/dashboard/learn/${nextToFinish.id}`} className="mx-btn mx-btn-secondary">
+                  Continue Book {nextToFinish.number}
+                </Link>
+              )}
+            </>
           )}
-          <PdfButton book={book} access={access} />
+          <PdfButton book={book} />
           <span className="ac-book-stats">{book.chapters.length} chapters · about {book.minutes} minutes · {p.read} read</span>
         </div>
       </header>
@@ -302,14 +363,36 @@ export function LearnBook() {
   );
 }
 
-function LockedChapter({ book, chapter, freeBook }) {
+function LockedChapter({ book, chapter, freeBook, reason, nextUnlockAt, nextToFinish }) {
+  if (reason === "sequence") {
+    return (
+      <div className="ac-locked">
+        <Lock size={22} aria-hidden="true" />
+        <h3>This book hasn't opened for you yet</h3>
+        <p>
+          Books open five at a time.{" "}
+          {nextUnlockAt ? (
+            <>Book {book.number} is in the next set, which opens <strong>{formatDateTime(nextUnlockAt)}</strong>.</>
+          ) : (
+            <>Finish the books that are open now, and the next set opens a day later.</>
+          )}
+        </p>
+        <div className="ac-locked-actions">
+          {nextToFinish && (
+            <Link to={`/dashboard/learn/${nextToFinish.id}`} className="mx-btn mx-btn-primary">Continue Book {nextToFinish.number}</Link>
+          )}
+          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Back to the library</Link>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="ac-locked">
       <Lock size={22} aria-hidden="true" />
       <h3>This chapter is for Academy members</h3>
       <p>
-        <strong>{chapter.title}</strong> is part of Book {book.number}: {book.title}. An Academy plan unlocks every published
-        book in the library, every new book as it's released, and PDF downloads of each one.
+        <strong>{chapter.title}</strong> is part of Book {book.number}: {book.title}. An Academy plan opens the member books five
+        at a time as you read, plus every new book as it's released.
       </p>
       <div className="ac-locked-actions">
         <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">See plans</Link>
@@ -323,9 +406,10 @@ function LockedChapter({ book, chapter, freeBook }) {
 
 export function LearnChapter() {
   const { bookId, chapterSlug } = useParams();
-  const { loading, error, books, reload } = useCatalog();
-  const [progress, setProgress] = useState(loadProgress);
+  const { loading, error, books, reading, reload } = useCatalog();
+  const [progress, setProgress] = useState(null); // server progress after finishing a chapter here
   const [content, setContent] = useState({ status: "loading", body: "" });
+  const [finishNote, setFinishNote] = useState("");
   const endRef = useRef(null);
 
   const book = books.find((b) => b.id === bookId);
@@ -337,22 +421,53 @@ export function LearnChapter() {
     let active = true;
     window.scrollTo({ top: 0 });
     setContent({ status: "loading", body: "" });
+    setFinishNote("");
     fetchChapter(book.id, chapter.slug)
-      .then((data) => active && setContent({ status: "ready", body: data.body }))
-      .catch((err) => active && setContent({ status: err.locked ? "locked" : "error", body: "" }));
+      .then((data) => active && setContent({ status: "ready", body: data.body, stamp: data.stamp }))
+      .catch(
+        (err) =>
+          active &&
+          setContent({ status: err.locked ? "locked" : "error", body: "", reason: err.locked, nextUnlockAt: err.nextUnlockAt })
+      );
     return () => {
       active = false;
     };
   }, [book, chapter]);
 
-  // Mark the chapter read once the reader reaches the end of it.
+  // Once the reader reaches the end, tell the server. If it's too soon after opening the
+  // chapter, try again when enough reading time has passed (while they're still here).
   useEffect(() => {
     if (content.status !== "ready" || !endRef.current) return undefined;
+    let timer = null;
+    let sent = false;
+    let alive = true;
+    const send = () => {
+      finishChapter(book.id, chapter.slug)
+        .then((r) => {
+          if (!alive) return;
+          setProgress(r.progress);
+          setFinishNote("");
+        })
+        .catch((err) => {
+          if (!alive || !err.readyAt) return;
+          const wait = Math.max(1000, new Date(err.readyAt).getTime() - Date.now());
+          const mins = Math.ceil(wait / 60000);
+          setFinishNote(`This chapter counts as read after about ${mins} more minute${mins === 1 ? "" : "s"} of reading.`);
+          timer = window.setTimeout(send, wait + 500);
+        });
+    };
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) setProgress(markChapterRead(book.id, chapter.index));
+      if (!sent && entries.some((e) => e.isIntersecting)) {
+        sent = true;
+        send();
+      }
     });
     observer.observe(endRef.current);
-    return () => observer.disconnect();
+    return () => {
+      alive = false;
+      observer.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
   }, [content.status, book, chapter]);
 
   if (loading) return <AppLoader label="Loading chapter..." compact />;
@@ -363,8 +478,10 @@ export function LearnChapter() {
   const prev = book.chapters[chapter.index - 1];
   const next = book.chapters[chapter.index + 1];
   const nextBook = books.slice(book.number).find((b) => b.published); // book.number is 1-based
-  const read = new Set(progress[book.id] || []);
+  const read = new Set((progress || reading.progress)[book.id] || []);
   const freeBook = books.find((b) => b.free && b.published);
+  const nextToFinish = unfinishedOpenBooks(books, reading)[0];
+  const stampText = content.stamp ? `Licensed to member ${content.stamp.memberId}` : "";
 
   return (
     <div className="academy ac-reader">
@@ -402,12 +519,30 @@ export function LearnChapter() {
 
         {content.status === "loading" && <p className="ac-muted">Loading...</p>}
         {content.status === "error" && <p className="ac-inline-error">This chapter couldn't be loaded. Please try again.</p>}
-        {content.status === "locked" && <LockedChapter book={book} chapter={chapter} freeBook={freeBook} />}
+        {content.status === "locked" && (
+          <LockedChapter
+            book={book}
+            chapter={chapter}
+            freeBook={freeBook}
+            reason={content.reason}
+            nextUnlockAt={content.nextUnlockAt}
+            nextToFinish={nextToFinish}
+          />
+        )}
         {content.status === "ready" && (
           <>
-            <Markdown source={content.body} />
+            {stampText && (
+              <p className="ac-stamp">
+                <ShieldCheck size={14} aria-hidden="true" /> {stampText} · for personal study only, not for sharing
+              </p>
+            )}
+            <div className={stampText ? "ac-stamped" : undefined} style={stampText ? watermarkStyle(stampText) : undefined}>
+              <Markdown source={content.body} />
+            </div>
+            {stampText && <p className="ac-stamp">{stampText} · MetaTrader X Academy</p>}
             <div ref={endRef} className="ac-article-end">
               {read.has(chapter.index) && <span className="ac-read-badge"><Check size={14} aria-hidden="true" /> Chapter read</span>}
+              {!read.has(chapter.index) && finishNote && <span className="ac-muted">{finishNote}</span>}
             </div>
           </>
         )}

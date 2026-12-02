@@ -1,7 +1,9 @@
 // src/learn/books.js
 // Trading Academy data from the backend. The catalogue (tracks, titles, chapter lists)
-// is visible to everyone signed in; chapter text and PDFs need an active Academy plan,
-// except for the free books. Unpublished books are listed as "Coming soon".
+// is visible to everyone signed in. The free books can be read and downloaded by anyone;
+// member books are read online only and open five at a time as the member finishes the
+// ones before them. Reading progress is kept on the server. Unpublished books are
+// listed as "Coming soon".
 import { useCallback, useEffect, useState } from "react";
 import api from "../utils/axiosInstance";
 
@@ -20,14 +22,22 @@ export function fetchCatalog({ force = false } = {}) {
   return catalogPromise;
 }
 
-/** { loading, error, tracks, books, access, reload } */
+const EMPTY_READING = { progress: {}, openBooks: [], batch: { books: [], finished: 0 }, nextUnlockAt: null, batchSize: 5, delayHours: 24 };
+
+/** { loading, error, tracks, books, access, reading, reload } */
 export function useCatalog() {
-  const [state, setState] = useState({ loading: true, error: "", tracks: [], books: [], access: { active: false } });
+  const [state, setState] = useState({ loading: true, error: "", tracks: [], books: [], access: { active: false }, reading: EMPTY_READING });
 
   const load = useCallback(async (force = false) => {
     try {
       const data = await fetchCatalog({ force });
-      setState({ loading: false, error: "", tracks: data.tracks || [], books: data.books, access: data.access });
+      // An older server sends no reading data: treat every published book as open.
+      const reading = data.reading || {
+        ...EMPTY_READING,
+        openBooks: data.books.filter((b) => b.published).map((b) => b.id),
+        allOpen: true,
+      };
+      setState({ loading: false, error: "", tracks: data.tracks || [], books: data.books, access: data.access, reading });
     } catch {
       setState((s) => ({ ...s, loading: false, error: "We couldn't load the Academy. Please try again." }));
     }
@@ -40,8 +50,44 @@ export function useCatalog() {
   return { ...state, reload: () => load(true) };
 }
 
-/** Can this user read this book's chapters and download its PDF? */
-export const canReadBook = (book, access) => Boolean(book?.published) && (Boolean(book.free) || Boolean(access?.active));
+/**
+ * Where a book stands for this reader:
+ * "soon" (unpublished), "open", "plan" (needs an Academy plan) or "sequence" (opens later).
+ */
+export function bookState(book, access, reading) {
+  if (!book?.published) return "soon";
+  if (book.free) return "open";
+  if (!access?.active) return "plan";
+  return reading?.openBooks?.includes(book.id) ? "open" : "sequence";
+}
+
+export const canReadBook = (book, access, reading) => bookState(book, access, reading) === "open";
+
+/** The books in the open set that still need finishing, in order. */
+export const unfinishedOpenBooks = (books, reading) =>
+  (reading?.batch?.books || [])
+    .map((id) => books.find((b) => b.id === id))
+    .filter((b) => b && (reading.progress[b.id] || []).length < b.chapters.length);
+
+const numberRange = (list) => (list.length > 1 ? `Books ${list[0].number}–${list[list.length - 1].number}` : `Book ${list[0]?.number}`);
+
+/** Short label for a book that opens later, e.g. "Opens 3 Dec, 14:00" or "After Books 1–5". */
+export function opensLabel(book, books, reading) {
+  const published = books.filter((b) => b.published);
+  const position = published.findIndex((b) => b.id === book.id);
+  const open = reading?.openBooks?.length || 0;
+  const isNextSet = position >= open && position < open + (reading?.batchSize || 5);
+  if (isNextSet && reading?.nextUnlockAt) {
+    return `Opens ${new Date(reading.nextUnlockAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+  }
+  const current = (reading?.batch?.books || []).map((id) => books.find((b) => b.id === id)).filter(Boolean);
+  return isNextSet && current.length ? `After ${numberRange(current)}` : "Opens later";
+}
+
+export const openSetLabel = (books, reading) => {
+  const current = (reading?.batch?.books || []).map((id) => books.find((b) => b.id === id)).filter(Boolean);
+  return current.length ? numberRange(current) : "";
+};
 
 export const libraryStats = (books) => {
   const published = books.filter((b) => b.published);
@@ -55,20 +101,42 @@ export const libraryStats = (books) => {
   };
 };
 
-/** Chapter text. Rejects with err.locked = true when the chapter needs a plan. */
+/**
+ * Chapter text. Rejects with err.locked = "plan" when the chapter needs a plan, or
+ * "sequence" when its book hasn't opened yet (with err.nextUnlockAt when known).
+ */
 export async function fetchChapter(bookId, slug) {
   try {
     const res = await api.get(`/api/academy/books/${bookId}/chapters/${slug}`);
     return res.data;
   } catch (err) {
-    if (err.response?.status === 402) throw Object.assign(new Error("locked"), { locked: true });
+    const status = err.response?.status;
+    if (status === 402) throw Object.assign(new Error("locked"), { locked: "plan" });
+    if (status === 423) throw Object.assign(new Error("locked"), { locked: "sequence", nextUnlockAt: err.response.data?.nextUnlockAt || null });
+    throw err;
+  }
+}
+
+/**
+ * Tell the server the reader reached the end of a chapter. Resolves with the updated
+ * reading state; rejects with err.readyAt if it's too soon after opening the chapter.
+ */
+export async function finishChapter(bookId, slug) {
+  try {
+    const res = await api.post(`/api/academy/books/${bookId}/chapters/${slug}/read`);
+    catalogPromise = null; // progress and open books have changed
+    return res.data.reading;
+  } catch (err) {
+    if (err.response?.status === 409 && err.response.data?.readyAt) {
+      throw Object.assign(new Error("too soon"), { readyAt: err.response.data.readyAt });
+    }
     throw err;
   }
 }
 
 export const pdfFileName = (book) => `metatraderx-academy-book-${String(book.number).padStart(3, "0")}-${book.id}.pdf`;
 
-/** Download a book's PDF (free books for everyone, others for members; fetched with the user's login). */
+/** Download a free book's PDF (fetched with the user's login). Member books have no PDF. */
 export async function downloadPdf(book) {
   const res = await api.get(`/api/academy/books/${book.id}/pdf`, { responseType: "blob" });
   const url = URL.createObjectURL(res.data);
@@ -81,27 +149,8 @@ export async function downloadPdf(book) {
   window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-// ---------- Reading progress (kept in this browser) ----------
-const PROGRESS_KEY = "academyProgress";
-
-export const loadProgress = () => {
-  try {
-    return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}") || {};
-  } catch {
-    return {};
-  }
-};
-
-export const markChapterRead = (bookId, chapterIndex) => {
-  const progress = loadProgress();
-  const read = new Set(progress[bookId] || []);
-  read.add(chapterIndex);
-  progress[bookId] = [...read].sort((a, b) => a - b);
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-  return progress;
-};
-
+// ---------- Reading progress (from the server: reading.progress) ----------
 export const bookProgress = (progress, book) => {
-  const read = (progress[book.id] || []).filter((i) => i < book.chapters.length).length;
+  const read = (progress?.[book.id] || []).filter((i) => i < book.chapters.length).length;
   return { read, total: book.chapters.length, percent: book.chapters.length ? Math.round((read / book.chapters.length) * 100) : 0 };
 };
