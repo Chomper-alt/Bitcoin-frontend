@@ -7,8 +7,8 @@ import "./Trade.css";
 
 const options = [
   {
-    title: "Demo trading",
-    description: "Practise on simulated markets with a demo balance. No real funds are used.",
+    title: "Practice trading",
+    description: "Practise at real market prices with a free practice balance. It isn't money and can't be withdrawn.",
     route: "/dashboard/trade/demo",
     icon: <FlaskConical size={20} strokeWidth={1.8} />,
     tag: "Practice",

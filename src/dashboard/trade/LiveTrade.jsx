@@ -1,7 +1,9 @@
 // src/dashboard/trade/LiveTrade.jsx
+// The trading terminal. mode="live" trades the wallet balance; mode="practice" trades a free
+// practice balance at the same real prices (server-side, never connected to the wallet).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { History, LogOut, TrendingDown, TrendingUp, X } from "lucide-react";
+import { History, LogOut, RotateCcw, TrendingDown, TrendingUp, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useAuth } from "../../contexts/AuthContext";
@@ -28,6 +30,23 @@ const PAIRS = [
   { value: "BINANCE:SOLUSDT", label: "SOL/USDT" },
 ];
 
+const ENDPOINTS = {
+  live: {
+    balance: "/api/wallet/balance",
+    trades: "/api/livetrading/mytrades",
+    start: "/api/livetrading/start",
+    close: (id) => `/api/livetrading/close/${id}`,
+  },
+  practice: {
+    balance: "/api/practice/account",
+    trades: "/api/practice/trades",
+    start: "/api/practice/trades",
+    close: (id) => `/api/practice/trades/${id}/close`,
+  },
+};
+
+const sizeLabel = (n) => (n >= 1000 ? `$${n / 1000}k` : `$${n}`);
+
 const pairLabel = (pair = "BINANCE:BTCUSDT") => pair.replace("BINANCE:", "").replace("USDT", "/USDT");
 
 const pairMeta = {
@@ -51,7 +70,9 @@ const fetchJsonWithTimeout = async (url, timeoutMs = 2400) => {
   }
 };
 
-export default function LiveTrade() {
+export default function LiveTrade({ mode = "live" }) {
+  const practice = mode === "practice";
+  const urls = ENDPOINTS[practice ? "practice" : "live"];
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { fetchCurrentUser } = useAuth();
@@ -81,6 +102,8 @@ export default function LiveTrade() {
   });
   const [showHistory, setShowHistory] = useState(false);
   const isClosingRef = useRef(false);
+  const [account, setAccount] = useState(null); // practice only: { size, sizes, resets }
+  const [resetting, setResetting] = useState(false);
 
   const applyWalletBalance = useCallback((value) => {
     const next = safeNumber(value, walletBalanceRef.current);
@@ -95,18 +118,19 @@ export default function LiveTrade() {
 
   const fetchBalance = useCallback(async () => {
     try {
-      const res = await api.get("/api/wallet/balance");
+      const res = await api.get(urls.balance);
       applyWalletBalance(res.data?.balance);
+      if (practice) setAccount(res.data);
       return safeNumber(res.data?.balance, walletBalanceRef.current);
     } catch (err) {
       console.error("❌ Failed to fetch balance:", err.response?.data || err.message);
       return walletBalanceRef.current;
     }
-  }, [applyWalletBalance]);
+  }, [applyWalletBalance, practice, urls.balance]);
 
   const fetchTrades = useCallback(async () => {
     try {
-      const res = await api.get("/api/livetrading/mytrades");
+      const res = await api.get(urls.trades);
       const trades = Array.isArray(res.data) ? res.data : [];
       setHistory(trades);
 
@@ -124,7 +148,7 @@ export default function LiveTrade() {
     } catch (err) {
       console.error("❌ Failed to fetch trades:", err.response?.data || err.message);
     }
-  }, [applyActiveTrade]);
+  }, [applyActiveTrade, urls.trades]);
 
   useEffect(() => {
     fetchBalance();
@@ -235,7 +259,7 @@ export default function LiveTrade() {
       isClosingRef.current = true;
       try {
         const closePrice = safeNumber(options.closePrice, getSafeTradePrice(trade.pair ? `BINANCE:${trade.pair}` : selectedPair));
-        const res = await api.put(`/api/livetrading/close/${trade._id}`, { closePrice });
+        const res = await api.put(urls.close(trade._id), { closePrice });
         const closedTrade = res.data?.trade || res.data;
 
         const nextBalance = res.data?.balance ?? res.data?.walletBalance;
@@ -247,7 +271,7 @@ export default function LiveTrade() {
 
         applyActiveTrade(null);
         setTimeLeft(null);
-        await fetchCurrentUser?.();
+        if (!practice) await fetchCurrentUser?.();
 
         if (closedTrade?._id) {
           setHistory((prev) => {
@@ -267,7 +291,7 @@ export default function LiveTrade() {
         isClosingRef.current = false;
       }
     },
-    [applyActiveTrade, applyWalletBalance, fetchBalance, fetchCurrentUser, fetchTrades, fetchRealMarketPrice, selectedPair]
+    [applyActiveTrade, applyWalletBalance, fetchBalance, fetchCurrentUser, fetchTrades, getSafeTradePrice, practice, selectedPair, urls]
   );
 
   useEffect(() => {
@@ -301,7 +325,7 @@ export default function LiveTrade() {
         openPrice,
       };
 
-      const res = await api.post("/api/livetrading/start", payload);
+      const res = await api.post(urls.start, payload);
       const trade = res.data?.trade || res.data;
 
       if (!trade?._id) throw new Error("Trade start response did not include a valid trade");
@@ -318,6 +342,21 @@ export default function LiveTrade() {
     } catch (err) {
       console.error("❌ Error placing trade:", err.response?.data || err.message);
       alert(err.response?.data?.message || "Failed to start trade");
+    }
+  };
+
+  const resetPractice = async (size) => {
+    if (activeTradeRef.current) return alert("Close your open practice trade first");
+    if (!window.confirm(`Start again with a ${sizeLabel(size)} practice balance? Your trade history stays.`)) return;
+    setResetting(true);
+    try {
+      const res = await api.post("/api/practice/account/reset", { size });
+      applyWalletBalance(res.data?.balance);
+      setAccount(res.data);
+    } catch (err) {
+      alert(err.response?.data?.message || "Couldn't reset the practice balance");
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -352,9 +391,10 @@ export default function LiveTrade() {
   const tradeLocked = !!activeTrade;
 
   return (
-    <div className="tt live-trade">
+    <div className={`tt live-trade${practice ? " practice-trade" : ""}`}>
       <header className="tt-bar">
         <div className="tt-market">
+          {practice && <span className="tt-mode-badge">Practice</span>}
           <select
             id="live-pair"
             className="tt-market-select"
@@ -379,7 +419,7 @@ export default function LiveTrade() {
 
         <div className="tt-stats">
           <div className="tt-stat">
-            <small>Available balance</small>
+            <small>{practice ? "Practice balance" : "Available balance"}</small>
             <b>${formatMoney(walletBalance)}</b>
           </div>
           <div className="tt-stat">
@@ -393,11 +433,27 @@ export default function LiveTrade() {
         </div>
 
         <div className="tt-actions">
-          <button className="tt-icon-btn" type="button" onClick={() => setShowHistory(true)} aria-label="Open live trade history">
+          {practice && account?.sizes && (
+            <label className="tt-size">
+              <RotateCcw size={14} aria-hidden="true" />
+              <select
+                aria-label="Start again with a practice balance of"
+                value=""
+                onChange={(e) => e.target.value && resetPractice(Number(e.target.value))}
+                disabled={tradeLocked || resetting}
+              >
+                <option value="">Reset balance</option>
+                {account.sizes.map((n) => (
+                  <option key={n} value={n}>{sizeLabel(n)}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button className="tt-icon-btn" type="button" onClick={() => setShowHistory(true)} aria-label={practice ? "Open practice trade history" : "Open live trade history"}>
             <History size={16} aria-hidden="true" />
             <span>History</span>
           </button>
-          <button className="tt-icon-btn" type="button" onClick={() => navigate("/dashboard/trade")} aria-label="Exit live trading">
+          <button className="tt-icon-btn" type="button" onClick={() => navigate("/dashboard/trade")} aria-label={practice ? "Exit practice trading" : "Exit live trading"}>
             <LogOut size={16} aria-hidden="true" />
             <span>Exit</span>
           </button>
@@ -486,10 +542,17 @@ export default function LiveTrade() {
               </button>
             </div>
 
-            <p className="tt-note">
-              Trades open and close at the live market price on our servers. Profit or loss moves with the price,
-              and you can lose the amount you trade.
-            </p>
+            {practice ? (
+              <p className="tt-note">
+                Practice trades use real market prices with a free practice balance. It isn't money: it can't be
+                deposited to, withdrawn or bought. Closed practice trades count towards mentorship requirements.
+              </p>
+            ) : (
+              <p className="tt-note">
+                Trades open and close at the live market price on our servers. Profit or loss moves with the price,
+                and you can lose the amount you trade.
+              </p>
+            )}
           </section>
 
           <section className="tt-panel" aria-label="Open position">
@@ -536,16 +599,16 @@ export default function LiveTrade() {
           <div className="tt-modal-sheet">
             <div className="tt-modal-head">
               <div>
-                <h3 id="live-history-title">Live trade history</h3>
+                <h3 id="live-history-title">{practice ? "Practice trade history" : "Live trade history"}</h3>
                 <small>{history.length} trade{history.length === 1 ? "" : "s"}</small>
               </div>
-              <button type="button" className="tt-modal-close" onClick={() => setShowHistory(false)} aria-label="Close live trade history">
+              <button type="button" className="tt-modal-close" onClick={() => setShowHistory(false)} aria-label="Close trade history">
                 <X size={18} />
               </button>
             </div>
             <div className="tt-modal-body">
               {history.length === 0 ? (
-                <p className="tt-history-empty">No live trades yet.</p>
+                <p className="tt-history-empty">{practice ? "No practice trades yet." : "No live trades yet."}</p>
               ) : (
                 history.map((h) => {
                   const isClosed = h.status === "closed";

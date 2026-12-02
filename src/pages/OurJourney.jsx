@@ -41,7 +41,7 @@ export default function OurJourney() {
       <section className="journey-hero">
         <h1>Our Journey</h1>
         <p>
-          Discover the milestones that shaped MetaXTrader into a global
+          Discover the milestones that shaped MetaTrader X into a global
           community-driven trading platform.
         </p>
       </section>

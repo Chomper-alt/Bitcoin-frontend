@@ -57,7 +57,7 @@ function CopyField({ label, value }) {
   );
 }
 
-function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, onChangePlan }) {
+export function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, onChangePlan, subject = "Academy access" }) {
   const { left, text } = useCountdown(invoice.expiresAt);
   const expired = invoice.status === "expired" || left === 0;
   const seen = invoice.pendingSats + invoice.receivedSats;
@@ -79,7 +79,7 @@ function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, onChang
       <div className="pl-invoice-head">
         <div>
           <span className="mx-eyebrow">Invoice</span>
-          <h3 id="invoice-title">{invoice.planLabel} of Academy access · {usd(invoice.priceUsd)}</h3>
+          <h3 id="invoice-title">{invoice.planLabel} of {subject} · {usd(invoice.priceUsd)}</h3>
         </div>
         {!expired && (
           <span className="pl-timer"><Clock size={15} aria-hidden="true" /> Amount held for {text}</span>
@@ -111,7 +111,7 @@ function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, onChang
         <button type="button" className="mx-btn mx-btn-primary" onClick={onCheck} disabled={checking}>
           <RefreshCw size={16} aria-hidden="true" /> {checking ? "Checking..." : "I've paid: check now"}
         </button>
-        {!seen && (
+        {!seen && onChangePlan && (
           <button type="button" className="mx-btn mx-btn-secondary" onClick={onChangePlan}>
             Choose a different plan
           </button>

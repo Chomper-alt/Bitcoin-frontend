@@ -309,7 +309,7 @@ export function MentorshipHome() {
   return (
     <div className="mt-page">
       <header className="mt-head">
-        <span className="mx-eyebrow">Meta X Mentorship</span>
+        <span className="mx-eyebrow">MetaTrader X Mentorship</span>
         <h2>Learn from traders with a proven record</h2>
         <p>
           Mentors are hired by the owners after an interview and identity check. Most also prove a real-money trading record
@@ -334,6 +334,9 @@ export function MentorshipHome() {
                 : "Connect an exchange account that meets the standards to show students a verified record."}
             </p>
           )}
+          <Link to="/dashboard/mentorship/teaching" className="mx-btn mx-btn-primary">
+            Open your teaching panel <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </section>
       )}
 
@@ -356,13 +359,24 @@ export function MentorshipHome() {
           <section className="mt-card">
             <h3><UsersRound size={18} aria-hidden="true" /> Join as a student</h3>
             <p>
-              Student sign-up is coming soon. Students will choose their own schedule, agree a study plan with their mentor, and
-              take classes and live sessions here on the site.
+              Choose a mentor and the times you're free. Your mentor builds a weekly plan of trade classes and live sessions
+              around them; you agree it, then pay. Plans run 1 month ($300), 3 months ($750), 6 months ($1,200) or 1 year
+              ($2,000).
             </p>
-            <p className="mt-muted">Get ready now: read the Academy books and practise on the demo trading platform.</p>
-            <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Go to the Academy</Link>
+            <p className="mt-muted">To join, finish the Academy books in Tracks 1–4 and close 100 practice trades.</p>
+            <Link to="/dashboard/mentorship/student" className="mx-btn mx-btn-primary">
+              Student mentorship <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </section>
         </div>
+      )}
+
+      {!isMentor && app && app.status !== "withdrawn" && (
+        <section className="mt-card">
+          <h3><UsersRound size={18} aria-hidden="true" /> Study with a mentor</h3>
+          <p>Choose a mentor and the times you're free, agree a weekly plan, then take classes and live sessions here.</p>
+          <Link to="/dashboard/mentorship/student" className="mx-btn mx-btn-secondary">Student mentorship</Link>
+        </section>
       )}
 
       <section aria-labelledby="mt-dir-title">

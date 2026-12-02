@@ -705,3 +705,400 @@
   justify-self: stretch;
   width: 100%;
 }
+
+/* ---------- Students and teaching ---------- */
+.mt-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mt-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+.mt-subhead {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.mt-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.mt-caption {
+  padding: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.mt-reqs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-reqs li {
+  display: flex;
+  gap: 10px;
+}
+
+.mt-reqs li > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-secondary);
+}
+
+.mt-reqs li.done > svg {
+  color: var(--success);
+}
+
+.mt-reqs p {
+  margin: 4px 0 0;
+}
+
+.mt-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.mt-inline span {
+  font-weight: 600;
+}
+
+.mt-page select,
+.mt-slots input,
+.mt-sessions input,
+.mt-outline-edit input,
+.mt-outline-edit textarea,
+.mt-num {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.mt-inline select {
+  max-width: 100%;
+}
+
+.mt-num {
+  width: 80px;
+}
+
+.mt-slots,
+.mt-sessions,
+.mt-outline-edit {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-slots li,
+.mt-sessions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mt-sessions li {
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.mt-sessions li.bad {
+  border-color: var(--danger);
+}
+
+.mt-sessions input[type="text"] {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.mt-outline-edit li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.mt-outline-edit textarea {
+  grid-column: 1 / -1;
+  resize: vertical;
+}
+
+.mt-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mt-icon:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.mt-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mt-error-inline {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+.mt-label-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* Mentor and plan choice */
+.mt-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.mt-pick-card,
+.mt-plan-pick label {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.mt-pick-card.on,
+.mt-plan-pick label.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+
+.mt-pick-card.off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mt-pick-card input,
+.mt-plan-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.mt-pick-card:focus-within,
+.mt-plan-pick label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mt-pick-card .mt-mentor-top > span:last-child {
+  display: grid;
+}
+
+.mt-plan-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.mt-plan-pick label {
+  gap: 2px;
+}
+
+.mt-plan-pick span {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.mt-plan-pick small {
+  color: var(--text-secondary);
+}
+
+/* Panel */
+.mt-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.mt-stat {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+}
+
+.mt-stat small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.mt-stat b {
+  font-size: 1.05rem;
+}
+
+.mt-calendar {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-calendar li {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.mt-calendar li.live {
+  border-left-color: var(--success);
+}
+
+.mt-calendar time,
+.mt-calendar li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mt-calendar-topic {
+  font-size: 0.9rem;
+}
+
+.mt-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mt-kind.live {
+  color: var(--success);
+}
+
+.mt-outline {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.mt-outline p {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.mt-book-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.mt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.mt-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+@media (max-width: 640px) {
+  .mt-calendar li {
+    grid-template-columns: 1fr;
+  }
+
+  .mt-outline-edit li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mt-outline-edit select {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.mt-pick-card {
+  align-content: start;
+}
+
+.mt-pick-card > .mt-label {
+  justify-self: start;
+}
+
+.mt-slots input,
+.mt-sessions input[type="time"] {
+  width: auto;
+}
+
+.mt-field > .mx-btn {
+  justify-self: start;
+}

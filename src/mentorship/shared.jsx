@@ -1,8 +1,9 @@
 // src/mentorship/shared.jsx
 // Pieces used by both the member and the owners' mentorship screens.
-import React from "react";
-import { BadgeCheck, Check, CircleAlert, X } from "lucide-react";
-import { pct } from "./format";
+import React, { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { BadgeCheck, BookOpen, Check, CircleAlert, Radio, X } from "lucide-react";
+import { DAYS, durationLabel, endTime, fmtClock, fmtSession, pct, upcomingSessions } from "./format";
 
 export function RecordLabel({ verified, compact = false }) {
   return verified ? (
@@ -85,6 +86,88 @@ export function StandardsList({ standards }) {
       {items.map((t) => (
         <li key={t}>
           <Check size={15} aria-hidden="true" /> {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SessionKind({ kind }) {
+  return kind === "live" ? (
+    <span className="mt-kind live"><Radio size={13} aria-hidden="true" /> Live session</span>
+  ) : (
+    <span className="mt-kind"><BookOpen size={13} aria-hidden="true" /> Trade class</span>
+  );
+}
+
+/** The agreed weekly plan, in the student's time zone. */
+export function WeeklyPlan({ sessions = [], timezone }) {
+  const sorted = [...sessions].sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+  return (
+    <div className="mt-table-wrap">
+      <table className="mt-table">
+        <caption className="mt-caption">Every week · times in {timezone}</caption>
+        <thead>
+          <tr><th>Day</th><th>Time</th><th>Type</th><th>Topic</th></tr>
+        </thead>
+        <tbody>
+          {sorted.map((s, i) => (
+            <tr key={i}>
+              <td>{DAYS[s.day]}</td>
+              <td>{s.start}–{endTime(s.start, s.minutes)} <span className="mt-muted">({durationLabel(s.minutes)})</span></td>
+              <td><SessionKind kind={s.kind} /></td>
+              <td>{s.topic || <span className="mt-muted">Set by your mentor</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Course outline topics, linking any Academy book attached to them. */
+export function OutlineList({ outline = [], books = [] }) {
+  return (
+    <ol className="mt-outline">
+      {outline.map((o, i) => {
+        const book = o.bookId && books.find((b) => b.id === o.bookId);
+        return (
+          <li key={i}>
+            <strong>{o.title}</strong>
+            {o.detail && <p>{o.detail}</p>}
+            {book && (
+              <Link to={`/dashboard/learn/${book.id}`} className="mt-book-link">
+                <BookOpen size={14} aria-hidden="true" /> Book {book.number}: {book.title}
+              </Link>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The next two weeks of sessions as a dated list. `localZone` adds the viewer's own time. */
+export function SessionCalendar({ sessions = [], timezone, localZone, days = 14, empty = "No sessions in the next two weeks." }) {
+  const list = useMemo(() => upcomingSessions(sessions, timezone, { days }), [sessions, timezone, days]);
+  if (!list.length) return <p className="mt-empty">{empty}</p>;
+  const showLocal = localZone && localZone !== timezone;
+  return (
+    <ul className="mt-calendar">
+      {list.map((s) => (
+        <li key={`${s.at.getTime()}-${s.kind}`} className={s.kind === "live" ? "live" : ""}>
+          <time dateTime={s.at.toISOString()}>
+            <strong>{fmtSession(s.at, timezone)}–{fmtClock(s.endsAt, timezone)}</strong>
+            <span className="mt-muted">
+              {timezone}
+              {showLocal ? ` · starts ${fmtClock(s.at, localZone)} your time` : ""}
+            </span>
+          </time>
+          <div>
+            <SessionKind kind={s.kind} />
+            {s.topic && <span className="mt-calendar-topic">{s.topic}</span>}
+            {s.student && <span className="mt-muted">with {s.student}</span>}
+          </div>
         </li>
       ))}
     </ul>

@@ -7,8 +7,8 @@ export default function FAQ() {
  const faqs = [
   // General Crypto FAQs
    {
-    question: "What is MetaXTrader?",
-    answer: "MetaXTrader is a cutting-edge trading platform that empowers traders with the ability to copy the trades of experienced traders automatically. It is designed to help traders maximize their profits and minimize risks while making trading more accessible to everyone. The platform offers a user-friendly interface that is easy to navigate, and it provides traders with all the essentials and resources needed to make informed trading decisions. With MetaX Traders, you can access real-time market data, historical charts, news, and analysis, all in one place.",
+    question: "What is MetaTrader X?",
+    answer: "MetaTrader X is a cutting-edge trading platform that empowers traders with the ability to copy the trades of experienced traders automatically. It is designed to help traders maximize their profits and minimize risks while making trading more accessible to everyone. The platform offers a user-friendly interface that is easy to navigate, and it provides traders with all the essentials and resources needed to make informed trading decisions. With MetaX Traders, you can access real-time market data, historical charts, news, and analysis, all in one place.",
    },
 
   {

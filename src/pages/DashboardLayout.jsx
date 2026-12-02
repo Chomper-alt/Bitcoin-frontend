@@ -66,7 +66,7 @@ const PAGE_TITLES = [
   ["/dashboard/overview", "Overview"],
   ["/dashboard/learn", "Trading Academy"],
   ["/dashboard/mentorship", "Mentorship"],
-  ["/dashboard/trade/demo", "Demo trading"],
+  ["/dashboard/trade/demo", "Practice trading"],
   ["/dashboard/trade/live", "Live trading"],
   ["/dashboard/trade", "Trade"],
   ["/dashboard/wallet", "Wallet"],
@@ -125,8 +125,8 @@ const DashboardLayout = () => {
     >
       {/* Mobile top bar */}
       <header className="dashboard-mobile-topbar">
-        <Link to="/home" className="mobile-logo dashboard-logo-link" aria-label="Meta X Broker home">
-          <img src={logoSrc} alt="Meta X Broker" className="dashboard-logo-img" />
+        <Link to="/home" className="mobile-logo dashboard-logo-link" aria-label="MetaTrader X home">
+          <img src={logoSrc} alt="MetaTrader X" className="dashboard-logo-img" />
         </Link>
         <span className="dashboard-mobile-title">{pageTitle}</span>
       </header>
@@ -134,8 +134,8 @@ const DashboardLayout = () => {
       {sidebarOpen && <button className="sidebar-backdrop" onClick={closeSidebar} aria-label="Close menu" />}
 
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Dashboard menu">
-        <Link to="/home" className="sidebar-brand" onClick={closeSidebar} aria-label="Meta X Broker home">
-          <img src={logoSrc} alt="Meta X Broker" />
+        <Link to="/home" className="sidebar-brand" onClick={closeSidebar} aria-label="MetaTrader X home">
+          <img src={logoSrc} alt="MetaTrader X" />
         </Link>
 
         <nav className="sidebar-nav" aria-label="Dashboard navigation">
