@@ -220,7 +220,7 @@ export function LearnLibrary() {
           <h2>A complete trading library, from first steps to professional practice</h2>
           <p>
             {stats.total} books across {tracks.length} tracks: {stats.published} published so far, with new books released
-            regularly. Start with Foundations, practise each chapter on the demo account, then go deeper in the tracks that
+            regularly. Start with Foundations, practise each chapter on the practice account, then go deeper in the tracks that
             match how you want to trade.
           </p>
         </div>
@@ -274,7 +274,7 @@ export function LearnLibrary() {
       <aside className="ac-note">
         <FlaskConical size={18} aria-hidden="true" />
         <p>
-          Reading builds understanding; practice builds skill. Use the <Link to="/dashboard/trade/demo">demo account</Link> to try every
+          Reading builds understanding; practice builds skill. Use the <Link to="/dashboard/trade/demo">practice account</Link> to try every
           idea with practice money. These books are educational and are not financial advice.
         </p>
       </aside>

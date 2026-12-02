@@ -232,7 +232,7 @@ const Overview = () => {
           ) : (
             <div className="ov-empty">
               <p>Your profit and loss chart appears after your first closed trades.</p>
-              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try demo trading</Link>
+              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try practice trading</Link>
             </div>
           )}
         </section>
@@ -337,7 +337,7 @@ const Overview = () => {
           <div className="ov-empty">
             <p>You haven't placed any trades yet.</p>
             <div className="ov-empty-actions">
-              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try demo trading</Link>
+              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try practice trading</Link>
               <Link to="/dashboard/trade/live" className="mx-btn mx-btn-primary">Start live trading</Link>
             </div>
           </div>

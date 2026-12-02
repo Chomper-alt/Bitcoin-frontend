@@ -29,7 +29,123 @@ const ACTION_LABELS = {
   "record-connected": "Connected an exchange record",
   "record-rechecked": "Record re-checked",
   "record-disconnected": "Disconnected the exchange record",
+  "student-request": "Student asked to join",
+  "student-accepted": "Mentor accepted a student",
+  "student-declined": "Mentor declined a student",
+  "plan-proposed": "Plan proposed",
+  "plan-changes": "Student asked for plan changes",
+  "plan-agreed": "Plan agreed",
+  "enrolment-paid": "Mentorship paid",
+  "enrolment-cancelled": "Student cancelled",
+  "enrolment-ended": "Mentorship ended",
 };
+
+const ENROLMENT_LABELS = {
+  requested: "Requested",
+  planning: "Planning",
+  proposed: "Plan proposed",
+  "awaiting-payment": "Awaiting payment",
+  active: "Active",
+  declined: "Declined",
+  cancelled: "Cancelled",
+  ended: "Ended",
+};
+
+/** Owners' view of every student–mentor pairing, with ending (for refunds or reassignment). */
+export function AdminEnrolments() {
+  const [status, setStatus] = useState("");
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState("");
+  const [ending, setEnding] = useState(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    setError("");
+    api
+      .get("/api/mentorship/admin/enrolments", { params: status ? { status } : {} })
+      .then((r) => setRows(r.data.enrolments))
+      .catch((err) => setError(errText(err, "Couldn't load. Please try again.")));
+  }, [status]);
+  useEffect(() => {
+    setRows(null);
+    load();
+  }, [load]);
+
+  const end = async () => {
+    setBusy(true);
+    try {
+      await api.post(`/api/mentorship/admin/enrolments/${ending}/end`, { reason });
+      setEnding(null);
+      setReason("");
+      load();
+    } catch (err) {
+      alert(errText(err, "That didn't work."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-page mt-admin">
+      <header className="mt-head">
+        <span className="mx-eyebrow">Mentorship</span>
+        <h2>Students</h2>
+        <p>
+          Every student and mentor pairing. End a mentorship when a mentor stops mentoring or a rule is broken; then assign a
+          new mentor or refund the unused time, as the student terms promise. Refunds are paid outside the app.
+        </p>
+      </header>
+      <div className="mt-tabs" role="tablist">
+        {[["", "All"], ["active", "Active"], ["awaiting-payment", "Awaiting payment"], ["requested", "Requested"], ["ended", "Ended"]].map(([id, label]) => (
+          <button key={id || "all"} type="button" role="tab" aria-selected={status === id} className={status === id ? "on" : ""} onClick={() => setStatus(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {error && <p className="mt-error" role="alert">{error}</p>}
+      {!rows && !error && <AppLoader label="Loading..." compact />}
+      {rows && (rows.length ? (
+        <div className="mt-table-wrap">
+          <table className="mt-table mt-queue">
+            <thead><tr><th>Student</th><th>Mentor</th><th>Status</th><th>Plan</th><th>Period</th><th /></tr></thead>
+            <tbody>
+              {rows.map((e) => (
+                <tr key={e.id}>
+                  <td>{e.student?.name}<div className="mt-muted">{e.student?.email}</div></td>
+                  <td>{e.mentor?.name}</td>
+                  <td><span className={`mt-pill ${e.active ? "good" : ""}`}>{e.status === "active" && !e.active ? "Lapsed" : ENROLMENT_LABELS[e.status]}</span></td>
+                  <td>{e.planLabel}{e.sessions ? ` · ${e.sessions}/week` : ""}</td>
+                  <td>{e.startsAt ? `${fmtDate(e.startsAt)} – ${fmtDate(e.endsAt)}` : "–"}</td>
+                  <td>
+                    {["requested", "planning", "proposed", "awaiting-payment", "active"].includes(e.status) && (
+                      <button type="button" className="mx-btn mx-btn-secondary mt-btn-sm" onClick={() => setEnding(e.id)}>End</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mt-empty">No students here.</p>
+      ))}
+      {ending && (
+        <section className="mt-card mt-form" aria-labelledby="mt-end-title">
+          <h3 id="mt-end-title">End this mentorship</h3>
+          <div className="mt-field">
+            <label htmlFor="mt-end-reason">Reason (recorded in the decision log)</label>
+            <textarea id="mt-end-reason" rows={2} value={reason} onChange={(ev) => setReason(ev.target.value)} />
+          </div>
+          <div className="mt-actions">
+            <button type="button" className="mx-btn mx-btn-primary" onClick={end} disabled={busy || reason.trim().length < 10}>End mentorship</button>
+            <button type="button" className="mx-btn mx-btn-secondary" onClick={() => setEnding(null)}>Cancel</button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
 
 function LogList({ entries }) {
   if (!entries?.length) return <p className="mt-empty">Nothing recorded yet.</p>;

@@ -21,7 +21,9 @@ import Overview from "./dashboard/Overview";
 import { LearnBook, LearnChapter, LearnLibrary } from "./learn/Learn";
 import AcademyPlans from "./learn/AcademyPlans";
 import { MentorApply, MentorshipHome } from "./mentorship/Mentorship";
-import { AdminMentorApplication, AdminMentorQueue } from "./mentorship/AdminMentors";
+import { AdminEnrolments, AdminMentorApplication, AdminMentorQueue } from "./mentorship/AdminMentors";
+import { StudentPanel } from "./mentorship/Student";
+import { TeachingPanel, TeachingStudent } from "./mentorship/Teaching";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -29,7 +31,6 @@ import Transactions from "./dashboard/Transactions";
 import Referrals from "./dashboard/Referrals";
 import Settings from "./dashboard/Settings";
 import Trade from "./dashboard/Trade";
-import DemoTrade from "./dashboard/trade/DemoTrade";
 import LiveTrade from "./dashboard/trade/LiveTrade";
 import CopyTrade from "./dashboard/trade/CopyTrade";
 import RequestSignalCode from "./pages/RequestSignalCode";
@@ -117,6 +118,9 @@ function App() {
           <Route path="learn/:bookId/:chapterSlug" element={<LearnChapter />} />
           <Route path="mentorship" element={<MentorshipHome />} />
           <Route path="mentorship/apply" element={<MentorApply />} />
+          <Route path="mentorship/student" element={<StudentPanel />} />
+          <Route path="mentorship/teaching" element={<TeachingPanel />} />
+          <Route path="mentorship/teaching/:id" element={<TeachingStudent />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />
@@ -124,7 +128,7 @@ function App() {
           <Route path="referrals" element={<Referrals />} />
           <Route path="settings" element={<Settings />} />
           <Route path="trade" element={<Trade />} />
-          <Route path="trade/demo" element={<DemoTrade />} />
+          <Route path="trade/demo" element={<LiveTrade mode="practice" />} />
           <Route path="trade/live" element={<LiveTrade />} />
           {/* Copy trading is switched off in src/config/features.js; old links go to the trade menu */}
           <Route
@@ -199,6 +203,7 @@ function App() {
           <Route path="tickets" element={<ManageTickets />} />
           <Route path="mentors" element={<AdminMentorQueue />} />
           <Route path="mentors/:id" element={<AdminMentorApplication />} />
+          <Route path="mentorship-students" element={<AdminEnrolments />} />
           <Route
             path="signals"
             element={COPY_TRADING_ENABLED ? <AdminSignals /> : <Navigate to="/admin/dashboard" replace />}

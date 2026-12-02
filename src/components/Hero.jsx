@@ -61,7 +61,7 @@ const Hero = () => {
           <span className="mx-eyebrow">Crypto trading platform</span>
           <h1>Trade the crypto markets with clarity.</h1>
           <p>
-            Live and demo trading on Bitcoin, Ethereum, BNB and Solana, with professional charts and
+            Live and practice trading on Bitcoin, Ethereum, BNB and Solana, with professional charts and
             prices taken from major exchanges in real time.
           </p>
           <div className="hero-actions">
@@ -69,7 +69,7 @@ const Hero = () => {
               Open dashboard <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">
-              Try demo trading
+              Try practice trading
             </Link>
           </div>
         </div>

@@ -26,8 +26,8 @@ export default function Header() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.7, delay: 0.2 }}
       >
-        <span className="site-logo-brand" aria-label="Meta X Broker">
-          <img src={logoSrc} alt="Meta X Broker" className="site-logo-img" />
+        <span className="site-logo-brand" aria-label="MetaTrader X">
+          <img src={logoSrc} alt="MetaTrader X" className="site-logo-img" />
         </span>
       </motion.div>
 
