@@ -20,6 +20,8 @@ import DashboardLayout from "./pages/DashboardLayout";
 import Overview from "./dashboard/Overview";
 import { LearnBook, LearnChapter, LearnLibrary } from "./learn/Learn";
 import AcademyPlans from "./learn/AcademyPlans";
+import { MentorApply, MentorshipHome } from "./mentorship/Mentorship";
+import { AdminMentorApplication, AdminMentorQueue } from "./mentorship/AdminMentors";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -113,6 +115,8 @@ function App() {
           <Route path="learn/plans" element={<AcademyPlans />} />
           <Route path="learn/:bookId" element={<LearnBook />} />
           <Route path="learn/:bookId/:chapterSlug" element={<LearnChapter />} />
+          <Route path="mentorship" element={<MentorshipHome />} />
+          <Route path="mentorship/apply" element={<MentorApply />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />
@@ -193,6 +197,8 @@ function App() {
           <Route path="mod" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="transactions" element={<ManageTransactions />} />
           <Route path="tickets" element={<ManageTickets />} />
+          <Route path="mentors" element={<AdminMentorQueue />} />
+          <Route path="mentors/:id" element={<AdminMentorApplication />} />
           <Route
             path="signals"
             element={COPY_TRADING_ENABLED ? <AdminSignals /> : <Navigate to="/admin/dashboard" replace />}
