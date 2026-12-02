@@ -166,6 +166,55 @@ function LogList({ entries }) {
   );
 }
 
+/** Can the server reach Binance and Bybit from where its requests go out (directly or via the relay)? */
+function ExchangeAccess() {
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await api.get("/api/mentorship/admin/exchange-check");
+      setResult(res.data);
+    } catch (err) {
+      setError(errText(err, "The check didn't run. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="mt-card" aria-labelledby="mt-access-title">
+      <div className="mt-card-head">
+        <h3 id="mt-access-title">Exchange access</h3>
+        <button type="button" className="mx-btn mx-btn-secondary mt-btn-sm" onClick={run} disabled={busy}>
+          <RefreshCw size={15} aria-hidden="true" /> {busy ? "Checking..." : "Check now"}
+        </button>
+      </div>
+      <p className="mt-muted">
+        Binance and Bybit refuse some server locations. This checks whether record checks can reach them, without using
+        anyone's key.
+      </p>
+      {error && <p className="mt-error" role="alert">{error}</p>}
+      {result && (
+        <>
+          <p>
+            Requests go {result.via === "relay" ? <>through the exchange relay (<code>{result.relayUrl}</code>)</> : "straight from the main server (no relay set up)"}.
+          </p>
+          <ul className="mt-checklist">
+            {result.results.map((r) => (
+              <li key={r.exchange}>
+                {r.ok ? <Check size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" className="mt-bad" />}
+                <span><strong>{r.exchange}:</strong> {r.message}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function AdminMentorQueue() {
   const [tab, setTab] = useState("");
   const [rows, setRows] = useState(null);
@@ -194,6 +243,8 @@ export function AdminMentorQueue() {
           someone whose real-money record hasn't passed is allowed with a reason; students then see "Record not verified".
         </p>
       </header>
+
+      <ExchangeAccess />
 
       <div className="mt-tabs" role="tablist">
         {TABS.map(([id, label]) => (
