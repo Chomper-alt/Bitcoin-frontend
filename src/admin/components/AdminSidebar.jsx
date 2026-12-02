@@ -35,6 +35,9 @@ export default function AdminSidebar() {
           <li>
             <NavLink to="/admin/tickets">Tickets</NavLink>
           </li>
+          <li>
+            <NavLink to="/admin/mentors">Mentor hiring</NavLink>
+          </li>
           {COPY_TRADING_ENABLED && (
             <>
               <li>

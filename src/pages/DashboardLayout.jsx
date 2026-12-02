@@ -5,6 +5,7 @@ import {
   BookOpen,
   Crown,
   FileText,
+  GraduationCap,
   Home,
   LayoutDashboard,
   Menu,
@@ -32,6 +33,7 @@ const NAV_GROUPS = [
       { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
       { name: "Transactions", path: "/dashboard/transactions", icon: ReceiptText },
       { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
+      { name: "Mentorship", path: "/dashboard/mentorship", icon: GraduationCap },
     ],
   },
   {
@@ -63,6 +65,7 @@ const BOTTOM_ITEMS = [
 const PAGE_TITLES = [
   ["/dashboard/overview", "Overview"],
   ["/dashboard/learn", "Trading Academy"],
+  ["/dashboard/mentorship", "Mentorship"],
   ["/dashboard/trade/demo", "Demo trading"],
   ["/dashboard/trade/live", "Live trading"],
   ["/dashboard/trade", "Trade"],
