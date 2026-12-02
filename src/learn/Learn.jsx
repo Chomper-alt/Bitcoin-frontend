@@ -12,12 +12,14 @@ import AppLoader from "../components/AppLoader";
 import {
   bookProgress,
   bookState,
+  canDownloadPdf,
   downloadPdf,
   fetchChapter,
   finishChapter,
   libraryStats,
   openSetLabel,
   opensLabel,
+  trackNumber,
   unfinishedOpenBooks,
   useCatalog,
 } from "./books";
@@ -48,11 +50,12 @@ const resumeChapter = (book, progress) => {
   return book.chapters.find((c) => !read.has(c.index)) || book.chapters[0];
 };
 
-// Only the free books have PDFs; member books are read on the site.
-export function PdfButton({ book, className = "mx-btn mx-btn-secondary", compact = false }) {
+// Free books have PDFs for everyone. Member books have them on the 1-year and 5-year plans once
+// unlocked; the server marks each copy with the member's account ID.
+export function PdfButton({ book, access, reading, className = "mx-btn mx-btn-secondary", compact = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (!book.hasPdf || !book.free) return null;
+  if (!canDownloadPdf(book, access, reading)) return null;
   const onClick = async () => {
     setBusy(true);
     setError("");
@@ -80,10 +83,14 @@ export function AccessBanner({ access, stats }) {
       <div className="ac-access active">
         <Check size={18} aria-hidden="true" />
         <p>
-          Your Academy plan is active until <strong>{formatDate(access.endsAt)}</strong>. Books open five at a time: finish the
-          open books and the next five open a day later.
+          Your {access.planLabel ? <strong>{access.planLabel}</strong> : "Academy"} plan covers{" "}
+          {access.tracks == null ? "every track" : `Tracks 1–${access.tracks}`}
+          {access.pdf && access.pdf !== "none" ? ", with PDFs of unlocked books," : ""} until{" "}
+          <strong>{formatDate(access.endsAt)}</strong>. Books open five at a time: finish the open books and the next five open a
+          day later.
         </p>
-        <Link to="/dashboard/learn/plans" className="ac-link">Plan & receipts</Link>
+        <Link to="/dashboard/learn/plans" className="ac-link">Plan</Link>
+        <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
       </div>
     );
   }
@@ -164,12 +171,13 @@ export function BookCard({ book, books, access, reading }) {
         <span><BookOpen size={14} aria-hidden="true" /> {book.chapters.length} chapters</span>
         <span><Clock size={14} aria-hidden="true" /> {book.minutes} min</span>
         {state === "plan" && <span><Lock size={13} aria-hidden="true" /> Members</span>}
+        {state === "track" && <span><Lock size={13} aria-hidden="true" /> Higher plan</span>}
         {state === "sequence" && <span className="ac-opens"><Lock size={13} aria-hidden="true" /> {opensLabel(book, books, reading)}</span>}
       </div>
       <ProgressBar percent={p.percent} />
       <div className="ac-card-actions">
         <span className="ac-card-progress">{done ? "Completed" : p.read ? `${p.read} of ${p.total} read` : "Not started"}</span>
-        <PdfButton book={book} className="ac-pdf-link" compact />
+        <PdfButton book={book} access={access} reading={reading} className="ac-pdf-link" compact />
         <Link to={p.read && !done && readable ? `/dashboard/learn/${book.id}/${next.slug}` : `/dashboard/learn/${book.id}`} className="ac-link">
           {done ? "Review" : p.read ? "Continue" : "Open"} <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -332,6 +340,10 @@ export function LearnBook() {
             <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">
               <Lock size={16} aria-hidden="true" /> Unlock this book
             </Link>
+          ) : state === "track" ? (
+            <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">
+              <Lock size={16} aria-hidden="true" /> Upgrade for Track {trackNumber(book)}
+            </Link>
           ) : (
             <>
               <span className="ac-opens-pill"><Lock size={15} aria-hidden="true" /> {opensLabel(book, books, reading)}</span>
@@ -342,7 +354,7 @@ export function LearnBook() {
               )}
             </>
           )}
-          <PdfButton book={book} />
+          <PdfButton book={book} access={access} reading={reading} />
           <span className="ac-book-stats">{book.chapters.length} chapters · about {book.minutes} minutes · {p.read} read</span>
         </div>
       </header>
@@ -363,7 +375,23 @@ export function LearnBook() {
   );
 }
 
-function LockedChapter({ book, chapter, freeBook, reason, nextUnlockAt, nextToFinish }) {
+function LockedChapter({ book, chapter, freeBook, reason, tracks, nextUnlockAt, nextToFinish }) {
+  if (reason === "track") {
+    return (
+      <div className="ac-locked">
+        <Lock size={22} aria-hidden="true" />
+        <h3>This book is outside your plan</h3>
+        <p>
+          Book {book.number} is in Track {trackNumber(book)}, and your plan covers {tracks ? `Tracks 1–${tracks}` : "fewer tracks"}.
+          A higher plan opens it straight away, and the time you have left still counts.
+        </p>
+        <div className="ac-locked-actions">
+          <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">See plans</Link>
+          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Back to the library</Link>
+        </div>
+      </div>
+    );
+  }
   if (reason === "sequence") {
     return (
       <div className="ac-locked">
@@ -427,7 +455,7 @@ export function LearnChapter() {
       .catch(
         (err) =>
           active &&
-          setContent({ status: err.locked ? "locked" : "error", body: "", reason: err.locked, nextUnlockAt: err.nextUnlockAt })
+          setContent({ status: err.locked ? "locked" : "error", body: "", reason: err.locked, tracks: err.tracks, nextUnlockAt: err.nextUnlockAt })
       );
     return () => {
       active = false;
@@ -525,6 +553,7 @@ export function LearnChapter() {
             chapter={chapter}
             freeBook={freeBook}
             reason={content.reason}
+            tracks={content.tracks}
             nextUnlockAt={content.nextUnlockAt}
             nextToFinish={nextToFinish}
           />
