@@ -1102,3 +1102,7 @@
 .mt-field > .mx-btn {
   justify-self: start;
 }
+
+.mt-checklist svg.mt-bad {
+  color: var(--danger);
+}
