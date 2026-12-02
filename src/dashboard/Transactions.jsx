@@ -3,6 +3,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from "lucide-react";
 import api from "../utils/axiosInstance.js";
 import "./Transactions.css";
 import AppLoader from "../components/AppLoader";
+import AcademyReceipts from "./AcademyReceipts";
 
 const FILTERS = [
   { key: "All", label: "All" },
@@ -138,6 +139,8 @@ const Transactions = () => {
           </ul>
         )}
       </section>
+
+      <AcademyReceipts />
     </div>
   );
 };

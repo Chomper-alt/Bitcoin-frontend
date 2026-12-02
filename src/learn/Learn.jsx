@@ -83,7 +83,8 @@ export function AccessBanner({ access, stats }) {
           Your Academy plan is active until <strong>{formatDate(access.endsAt)}</strong>. Books open five at a time: finish the
           open books and the next five open a day later.
         </p>
-        <Link to="/dashboard/learn/plans" className="ac-link">Plan & receipts</Link>
+        <Link to="/dashboard/learn/plans" className="ac-link">Plan</Link>
+        <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
       </div>
     );
   }

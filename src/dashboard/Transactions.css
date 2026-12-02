@@ -226,3 +226,39 @@
     padding: 14px 16px;
   }
 }
+
+/* ---------- Academy receipts ---------- */
+.tx-head-link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tx-icon.receipt {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.tx-receipt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.tx-txid {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tx-btc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}

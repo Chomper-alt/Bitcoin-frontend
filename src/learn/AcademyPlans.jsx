@@ -4,7 +4,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, Check, Clock, Copy, FlaskConical, RefreshCw, Receipt } from "lucide-react";
+import { ArrowLeft, Check, Clock, Copy, FlaskConical, RefreshCw } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { fetchCatalog } from "./books";
@@ -125,7 +125,6 @@ export default function AcademyPlans() {
   const [invoice, setInvoice] = useState(null);
   const [selected, setSelected] = useState("yearly");
   const [accepted, setAccepted] = useState(false);
-  const [receipts, setReceipts] = useState([]);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
@@ -134,14 +133,12 @@ export default function AcademyPlans() {
 
   const load = useCallback(async () => {
     try {
-      const [plans, current, rec] = await Promise.all([
+      const [plans, current] = await Promise.all([
         api.get("/api/academy/plans"),
         api.get("/api/academy/invoices/current"),
-        api.get("/api/academy/receipts"),
       ]);
       setData(plans.data);
       setInvoice(current.data.invoice);
-      setReceipts(rec.data.receipts);
     } catch {
       setError("We couldn't load the plans. Please refresh to try again.");
     }
@@ -231,6 +228,7 @@ export default function AcademyPlans() {
             Your plan is active until <strong>{formatDate(access.endsAt)}</strong>. Buying another plan adds its time to the
             end of your current one.
           </p>
+          <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
           <Link to="/dashboard/learn" className="ac-link">Go to the books</Link>
         </div>
       )}
@@ -308,29 +306,6 @@ export default function AcademyPlans() {
         )
       )}
 
-      {receipts.length > 0 && (
-        <section className="pl-receipts" aria-labelledby="receipts-title">
-          <h3 id="receipts-title"><Receipt size={17} aria-hidden="true" /> Receipts</h3>
-          <div className="md-table-wrap">
-            <table className="md-table">
-              <thead>
-                <tr><th>Receipt</th><th>Plan</th><th>Paid</th><th>Amount</th><th>Transaction</th></tr>
-              </thead>
-              <tbody>
-                {receipts.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.receiptNumber}</td>
-                    <td>{r.planLabel}</td>
-                    <td>{formatDate(r.paidAt)}</td>
-                    <td>{usd(r.priceUsd)} · {r.amountBtc} BTC</td>
-                    <td className="pl-txid">{r.payments.map((p) => p.txid.slice(0, 12) + "…").join(", ")}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
     </div>
   );
 }
