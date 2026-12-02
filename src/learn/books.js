@@ -37,7 +37,10 @@ export function useCatalog() {
         openBooks: data.books.filter((b) => b.published).map((b) => b.id),
         allOpen: true,
       };
-      setState({ loading: false, error: "", tracks: data.tracks || [], books: data.books, access: data.access, reading });
+      const tracks = data.tracks || [];
+      // Tracks differ in size, so each book's track number comes from the catalogue's track order.
+      const books = data.books.map((b) => ({ ...b, trackNumber: tracks.findIndex((t) => t.id === b.track) + 1 }));
+      setState({ loading: false, error: "", tracks, books, access: data.access, reading });
     } catch {
       setState((s) => ({ ...s, loading: false, error: "We couldn't load the Academy. Please try again." }));
     }
@@ -63,8 +66,9 @@ export function bookState(book, access, reading) {
   return reading?.openBooks?.includes(book.id) ? "open" : "sequence";
 }
 
-// Ten books per track, in track order. `tracks` is how many tracks the plan covers (null = all).
-export const trackNumber = (book) => Math.floor((book.number - 1) / 10) + 1;
+// A book's 1-based track (set by useCatalog from the catalogue's track order). `tracks` is how
+// many tracks the plan covers (null = all). A book with no known track is left to the server.
+export const trackNumber = (book) => book.trackNumber || 0;
 export const inPlanTracks = (book, tracks) => tracks == null || trackNumber(book) <= tracks;
 
 export const canReadBook = (book, access, reading) => bookState(book, access, reading) === "open";
