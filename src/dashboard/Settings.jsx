@@ -27,7 +27,7 @@ const normalizeImageUrl = (val) => {
 };
 
 
-const MOBILE_IMAGE_MAX_SIZE = 960;
+const PROFILE_IMAGE_SIZE = 512;
 
 const fileToDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -53,24 +53,27 @@ const prepareProfileImageForUpload = async (file) => {
   const dataUrl = await fileToDataUrl(file);
   const img = await loadImageFromDataUrl(dataUrl);
 
-  const scale = Math.min(1, MOBILE_IMAGE_MAX_SIZE / Math.max(img.width, img.height));
-  const width = Math.max(1, Math.round(img.width * scale));
-  const height = Math.max(1, Math.round(img.height * scale));
+  // A centred square, at most PROFILE_IMAGE_SIZE wide: profile pictures are shown in circles,
+  // and a small file keeps them quick to load from the database.
+  const side = Math.min(img.width, img.height);
+  const size = Math.max(1, Math.min(PROFILE_IMAGE_SIZE, side));
+  const sx = Math.round((img.width - side) / 2);
+  const sy = Math.round((img.height - side) / 2);
 
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = size;
+  canvas.height = size;
 
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(img, 0, 0, width, height);
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
 
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob(
       (result) => (result ? resolve(result) : reject(new Error("Could not convert image"))),
       "image/jpeg",
-      0.88
+      0.85
     );
   });
 
