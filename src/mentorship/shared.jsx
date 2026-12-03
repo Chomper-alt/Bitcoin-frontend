@@ -41,8 +41,7 @@ export function ReviewNote({ review }) {
   const d = (x) => new Date(x).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <p className="mt-muted mt-review-note">
-      Reviewed by the owners: {review.checked} ({d(review.from)} to {d(review.to)}). Figures entered by the owners, not
-      measured by the site.
+      Reviewed by the owners: {review.checked} ({d(review.from)} to {d(review.to)}).
     </p>
   );
 }
