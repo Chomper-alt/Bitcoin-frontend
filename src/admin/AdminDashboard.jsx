@@ -1,63 +1,71 @@
+// src/admin/AdminDashboard.jsx
+// Admin overview: a few counts and shortcuts to each section.
 import React, { useEffect, useState } from "react";
-import "./AdminDashboard.css";
-import api from "../utils/axiosInstance"; // ✅ centralized axios
+import { Link } from "react-router-dom";
+import { ArrowLeftRight, ChevronRight, Clock, UserCheck, Users } from "lucide-react";
+import api from "../utils/axiosInstance";
+import AppLoader from "../components/AppLoader";
+import { ADMIN_SECTIONS } from "./sections";
+import "./Admin.css";
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString() : "–");
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const { data } = await api.get("/api/admin/stats");
-
-        // ✅ FORCE SAFE SHAPE
-        const statsObj =
-          data?.stats ||
-          data?.data ||
-          data ||
-          {};
-
-        setStats(typeof statsObj === "object" && statsObj !== null ? statsObj : {});
-      } catch (err) {
-        setError("Failed to fetch admin stats");
-        console.error("Admin stats fetch error:", err);
-        setStats({}); // ✅ prevent undefined crashes
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStats();
+    api
+      .get("/api/admin/stats")
+      .then(({ data }) => setStats(data?.stats || data || {}))
+      .catch(() => setError("Couldn't load the numbers. Please try again."));
   }, []);
 
-  if (loading) return <p>Loading stats...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
-
-  const displayStats = [
-    { title: "Total Users", value: stats?.totalUsers ?? 0, icon: "👥" },
-    { title: "Active Users", value: stats?.activeUsers ?? 0, icon: "✅" },
-    { title: "Total Transactions", value: stats?.totalTransactions ?? 0, icon: "💳" },
-    { title: "Pending Withdrawals", value: stats?.pendingWithdrawals ?? 0, icon: "⏳" },
-    { title: "Total Deposits", value: `$${stats?.totalDeposits ?? 0}`, icon: "💰" },
-    { title: "Revenue", value: `$${stats?.revenue ?? 0}`, icon: "📈" },
+  const tiles = [
+    { label: "Users", value: stats?.totalUsers, icon: Users },
+    { label: "Active users", value: stats?.activeUsers, icon: UserCheck },
+    { label: "Transactions", value: stats?.totalTransactions, icon: ArrowLeftRight },
+    { label: "Pending withdrawals", value: stats?.pendingWithdrawals, icon: Clock, to: "/admin/transactions" },
   ];
 
   return (
-    <div className="admin-dashboard">
-      <h1>📊 Admin Overview</h1>
-      <div className="stats-grid">
-        {displayStats.map((stat, i) => (
-          <div className="stat-card" key={i}>
-            <div className="stat-icon">{stat.icon}</div>
-            <div className="stat-info">
-              <h3>{stat.value}</h3>
-              <p>{stat.title}</p>
-            </div>
-          </div>
+    <div className="ad-page">
+      <header className="ad-head">
+        <div>
+          <h1>Overview</h1>
+          <p>MetaTrader X at a glance.</p>
+        </div>
+      </header>
+
+      {error && <p className="ad-error" role="alert">{error}</p>}
+      {!stats && !error && <AppLoader label="Loading..." compact />}
+      {stats && (
+        <div className="ad-stats">
+          {tiles.map(({ label, value, icon, to }) => {
+            const body = (
+              <>
+                <span>{React.createElement(icon, { size: 16, "aria-hidden": true })} {label}</span>
+                <strong>{num(value)}</strong>
+              </>
+            );
+            return to ? (
+              <Link key={label} to={to} className="ad-stat ad-stat-link">{body}</Link>
+            ) : (
+              <div key={label} className="ad-stat">{body}</div>
+            );
+          })}
+        </div>
+      )}
+
+      <nav className="ad-shortcuts" aria-label="Sections">
+        {ADMIN_SECTIONS.slice(1).map(({ to, label, icon }) => (
+          <Link key={to} to={to}>
+            {React.createElement(icon, { size: 18, "aria-hidden": true })}
+            <span>{label}</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
         ))}
-      </div>
+      </nav>
     </div>
   );
 }

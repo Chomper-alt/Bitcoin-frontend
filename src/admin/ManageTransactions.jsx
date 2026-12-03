@@ -1,152 +1,157 @@
-import { useEffect, useState } from "react";
+// src/admin/ManageTransactions.jsx
+// Every transaction, newest first. Pending withdrawals can be approved or rejected; pending
+// deposits can only be rejected (admins can't credit balances).
+import { useEffect, useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import api from "../utils/axiosInstance";
-import "./ManageTransactions.css";
+import AppLoader from "../components/AppLoader";
+import "./Admin.css";
+
+const FILTERS = [
+  ["pending", "Pending"],
+  ["all", "All"],
+  ["approved", "Approved"],
+  ["rejected", "Rejected"],
+];
+const PILL = { pending: "warn", approved: "good", rejected: "bad" };
+const errText = (err, fallback) => err?.response?.data?.message || fallback;
+const money = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "–";
+};
 
 export default function AdminTransactions() {
-  const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
-  const [updatingId, setUpdatingId] = useState(null);
+  const [filter, setFilter] = useState("pending");
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(null);
 
-  const fetchTransactions = async () => {
+  const load = async () => {
     try {
-      setLoading(true);
-      setError("");
-
-      // ✅ SAFE API CALL
       const res = await api.get("/api/admin/transactions");
-
-      // ✅ FORCE ARRAY SHAPE
-      const txArray =
-        res?.data?.transactions ||
-        res?.data ||
-        [];
-
-      setTransactions(Array.isArray(txArray) ? txArray : []);
-    } catch (err) {
-      console.error("❌ Failed to fetch transactions:", err);
-      setError("Failed to fetch transactions. Please try again.");
-      setTransactions([]); // ✅ prevent crash
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const updateStatus = async (id, status) => {
-    try {
-      setUpdatingId(id);
+      const list = res?.data?.transactions || res?.data || [];
+      setRows(Array.isArray(list) ? list : []);
       setError("");
-
-      await api.patch(`/api/admin/transactions/${id}`, { status });
-
-      await fetchTransactions();
     } catch (err) {
-      console.error("❌ Failed to update transaction:", err);
-      setError("Failed to update transaction. Please try again.");
-    } finally {
-      setUpdatingId(null);
+      setError(errText(err, "Couldn't load transactions. Please try again."));
     }
   };
 
   useEffect(() => {
-    fetchTransactions();
+    load();
   }, []);
 
-  return (
-    <div className="admin-transactions">
-      <h2 className="page-title">💰 Manage Transactions</h2>
+  const decide = async (tx, status) => {
+    const what = `${status === "Approved" ? "Approve" : "Reject"} this ${String(tx.type).toLowerCase()} of ${money(tx.amount)} for ${tx.user?.username || "this user"}?`;
+    if (!window.confirm(what)) return;
+    setBusy(tx._id);
+    setError("");
+    try {
+      await api.patch(`/api/admin/transactions/${tx._id}`, { status });
+      await load();
+    } catch (err) {
+      setError(errText(err, "That didn't work. Please try again."));
+    } finally {
+      setBusy(null);
+    }
+  };
 
-      {loading ? (
-        <p className="loading-text">Loading transactions...</p>
-      ) : error ? (
-        <p className="error-text">{error}</p>
-      ) : (
-        <div className="transaction-table">
-          <table>
+  const counts = useMemo(() => {
+    const c = { all: rows?.length || 0 };
+    for (const t of rows || []) {
+      const s = String(t.status || "").toLowerCase();
+      c[s] = (c[s] || 0) + 1;
+    }
+    return c;
+  }, [rows]);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (rows || []).filter((t) => {
+      const s = String(t.status || "").toLowerCase();
+      if (filter !== "all" && s !== filter) return false;
+      if (!q) return true;
+      return [t.user?.username, t.user?.email, t.type].some((v) => String(v || "").toLowerCase().includes(q));
+    });
+  }, [rows, filter, query]);
+
+  return (
+    <div className="ad-page">
+      <header className="ad-head">
+        <div>
+          <h1>Transactions</h1>
+          <p>Deposits can only be rejected: admins can't add to anyone's balance.</p>
+        </div>
+      </header>
+
+      <div className="ad-toolbar">
+        <label className="ad-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" placeholder="Search user or type" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search transactions" />
+        </label>
+        <div className="ad-filters" role="tablist" aria-label="Filter transactions">
+          {FILTERS.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={filter === id} className={filter === id ? "on" : ""} onClick={() => setFilter(id)}>
+              {label}{rows ? ` (${counts[id] || 0})` : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && <p className="ad-error" role="alert">{error}</p>}
+      {!rows && !error && <AppLoader label="Loading transactions..." compact />}
+      {rows && (shown.length ? (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
             <thead>
               <tr>
                 <th>User</th>
                 <th>Type</th>
                 <th>Amount</th>
-                <th>Currency</th>
                 <th>Status</th>
                 <th>Date</th>
-                <th>Actions</th>
+                <th aria-label="Actions" />
               </tr>
             </thead>
-
             <tbody>
-              {transactions.length > 0 ? (
-                transactions.map((tx) => {
-                  const status = tx.status?.toLowerCase?.() || "unknown";
-
-                  return (
-                    <tr key={tx._id}>
-                      <td>{tx.user?.username || "Unknown"}</td>
-                      <td>{tx.type}</td>
-                      <td>${tx.amount}</td>
-                      <td>{tx.currency || "-"}</td>
-
-                      <td>
-                        <span className={`status-badge ${status}`}>
-                          {status}
-                        </span>
-                      </td>
-
-                      <td>
-                        {tx.createdAt
-                          ? new Date(tx.createdAt).toLocaleString()
-                          : "-"}
-                      </td>
-
-                      <td>
-                        {status === "pending" ? (
-                          <>
-                            {/* Deposits can only be rejected: admins can no longer credit balances */}
-                            {tx.type !== "Deposit" && (
-                              <button
-                                className="btn btn-success"
-                                onClick={() =>
-                                  updateStatus(tx._id, "Approved")
-                                }
-                                disabled={updatingId === tx._id}
-                              >
-                                {updatingId === tx._id
-                                  ? "Processing..."
-                                  : "Approve"}
-                              </button>
-                            )}
-
-                            <button
-                              className="btn btn-danger"
-                              onClick={() =>
-                                updateStatus(tx._id, "Rejected")
-                              }
-                              disabled={updatingId === tx._id}
-                            >
-                              {updatingId === tx._id
-                                ? "Processing..."
-                                : "Reject"}
+              {shown.map((tx) => {
+                const status = String(tx.status || "unknown").toLowerCase();
+                return (
+                  <tr key={tx._id}>
+                    <td data-label="User">
+                      <span className="ad-row-who">
+                        <strong>{tx.user?.username || "Unknown"}</strong>
+                        {tx.user?.email && <span>{tx.user.email}</span>}
+                      </span>
+                    </td>
+                    <td data-label="Type">{tx.type}</td>
+                    <td data-label="Amount" className="ad-num">{money(tx.amount)}{tx.currency ? ` ${tx.currency}` : ""}</td>
+                    <td data-label="Status"><span className={`ad-pill ${PILL[status] || ""}`}>{status}</span></td>
+                    <td data-label="Date" className="ad-num">{tx.createdAt ? new Date(tx.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "–"}</td>
+                    <td data-label="" className="ad-cell-actions">
+                      {status === "pending" && (
+                        <div className="ad-actions">
+                          {tx.type !== "Deposit" && (
+                            <button type="button" className="ad-btn primary" disabled={busy === tx._id} onClick={() => decide(tx, "Approved")}>
+                              Approve
                             </button>
-                          </>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan="7" className="empty-text">
-                    No transactions found.
-                  </td>
-                </tr>
-              )}
+                          )}
+                          <button type="button" className="ad-btn danger" disabled={busy === tx._id} onClick={() => decide(tx, "Rejected")}>
+                            {busy === tx._id ? "Saving..." : "Reject"}
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-      )}
+      ) : (
+        <p className="ad-empty">{filter === "pending" ? "Nothing waiting for a decision." : "No transactions here."}</p>
+      ))}
     </div>
   );
 }

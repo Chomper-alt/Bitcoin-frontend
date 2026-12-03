@@ -1,41 +1,209 @@
+/* Admin shell: sidebar on desktop; top bar and sideways-scrolling section tabs on phones
+   and in the app. Uses the site theme, so it follows light and dark mode. */
 .admin-layout {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .admin-sidebar {
-  width: 250px;
-  background: #111827;
-  color: white;
-  padding: 20px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 236px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 20px 14px;
+  background: var(--panel-bg);
+  border-right: 1px solid var(--border-color);
 }
 
-.admin-sidebar h2 {
-  font-size: 1.4rem;
-  margin-bottom: 20px;
-}
-
-.admin-sidebar ul {
-  list-style: none;
-  padding: 0;
-}
-
-.admin-sidebar li {
-  margin-bottom: 15px;
-}
-
-.admin-sidebar a {
-  color: #d1d5db;
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
   text-decoration: none;
 }
 
-.admin-sidebar a.active {
-  font-weight: bold;
-  color: #3b82f6;
+.admin-back:hover {
+  color: var(--text-primary);
+  background: var(--accent-soft);
+}
+
+.admin-brand {
+  margin: 14px 8px 6px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-nav a,
+.admin-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin-nav a {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.admin-nav a:hover {
+  color: var(--text-primary);
+  background: var(--accent-soft);
+}
+
+.admin-nav a.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
 }
 
 .admin-content {
   flex: 1;
-  padding: 30px;
-  background: #f9fafb;
+  min-width: 0;
+  padding: 28px 32px 48px;
+}
+
+/* The mentorship pages bring their own padding; the shell already provides it. */
+.admin-content .mt-admin {
+  padding: 0;
+  background: transparent;
+}
+
+.admin-topbar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    display: none;
+  }
+
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: block;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .admin-topbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 12px;
+  }
+
+  .admin-topbar-back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-left: -6px;
+    border-radius: 50%;
+    color: var(--text-primary);
+  }
+
+  .admin-topbar-back:active {
+    background: var(--accent-soft);
+  }
+
+  .admin-topbar-title {
+    display: grid;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .admin-topbar-title span {
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .admin-topbar-title strong {
+    overflow: hidden;
+    font-size: 1.05rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 12px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-tabs a {
+    flex: 0 0 auto;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 99px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  .admin-tabs a.active {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .admin-content {
+    padding: 16px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The top bar already names the page: keep the heading for screen readers only. */
+  .admin-content .ad-head h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .admin-content .ad-head p {
+    margin: 0;
+  }
 }

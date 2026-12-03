@@ -20,7 +20,7 @@ export default function MobileAppBridge() {
       document.body.classList.toggle("cap-native", native);
       document.body.classList.toggle("cap-mobile", native || window.innerWidth <= 768);
       document.body.classList.toggle("app-public-home", native && path === "/home");
-      document.body.classList.toggle("app-public-page", native && !path.startsWith("/dashboard"));
+      document.body.classList.toggle("app-public-page", native && !path.startsWith("/dashboard") && !path.startsWith("/admin"));
     };
 
     applyAppClasses();
