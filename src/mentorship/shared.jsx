@@ -46,6 +46,35 @@ export function ReviewNote({ review }) {
   );
 }
 
+/** How the mentor trades (in their own words), so students know what they'd be learning.
+ *  Long descriptions are cut to a few lines with a "Read more" toggle. */
+export function TradingStyle({ text, short = false }) {
+  const [open, setOpen] = useState(false);
+  if (!text) {
+    return <p className="mt-muted mt-style-missing">This mentor hasn't described their trading style yet.</p>;
+  }
+  const long = text.length > (short ? 140 : 220);
+  return (
+    <div className="mt-style">
+      <span className="mt-style-title">Trading style</span>
+      <p className={long && !open ? "mt-style-text clamp" : "mt-style-text"}>{text}</p>
+      {long && (
+        <button
+          type="button"
+          className="mt-link-btn"
+          aria-expanded={open}
+          onClick={(e) => {
+            e.preventDefault(); // inside a mentor pick card, don't select the mentor
+            setOpen((o) => !o);
+          }}
+        >
+          {open ? "Show less" : "Read more"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Ratios only: win rate, profit factor, drawdown, position size, trades. */
 export function StatTiles({ stats }) {
   if (!stats) return null;

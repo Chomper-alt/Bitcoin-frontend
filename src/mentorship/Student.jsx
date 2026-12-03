@@ -23,7 +23,7 @@ import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { InvoiceView } from "../learn/AcademyPlans";
 import { useCatalog } from "../learn/books";
-import { MentorAvatar, OutlineList, RecordLabel, SessionCalendar, StatTiles, WeeklyPlan } from "./shared";
+import { MentorAvatar, OutlineList, RecordLabel, SessionCalendar, StatTiles, TradingStyle, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import "./mentorship.css";
 import "../learn/plans.css";
@@ -196,6 +196,7 @@ function JoinForm({ home, mentors, onDone }) {
                 </span>
               </span>
               <RecordLabel level={m.recordLevel} verified={m.recordVerified} compact />
+              <TradingStyle text={m.tradingStyle} short />
               {m.stats && <StatTiles stats={m.stats} />}
             </label>
           ))}
