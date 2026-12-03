@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
-import { ChecksTable, MentorAvatar, RecordLabel, ReviewNote, StandardsList, StatTiles, TradingStyle } from "./shared";
+import { ChecksTable, MentorAvatar, MentorFilters, RecordLabel, ReviewNote, ShowMoreMentors, StandardsList, StatTiles, TradingStyle } from "./shared";
+import useMentorFinder from "./useMentorFinder";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import "./mentorship.css";
 
@@ -209,8 +210,10 @@ function RecordPanel({ record, onChange }) {
 
 // ---------- Directory ----------
 function MentorCard({ mentor }) {
+  // On phones the card starts short (name, labels, style); the rest opens on request.
+  const [open, setOpen] = useState(false);
   return (
-    <article className="mt-mentor">
+    <article className={`mt-mentor ${open ? "open" : ""}`}>
       <div className="mt-mentor-top">
         <MentorAvatar name={mentor.name} photo={mentor.photo} large />
         <div>
@@ -232,15 +235,40 @@ function MentorCard({ mentor }) {
         </ul>
       )}
       <TradingStyle text={mentor.tradingStyle} />
-      {mentor.stats ? (
+      <div className="mt-mentor-more" id={`mt-more-${mentor.id}`}>
+        {mentor.stats ? (
+          <>
+            <StatTiles stats={mentor.stats} />
+            <ReviewNote review={mentor.review} />
+          </>
+        ) : (
+          <p className="mt-muted">No trading record has been checked for this mentor yet. The owners hired them and checked who they are.</p>
+        )}
+      </div>
+      <button type="button" className="mt-link-btn mt-mentor-toggle" aria-expanded={open} aria-controls={`mt-more-${mentor.id}`} onClick={() => setOpen((o) => !o)}>
+        {open ? "Hide trading record" : mentor.stats ? "View trading record" : "More about this mentor"}
+      </button>
+    </article>
+  );
+}
+
+function MentorDirectory({ mentors }) {
+  const finder = useMentorFinder(mentors);
+  return (
+    <section aria-labelledby="mt-dir-title">
+      <h3 id="mt-dir-title" className="mt-section-title">Mentors</h3>
+      {mentors.length ? (
         <>
-          <StatTiles stats={mentor.stats} />
-          <ReviewNote review={mentor.review} />
+          <MentorFilters finder={finder} idPrefix="dir" />
+          <div className="mt-mentors">
+            {finder.shown.map((m) => <MentorCard key={m.id} mentor={m} />)}
+          </div>
+          <ShowMoreMentors finder={finder} />
         </>
       ) : (
-        <p className="mt-muted">No trading record has been checked for this mentor yet. The owners hired them and checked who they are.</p>
+        <p className="mt-empty">No mentors have been appointed yet.</p>
       )}
-    </article>
+    </section>
   );
 }
 
@@ -524,16 +552,7 @@ export function MentorshipHome() {
         </section>
       )}
 
-      <section aria-labelledby="mt-dir-title">
-        <h3 id="mt-dir-title" className="mt-section-title">Mentors</h3>
-        {mentors.length ? (
-          <div className="mt-mentors">
-            {mentors.map((m) => <MentorCard key={m.id} mentor={m} />)}
-          </div>
-        ) : (
-          <p className="mt-empty">No mentors have been appointed yet.</p>
-        )}
-      </section>
+      <MentorDirectory mentors={mentors} />
 
       <section className="mt-card" aria-labelledby="mt-rules-title">
         <h3 id="mt-rules-title"><ShieldCheck size={18} aria-hidden="true" /> Program rules</h3>
