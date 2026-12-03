@@ -1185,3 +1185,85 @@
   display: inline-block;
   margin-top: 4px;
 }
+
+/* Owners' queue tables: stacked cards on phones (each cell shows its column from data-label). */
+@media (max-width: 768px) {
+  .mt-admin .mt-table-wrap:has(.mt-queue) {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .mt-queue {
+    min-width: 0;
+  }
+
+  .mt-queue thead {
+    display: none;
+  }
+
+  .mt-queue,
+  .mt-queue tbody,
+  .mt-queue tr,
+  .mt-queue td {
+    display: block;
+  }
+
+  .mt-queue tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mt-queue tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+  }
+
+  .mt-queue td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mt-queue td:first-child,
+  .mt-queue td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .mt-queue td:last-child .mx-btn {
+    width: 100%;
+  }
+
+  .mt-admin .mt-tabs {
+    scrollbar-width: none;
+  }
+
+  .mt-admin .mt-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mt-queue td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .mt-queue td[data-label=""]::before {
+    content: none;
+  }
+
+  .mt-queue td .mt-block {
+    display: block;
+  }
+}

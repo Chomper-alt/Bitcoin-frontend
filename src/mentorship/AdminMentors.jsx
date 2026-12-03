@@ -117,12 +117,12 @@ export function AdminEnrolments() {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.student?.name}<div className="mt-muted">{e.student?.email}</div></td>
-                  <td>{e.mentor?.name}</td>
-                  <td><span className={`mt-pill ${e.active ? "good" : ""}`}>{e.status === "active" && !e.active ? "Lapsed" : ENROLMENT_LABELS[e.status]}</span></td>
-                  <td>{e.planLabel}{e.sessions ? ` · ${e.sessions}/week` : ""}</td>
-                  <td>{e.startsAt ? `${fmtDate(e.startsAt)} – ${fmtDate(e.endsAt)}` : "–"}</td>
-                  <td>
+                  <td data-label="Student" data-label="Student">{e.student?.name}<div className="mt-muted">{e.student?.email}</div></td>
+                  <td data-label="Mentor" data-label="Mentor">{e.mentor?.name}</td>
+                  <td data-label="Status" data-label="Status"><span className={`mt-pill ${e.active ? "good" : ""}`}>{e.status === "active" && !e.active ? "Lapsed" : ENROLMENT_LABELS[e.status]}</span></td>
+                  <td data-label="Plan" data-label="Plan">{e.planLabel}{e.sessions ? ` · ${e.sessions}/week` : ""}</td>
+                  <td data-label="Period" data-label="Period">{e.startsAt ? `${fmtDate(e.startsAt)} – ${fmtDate(e.endsAt)}` : "–"}</td>
+                  <td data-label="" data-label="">
                     {["requested", "planning", "proposed", "awaiting-payment", "active"].includes(e.status) && (
                       <button type="button" className="mx-btn mx-btn-secondary mt-btn-sm" onClick={() => setEnding(e.id)}>End</button>
                     )}
@@ -426,17 +426,17 @@ export function AdminMentorQueue() {
             <tbody>
               {rows.map((a) => (
                 <tr key={a.id}>
-                  <td>
+                  <td data-label="Applicant" data-label="Applicant">
                     <strong>{a.applicant?.name || "Unknown"}</strong>
                     <span className="mt-muted mt-block">{a.applicant?.email}</span>
                     {a.hireMethod && <span className="mt-pill mt-block-pill">Added directly · {a.hireMethod}</span>}
                   </td>
-                  <td>{fmtDate(a.submittedAt)}</td>
-                  <td>
+                  <td data-label="Applied" data-label="Applied">{fmtDate(a.submittedAt)}</td>
+                  <td data-label="Experience" data-label="Experience">
                     {a.experienceYears != null ? `${a.experienceYears} yrs` : "–"}
                     <span className="mt-muted mt-block">{a.markets.join(", ")}</span>
                   </td>
-                  <td>
+                  <td data-label="Record" data-label="Record">
                     {a.recordPassed ? (
                       <span className="mt-pill good">Passed</span>
                     ) : a.recordReviewed ? (
@@ -447,9 +447,9 @@ export function AdminMentorQueue() {
                       <span className="mt-pill">Not connected</span>
                     )}
                   </td>
-                  <td>{a.identityVerified ? <span className="mt-pill good">Checked</span> : <span className="mt-pill">Not yet</span>}</td>
-                  <td>{STATUS_LABELS[a.status]}</td>
-                  <td><Link to={`/admin/mentors/${a.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
+                  <td data-label="Identity" data-label="Identity">{a.identityVerified ? <span className="mt-pill good">Checked</span> : <span className="mt-pill">Not yet</span>}</td>
+                  <td data-label="Status" data-label="Status">{STATUS_LABELS[a.status]}</td>
+                  <td data-label="" data-label=""><Link to={`/admin/mentors/${a.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
                 </tr>
               ))}
             </tbody>
