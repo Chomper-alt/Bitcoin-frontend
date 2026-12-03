@@ -1,13 +1,14 @@
 // src/mentorship/AdminMentors.jsx
-// Owners' mentor hiring: the application queue, one application's review (interview, identity,
-// appoint or reject) and the decision log. Every action records who did it and why.
+// Owners' mentor hiring: the application queue, adding staff hired outside the site, one
+// application's review (interview, identity, owner-reviewed record, appoint or reject) and the
+// decision log. Every action records who did it and why.
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, CircleAlert, RefreshCw } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, RefreshCw, Search, UserPlus } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
-import { ChecksTable, RecordLabel, StatTiles } from "./shared";
-import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
+import { ChecksTable, RecordLabel, ReviewNote, StatTiles } from "./shared";
+import { EXCHANGE_LABELS, HIRE_METHODS, STATUS_LABELS, errText, fmtDate, fmtDateTime, fmtDay } from "./format";
 import "./mentorship.css";
 
 const TABS = [
@@ -22,6 +23,10 @@ const ACTION_LABELS = {
   interview: "Moved to interview",
   "identity-verified": "Identity checked",
   appoint: "Appointed",
+  "direct-appoint": "Added as existing staff",
+  "record-reviewed": "Record reviewed by the owners",
+  "review-removed": "Owner review removed",
+  "rules-accepted": "Accepted the mentorship rules",
   reject: "Not accepted",
   suspend: "Suspended",
   reinstate: "Reinstated",
@@ -215,6 +220,151 @@ function ExchangeAccess() {
   );
 }
 
+/** Appoint someone the owners already hired outside the site: no application form or interview. */
+function AddStaff() {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [found, setFound] = useState(null);
+  const [form, setForm] = useState({ method: "employee", since: "", identityNote: "", note: "" });
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(null);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const reset = () => {
+    setFound(null);
+    setDone(null);
+    setError("");
+    setForm({ method: "employee", since: "", identityNote: "", note: "" });
+  };
+
+  const find = async (e) => {
+    e.preventDefault();
+    reset();
+    setBusy("find");
+    try {
+      const res = await api.post("/api/mentorship/admin/staff/find", { email });
+      setFound(res.data);
+    } catch (err) {
+      setError(errText(err, "Couldn't look that up. Please try again."));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const appoint = async () => {
+    setBusy("add");
+    setError("");
+    try {
+      const res = await api.post("/api/mentorship/admin/staff", { userId: found.person.id, ...form });
+      setDone(res.data);
+    } catch (err) {
+      setError(errText(err, "That didn't work. Please try again."));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  if (!open) {
+    return (
+      <section className="mt-card mt-staff" aria-labelledby="mt-staff-title">
+        <div className="mt-card-head">
+          <h3 id="mt-staff-title"><UserPlus size={18} aria-hidden="true" /> Add existing staff</h3>
+          <button type="button" className="mx-btn mx-btn-secondary mt-btn-sm" onClick={() => setOpen(true)}>Add a mentor</button>
+        </div>
+        <p className="mt-muted">
+          For people you already employ, or hired face to face, at a seminar or by referral. They skip the online application
+          and interview.
+        </p>
+      </section>
+    );
+  }
+
+  const p = found?.person;
+  return (
+    <section className="mt-card mt-staff" aria-labelledby="mt-staff-title">
+      <div className="mt-card-head">
+        <h3 id="mt-staff-title"><UserPlus size={18} aria-hidden="true" /> Add existing staff</h3>
+        <button type="button" className="mx-btn mx-btn-secondary mt-btn-sm" onClick={() => { setOpen(false); reset(); setEmail(""); }}>Close</button>
+      </div>
+      <p className="mt-muted">
+        They need a MetaTrader X account first. Find it by email, record how you hired them and how you confirmed who they
+        are, and they become a mentor straight away.
+      </p>
+      <form className="mt-staff-find" onSubmit={find}>
+        <div className="mt-field">
+          <label htmlFor="mt-staff-email">Their account email</label>
+          <input id="mt-staff-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required />
+        </div>
+        <button type="submit" className="mx-btn mx-btn-secondary" disabled={busy === "find" || !email.trim()}>
+          <Search size={15} aria-hidden="true" /> {busy === "find" ? "Looking..." : "Find account"}
+        </button>
+      </form>
+
+      {error && <p className="mt-error" role="alert">{error}</p>}
+
+      {p && !done && (
+        <div className="mt-staff-person">
+          <p>
+            <strong>{p.name || p.username}</strong> · @{p.username} · {p.email} · {p.country || "country not set"} · member since {fmtDate(p.joinedAt)}
+          </p>
+          {found.self ? (
+            <p className="mt-error">You can't appoint yourself. Ask another owner to add you.</p>
+          ) : found.isMentor ? (
+            <p>
+              Already a mentor.{" "}
+              {found.application && <Link to={`/admin/mentors/${found.application.id}`}>Open their page</Link>}
+            </p>
+          ) : (
+            <>
+              {found.application && (
+                <p className="mt-muted">
+                  They also have an online application ({STATUS_LABELS[found.application.status]}). Adding them appoints them
+                  on that application and keeps any record they connected.
+                </p>
+              )}
+              <div className="mt-staff-grid">
+                <div className="mt-field">
+                  <label htmlFor="mt-staff-method">How you hired them</label>
+                  <select id="mt-staff-method" value={form.method} onChange={set("method")}>
+                    {Object.entries(HIRE_METHODS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </div>
+                <div className="mt-field">
+                  <label htmlFor="mt-staff-since">Working with you since (optional)</label>
+                  <input id="mt-staff-since" type="date" value={form.since} max={new Date().toISOString().slice(0, 10)} onChange={set("since")} />
+                </div>
+              </div>
+              <ReasonBox id="mt-staff-id" label="How you confirmed who they are" value={form.identityNote} onChange={(v) => setForm((f) => ({ ...f, identityNote: v }))} placeholder="e.g. Staff since 2024, passport copy on file with HR" />
+              <ReasonBox id="mt-staff-note" label="Note for the decision log (optional)" value={form.note} onChange={(v) => setForm((f) => ({ ...f, note: v }))} placeholder="e.g. Runs our Tuesday trading workshops" />
+              <p className="mt-muted">
+                Students will see <RecordLabel level="none" compact /> until they connect a read-only exchange account, or
+                you review their record yourselves on their page. They accept the mentorship rules on their first visit.
+              </p>
+              <button type="button" className="mx-btn mx-btn-primary" disabled={busy === "add" || form.identityNote.trim().length < 10} onClick={appoint}>
+                {busy === "add" ? "Appointing..." : `Appoint ${p.name || p.username} as a mentor`}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {done && (
+        <div className="mt-staff-person">
+          <p className="mt-ok"><Check size={16} aria-hidden="true" /> {p.name || p.username} is now a mentor.</p>
+          <p className="mt-muted">
+            {done.rulesPending ? "They'll be listed for students once they accept the mentorship rules. " : ""}
+            Open their page to review their trading record yourselves, or ask them to connect a read-only exchange account.
+          </p>
+          <div className="mt-actions">
+            <Link to={`/admin/mentors/${done.applicationId}`} className="mx-btn mx-btn-primary">Open their page</Link>
+            <button type="button" className="mx-btn mx-btn-secondary" onClick={() => { reset(); setEmail(""); }}>Add someone else</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function AdminMentorQueue() {
   const [tab, setTab] = useState("");
   const [rows, setRows] = useState(null);
@@ -239,11 +389,13 @@ export function AdminMentorQueue() {
         <span className="mx-eyebrow">Mentorship</span>
         <h2>Mentor hiring</h2>
         <p>
-          Review applications, interview candidates and check their identity yourselves, then appoint or decline. Appointing
-          someone whose real-money record hasn't passed is allowed with a reason; students then see "Record not verified".
+          Review applications, interview candidates and check their identity yourselves, then appoint or decline. Staff you
+          hired outside the site can be added directly. Each mentor's label tells students who checked their record: the
+          site (from their exchange account), you (from their statements), or nobody yet.
         </p>
       </header>
 
+      <AddStaff />
       <ExchangeAccess />
 
       <div className="mt-tabs" role="tablist">
@@ -277,15 +429,18 @@ export function AdminMentorQueue() {
                   <td>
                     <strong>{a.applicant?.name || "Unknown"}</strong>
                     <span className="mt-muted mt-block">{a.applicant?.email}</span>
+                    {a.hireMethod && <span className="mt-pill mt-block-pill">Added directly · {a.hireMethod}</span>}
                   </td>
                   <td>{fmtDate(a.submittedAt)}</td>
                   <td>
-                    {a.experienceYears} yrs
+                    {a.experienceYears != null ? `${a.experienceYears} yrs` : "–"}
                     <span className="mt-muted mt-block">{a.markets.join(", ")}</span>
                   </td>
                   <td>
                     {a.recordPassed ? (
                       <span className="mt-pill good">Passed</span>
+                    ) : a.recordReviewed ? (
+                      <span className="mt-pill good">Reviewed by owners</span>
                     ) : a.recordConnected ? (
                       <span className="mt-pill warn">Not passed</span>
                     ) : (
@@ -294,7 +449,7 @@ export function AdminMentorQueue() {
                   </td>
                   <td>{a.identityVerified ? <span className="mt-pill good">Checked</span> : <span className="mt-pill">Not yet</span>}</td>
                   <td>{STATUS_LABELS[a.status]}</td>
-                  <td><Link to={`/admin/mentors/${a.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Review</Link></td>
+                  <td><Link to={`/admin/mentors/${a.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -313,6 +468,107 @@ function ReasonBox({ id, label, value, onChange, placeholder }) {
       <label htmlFor={id}>{label}</label>
       <textarea id={id} rows={2} maxLength={1000} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
+  );
+}
+
+const EMPTY_REVIEW = { winRate: "", profitFactor: "", maxDrawdown: "", trades: "", months: "", positionSize: "", from: "", to: "", checked: "" };
+
+/** The owners checked the person's statements themselves and enter the figures. */
+function OwnerReview({ application: a, busy, post }) {
+  const [form, setForm] = useState(EMPTY_REVIEW);
+  const [editing, setEditing] = useState(false);
+  const [removeReason, setRemoveReason] = useState("");
+  const review = a.review?.at && !a.review?.removedAt ? a.review : null;
+  const canReview = ["submitted", "interview", "appointed"].includes(a.status);
+  const base = `/api/mentorship/admin/applications/${a._id}`;
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const today = new Date().toISOString().slice(0, 10);
+  const field = (k, label, props = {}) => (
+    <div className="mt-field">
+      <label htmlFor={`rv-${k}`}>{label}</label>
+      <input id={`rv-${k}`} type="number" inputMode="decimal" value={form[k]} onChange={set(k)} {...props} />
+    </div>
+  );
+  const ready = ["winRate", "profitFactor", "maxDrawdown", "trades", "months", "from", "to"].every((k) => String(form[k]).trim() !== "") && form.checked.trim().length >= 15;
+
+  return (
+    <section className="mt-card" aria-labelledby="mt-owner-review">
+      <div className="mt-card-head">
+        <h3 id="mt-owner-review">Record reviewed by the owners</h3>
+        {review && <RecordLabel level="reviewed" compact />}
+      </div>
+      {review && !editing && (
+        <>
+          <StatTiles stats={review.stats} />
+          <ReviewNote review={review} />
+          <p className="mt-muted">Entered {fmtDateTime(review.at)}. The owner who entered it is in the decision log.</p>
+          {canReview && (
+            <>
+              <ReasonBox id="rv-remove" label="Reason (needed to remove it)" value={removeReason} onChange={setRemoveReason} />
+              <div className="mt-actions">
+                <button type="button" className="mx-btn mx-btn-secondary" disabled={Boolean(busy)} onClick={() => setEditing(true)}>Replace with a new review</button>
+                <button
+                  type="button"
+                  className="mx-btn mx-btn-secondary mt-danger"
+                  disabled={Boolean(busy) || removeReason.trim().length < 10}
+                  onClick={() => window.confirm("Remove this review? Students stop seeing these figures.") && post("unreview", `${base}/review/remove`, { reason: removeReason }, () => setRemoveReason(""))}
+                >
+                  Remove review
+                </button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      {!review && !editing && (
+        <>
+          <p className="mt-muted">
+            For staff whose record you've checked yourselves, for example statements or exchange history they showed you in
+            person. Students see <RecordLabel level="reviewed" compact /> with what you checked and the period, so it is
+            clear the figures come from you, not from the site.
+          </p>
+          {canReview && (
+            <button type="button" className="mx-btn mx-btn-secondary" disabled={Boolean(busy)} onClick={() => setEditing(true)}>Enter a reviewed record</button>
+          )}
+        </>
+      )}
+      {editing && (
+        <div className="mt-review-form">
+          <p className="mt-note">
+            <CircleAlert size={15} aria-hidden="true" />
+            <span>Only enter figures you checked against their own statements. Students rely on them when choosing a paid mentor, and your name goes in the decision log.</span>
+          </p>
+          <div className="mt-staff-grid">
+            {field("winRate", "Win rate (%)", { min: 0, max: 100, step: "0.1" })}
+            {field("profitFactor", "Profit factor", { min: 0, max: 100, step: "0.01" })}
+            {field("maxDrawdown", "Max drawdown (%)", { min: 0, max: 100, step: "0.1" })}
+            {field("positionSize", "Avg position, % of account (optional)", { min: 0, max: 100, step: "0.1" })}
+            {field("trades", "Trades", { min: 1, step: "1" })}
+            {field("months", "Over how many months", { min: 1, max: 240, step: "1" })}
+            <div className="mt-field">
+              <label htmlFor="rv-from">Period checked: from</label>
+              <input id="rv-from" type="date" max={today} value={form.from} onChange={set("from")} />
+            </div>
+            <div className="mt-field">
+              <label htmlFor="rv-to">to</label>
+              <input id="rv-to" type="date" max={today} value={form.to} onChange={set("to")} />
+            </div>
+          </div>
+          <ReasonBox id="rv-checked" label="What you checked (shown to students)" value={form.checked} onChange={(v) => setForm((f) => ({ ...f, checked: v }))} placeholder="e.g. Binance futures account statements, shown in person" />
+          <div className="mt-actions">
+            <button
+              type="button"
+              className="mx-btn mx-btn-primary"
+              disabled={Boolean(busy) || !ready}
+              onClick={() => post("review", `${base}/review`, form, () => { setEditing(false); setForm(EMPTY_REVIEW); })}
+            >
+              {busy === "review" ? "Saving..." : "Save reviewed record"}
+            </button>
+            <button type="button" className="mx-btn mx-btn-secondary" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -366,9 +622,12 @@ export function AdminMentorApplication() {
   }
   if (!data) return <AppLoader label="Loading application..." compact />;
 
-  const { application: a, applicant, mentorship, history } = data;
+  const { application: a, applicant, mentorship, history, recordLevel } = data;
   const open = ["submitted", "interview"].includes(a.status);
+  const direct = a.kind === "direct";
   const record = a.record || {};
+  const reviewed = Boolean(a.review?.at && !a.review?.removedAt);
+  const checked = record.passed || reviewed;
   const connected = Boolean(record.connectedAt && !record.disconnectedAt);
   const isMentor = mentorship?.role === "mentor";
   const base = `/api/mentorship/admin/applications/${a._id}`;
@@ -380,7 +639,7 @@ export function AdminMentorApplication() {
         <span className="mx-eyebrow">{STATUS_LABELS[a.status]}</span>
         <h2>{applicant?.name || "Applicant"}</h2>
         <p className="mt-muted">
-          @{applicant?.username} · {applicant?.email} · {applicant?.country || "country not set"} · member since {fmtDate(applicant?.joinedAt)} · applied {fmtDate(a.createdAt)}
+          @{applicant?.username} · {applicant?.email} · {applicant?.country || "country not set"} · member since {fmtDate(applicant?.joinedAt)} · {direct ? "added" : "applied"} {fmtDate(a.createdAt)}
         </p>
       </header>
 
@@ -388,6 +647,21 @@ export function AdminMentorApplication() {
 
       <div className="mt-review">
         <div className="mt-review-main">
+          {a.hire?.method && (
+            <section className="mt-card">
+              <h3>Hired outside the site</h3>
+              <dl className="mt-answers">
+                <dt>How they were hired</dt>
+                <dd>{HIRE_METHODS[a.hire.method] || a.hire.method}</dd>
+                {a.hire.since && (<><dt>Working with you since</dt><dd>{fmtDay(a.hire.since)}</dd></>)}
+                {a.hire.note && (<><dt>Note</dt><dd>{a.hire.note}</dd></>)}
+                <dt>Mentorship rules</dt>
+                <dd>{a.form?.acceptedRules ? `Accepted (version ${a.form.rulesVersion})` : "Not accepted yet: they aren't listed for students until they do"}</dd>
+              </dl>
+            </section>
+          )}
+
+          {!direct && (
           <section className="mt-card">
             <h3>Application</h3>
             <dl className="mt-answers">
@@ -403,6 +677,7 @@ export function AdminMentorApplication() {
               <dd>Version {a.form?.rulesVersion}</dd>
             </dl>
           </section>
+          )}
 
           <section className="mt-card">
             <div className="mt-card-head">
@@ -426,9 +701,15 @@ export function AdminMentorApplication() {
                 )}
               </>
             ) : (
-              <p>The applicant hasn't connected an exchange account. Appointing them needs an override, and students will see "Record not verified".</p>
+              <p>
+                {direct || a.status === "appointed" ? "They haven't" : "The applicant hasn't"} connected an exchange account.
+                They can do it any time from their Mentorship page. Until then, students see the owners' review below if
+                there is one, otherwise "Record not verified".
+              </p>
             )}
           </section>
+
+          <OwnerReview application={a} busy={busy} post={post} />
 
           <section className="mt-card">
             <h3>History</h3>
@@ -466,7 +747,8 @@ export function AdminMentorApplication() {
               <div className="mt-decision">
                 <h4>Appoint</h4>
                 {!a.identity?.verified && <p className="mt-muted">Check their identity first.</p>}
-                {!record.passed && (
+                {reviewed && !record.passed && <p className="mt-muted">Students will see <RecordLabel level="reviewed" compact /></p>}
+                {!checked && (
                   <label className="mt-accept">
                     <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
                     <span>Appoint without a passed record. Students will see <RecordLabel verified={false} compact /></span>
@@ -474,18 +756,18 @@ export function AdminMentorApplication() {
                 )}
                 <ReasonBox
                   id="appoint-reason"
-                  label={record.passed ? "Note (optional)" : "Reason for the override"}
+                  label={checked ? "Note (optional)" : "Reason for the override"}
                   value={appointReason}
                   onChange={setAppointReason}
-                  placeholder={record.passed ? "" : "e.g. Strong interview; trades spot only, so no futures record"}
+                  placeholder={checked ? "" : "e.g. Strong interview; trades spot only, so no futures record"}
                 />
                 <button
                   type="button"
                   className="mx-btn mx-btn-primary mt-full"
-                  disabled={Boolean(busy) || !a.identity?.verified || (!record.passed && (!override || appointReason.trim().length < 10))}
-                  onClick={() => post("appoint", `${base}/appoint`, { reason: appointReason, override: !record.passed && override })}
+                  disabled={Boolean(busy) || !a.identity?.verified || (!checked && (!override || appointReason.trim().length < 10))}
+                  onClick={() => post("appoint", `${base}/appoint`, { reason: appointReason, override: !checked && override })}
                 >
-                  {record.passed ? "Appoint as mentor" : "Appoint as \"record not verified\""}
+                  {checked ? "Appoint as mentor" : "Appoint as \"record not verified\""}
                 </button>
               </div>
 
@@ -509,9 +791,10 @@ export function AdminMentorApplication() {
               <h3>Mentor role</h3>
               {isMentor ? (
                 <>
-                  <p><RecordLabel verified={mentorship.verified} /></p>
+                  <p><RecordLabel level={recordLevel} verified={mentorship.verified} /></p>
                   {mentorship.suspended && <p className="mt-error"><CircleAlert size={15} aria-hidden="true" /> Suspended</p>}
-                  <p className="mt-muted">Mentor since {fmtDate(mentorship.since)}{a.decision?.override ? " · appointed with an override" : ""}</p>
+                  {mentorship.rulesPending && <p className="mt-muted">Hasn't accepted the mentorship rules yet, so students can't choose them.</p>}
+                  <p className="mt-muted">Mentor since {fmtDate(mentorship.since)}{a.decision?.override ? " · appointed with an override" : ""}{direct || a.hire?.method ? " · added as existing staff" : ""}</p>
                   <ReasonBox id="mentor-reason" label="Reason" value={mentorReason} onChange={setMentorReason} placeholder="Required for any change" />
                   <div className="mt-actions">
                     {mentorship.suspended ? (
