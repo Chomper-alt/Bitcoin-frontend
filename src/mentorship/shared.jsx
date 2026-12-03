@@ -2,18 +2,35 @@
 // Pieces used by both the member and the owners' mentorship screens.
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, BookOpen, Check, CircleAlert, Radio, X } from "lucide-react";
+import { BadgeCheck, BookOpen, Check, CircleAlert, ClipboardCheck, Radio, X } from "lucide-react";
 import { DAYS, durationLabel, endTime, fmtClock, fmtSession, pct, upcomingSessions } from "./format";
 
-export function RecordLabel({ verified, compact = false }) {
-  return verified ? (
-    <span className="mt-label verified">
-      <BadgeCheck size={compact ? 13 : 15} aria-hidden="true" /> Verified real-money record
+// Who checked a mentor's trading record, strongest first. `level` comes from the server
+// ("exchange" | "reviewed" | "none"); `verified` is the older yes/no form.
+const RECORD_LABELS = {
+  exchange: { cls: "verified", Icon: BadgeCheck, text: "Exchange-verified record", title: "Measured by MetaTrader X from a read-only exchange connection" },
+  reviewed: { cls: "reviewed", Icon: ClipboardCheck, text: "Record reviewed by MetaTrader X", title: "The owners checked this mentor's statements themselves" },
+  none: { cls: "unverified", Icon: CircleAlert, text: "Record not verified", title: "No trading record has been checked yet" },
+};
+
+export function RecordLabel({ level, verified, compact = false }) {
+  const l = RECORD_LABELS[level || (verified ? "exchange" : "none")] || RECORD_LABELS.none;
+  return (
+    <span className={`mt-label ${l.cls}`} title={l.title}>
+      <l.Icon size={compact ? 13 : 15} aria-hidden="true" /> {l.text}
     </span>
-  ) : (
-    <span className="mt-label unverified">
-      <CircleAlert size={compact ? 13 : 15} aria-hidden="true" /> Record not verified
-    </span>
+  );
+}
+
+/** What the owners checked, for a record they reviewed themselves. */
+export function ReviewNote({ review }) {
+  if (!review) return null;
+  const d = (x) => new Date(x).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return (
+    <p className="mt-muted mt-review-note">
+      Reviewed by the owners: {review.checked} ({d(review.from)} to {d(review.to)}). Figures entered by the owners, not
+      measured by the site.
+    </p>
   );
 }
 

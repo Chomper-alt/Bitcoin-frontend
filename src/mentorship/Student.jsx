@@ -195,7 +195,7 @@ function JoinForm({ home, mentors, onDone }) {
                   <span className="mt-muted">{m.accepting ? `${m.openPlaces} place${m.openPlaces === 1 ? "" : "s"} open` : "Not taking students"}</span>
                 </span>
               </span>
-              <RecordLabel verified={m.recordVerified} compact />
+              <RecordLabel level={m.recordLevel} verified={m.recordVerified} compact />
               {m.stats && <StatTiles stats={m.stats} />}
             </label>
           ))}
@@ -496,7 +496,7 @@ function ActivePanel({ home, books, onChange }) {
               <span className="mt-muted">Your mentor since {fmtDate(e.startsAt)}</span>
             </div>
           </div>
-          <RecordLabel verified={e.mentor.verified} />
+          <RecordLabel level={e.mentor.recordLevel} verified={e.mentor.verified} />
           {e.plan.note && <p className="mt-quote">{e.plan.note}</p>}
           <p className="mt-muted">
             Your mentor teaches only here on the site. They will never ask you for money, to send crypto, or to trade for you.

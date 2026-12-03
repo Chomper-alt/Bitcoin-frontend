@@ -1106,3 +1106,82 @@
 .mt-checklist svg.mt-bad {
   color: var(--danger);
 }
+
+/* Record labels: owner-reviewed and identity */
+.mt-label.reviewed {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.mt-label.identity {
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+  color: var(--text-secondary);
+}
+
+.mt-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mt-review-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Add existing staff / owner review forms */
+.mt-staff,
+.mt-staff-person,
+.mt-review-form {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.mt-staff-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.mt-staff-find .mt-field {
+  flex: 1 1 260px;
+}
+
+.mt-staff-person {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.mt-staff-person > .mx-btn,
+.mt-review-form .mx-btn {
+  justify-self: start;
+}
+
+.mt-staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 14px;
+}
+
+.mt-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.mt-field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.mt-block-pill {
+  display: inline-block;
+  margin-top: 4px;
+}

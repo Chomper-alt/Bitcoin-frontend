@@ -4,6 +4,8 @@
 export const errText = (err, fallback) => err?.response?.data?.message || fallback;
 export const pct = (x, places = 1) => (x == null ? "–" : `${(x * 100).toFixed(places)}%`);
 export const fmtDate = (v) => (v ? new Date(v).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "");
+// Calendar days entered without a time (stored as midnight UTC): show the same day everywhere.
+export const fmtDay = (v) => (v ? new Date(v).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "");
 export const fmtDateTime = (v) =>
   v ? new Date(v).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 
@@ -16,6 +18,15 @@ export const STATUS_LABELS = {
 };
 
 export const EXCHANGE_LABELS = { binance: "Binance", bybit: "Bybit" };
+
+// How the owners hired staff they add directly (same list as the server).
+export const HIRE_METHODS = {
+  employee: "Existing employee",
+  "in-person": "In-person interview",
+  seminar: "Met at a seminar or event",
+  referral: "Referral",
+  other: "Other",
+};
 
 // ---------- Schedules ----------
 // Weekly times are stored as a weekday (0 = Sunday) and "HH:MM" in the student's time zone.

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
-import { ChecksTable, RecordLabel, StandardsList, StatTiles } from "./shared";
+import { ChecksTable, RecordLabel, ReviewNote, StandardsList, StatTiles } from "./shared";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import "./mentorship.css";
 
@@ -221,18 +221,61 @@ function MentorCard({ mentor }) {
           </span>
         </div>
       </div>
-      <RecordLabel verified={mentor.recordVerified} compact />
+      <span className="mt-label-row">
+        <RecordLabel level={mentor.recordLevel} verified={mentor.recordVerified} compact />
+        {mentor.identityVerified && (
+          <span className="mt-label identity" title="The owners confirmed who this mentor is before appointing them">
+            <UserCheck size={13} aria-hidden="true" /> Identity checked
+          </span>
+        )}
+      </span>
       {mentor.markets?.length > 0 && (
         <ul className="mt-tags">
           {mentor.markets.map((m) => <li key={m}>{m}</li>)}
         </ul>
       )}
       {mentor.stats ? (
-        <StatTiles stats={mentor.stats} />
+        <>
+          <StatTiles stats={mentor.stats} />
+          <ReviewNote review={mentor.review} />
+        </>
       ) : (
-        <p className="mt-muted">The owners appointed this mentor without a verified exchange record.</p>
+        <p className="mt-muted">No trading record has been checked for this mentor yet. The owners hired them and checked who they are.</p>
       )}
     </article>
+  );
+}
+
+// ---------- Staff added by the owners: accept the rules ----------
+function AcceptRules({ rules, onDone }) {
+  const [accepted, setAccepted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.post("/api/mentorship/rules/accept", { acceptRules: true });
+      onDone();
+    } catch (err) {
+      setError(errText(err, "That didn't work. Please try again."));
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="mt-card mt-rules-box" aria-labelledby="mt-accept-title">
+      <h3 id="mt-accept-title"><ShieldCheck size={18} aria-hidden="true" /> Accept the mentorship rules</h3>
+      <p>The owners added you as a mentor. Students can choose you once you've read and accepted the program rules.</p>
+      <RulesList rules={rules} />
+      <label className="mt-accept">
+        <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+        <span>I've read these rules and agree to follow them as a mentor.</span>
+      </label>
+      {error && <p className="mt-error" role="alert">{error}</p>}
+      <button type="button" className="mx-btn mx-btn-primary" disabled={!accepted || busy} onClick={submit}>
+        {busy ? "Saving..." : "Accept and start taking students"}
+      </button>
+    </section>
   );
 }
 
@@ -312,8 +355,9 @@ export function MentorshipHome() {
         <span className="mx-eyebrow">MetaTrader X Mentorship</span>
         <h2>Learn from traders with a proven record</h2>
         <p>
-          Mentors are hired by the owners after an interview and identity check. Most also prove a real-money trading record
-          from their own exchange account. Mentorship is a learning program, not an investment program: it happens only on
+          Mentors are hired by the owners, online or in person, and the owners check who every mentor is. Each mentor's label
+          says who checked their trading record: the site, from their own exchange account, or the owners, from their
+          statements. Mentorship is a learning program, not an investment program: it happens only on
           this site, and no one will ever ask you for money outside it.
         </p>
       </header>
@@ -322,16 +366,17 @@ export function MentorshipHome() {
         <section className="mt-card mt-card-accent">
           <div className="mt-card-head">
             <h3><GraduationCap size={18} aria-hidden="true" /> You're a mentor</h3>
-            <RecordLabel verified={me.verified} />
+            <RecordLabel level={me.recordLevel} verified={me.verified} />
           </div>
           {me.suspended ? (
             <p className="mt-error">Your mentor role is suspended while the owners review it. Contact support if you have questions.</p>
           ) : (
             <p>
-              Students see your record as {me.verified ? "verified" : "not verified"}.{" "}
-              {me.verified
-                ? "Keep your exchange account connected: the label follows your latest check."
-                : "Connect an exchange account that meets the standards to show students a verified record."}
+              {me.recordLevel === "exchange"
+                ? "Students see your record as exchange-verified. Keep your exchange account connected: the label follows your latest check."
+                : me.recordLevel === "reviewed"
+                  ? "Students see the record the owners reviewed. Connect a read-only exchange account that meets the standards to show an exchange-verified record instead."
+                  : "Students see \"Record not verified\". Connect a read-only exchange account below whenever you're ready; the owners can also review your statements with you."}
             </p>
           )}
           <Link to="/dashboard/mentorship/teaching" className="mx-btn mx-btn-primary">
@@ -340,6 +385,7 @@ export function MentorshipHome() {
         </section>
       )}
 
+      {isMentor && me.rulesPending && <AcceptRules rules={me.rules} onDone={reload} />}
       {!isMentor && app && <ApplicationCard application={app} onChange={reload} />}
       {(isMentor || openApp) && <RecordPanel record={app?.record} onChange={reload} />}
 
