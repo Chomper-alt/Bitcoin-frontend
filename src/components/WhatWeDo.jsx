@@ -1,23 +1,24 @@
 // src/components/WhatWeDo.jsx
+// Home page: the mentorship program, beside a short fact sheet.
 import React from "react";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import "../styles/WhatWeDo.css";
 
 const points = [
-  "Buy or sell the four largest crypto markets against USDT",
-  "Short, fixed trade durations of 1, 5 or 15 minutes",
-  "Clear entry, exit and result on every trade in your history",
-  "Light and dark themes on web and the Android app",
+  "Mentors are hired by the owners, and every mentor's identity is checked",
+  "Each mentor's label says who checked their trading record: the site, the owners, or nobody yet",
+  "A weekly study plan you agree with your mentor, built around the times you're free",
+  "Trade classes and live sessions held only on MetaTrader X",
 ];
 
 const specs = [
-  { label: "Markets", value: "BTC · ETH · BNB · SOL" },
-  { label: "Quote currency", value: "USDT" },
-  { label: "Trade durations", value: "1m · 5m · 15m" },
-  { label: "Pricing", value: "Live exchange prices" },
-  { label: "Charts", value: "TradingView" },
-  { label: "Practice mode", value: "Demo trading" },
+  { label: "Plans", value: "1, 3, 6 or 12 months" },
+  { label: "Before you join", value: "Academy Tracks 1–4 + 100 practice trades" },
+  { label: "Schedule", value: "Built around your free time" },
+  { label: "Mentor records", value: "Exchange-verified or owner-reviewed" },
+  { label: "Payment", value: "Bitcoin, on the site only" },
+  { label: "Mentors never", value: "Ask for money or trade for you" },
 ];
 
 const WhatWeDo = () => {
@@ -25,11 +26,11 @@ const WhatWeDo = () => {
     <section className="what-we-do-section">
       <div className="what-we-do-content mx-container">
         <div className="what-we-do-text">
-          <span className="mx-eyebrow">The platform</span>
-          <h2 className="mx-section-title what-we-do-title">A focused workspace for short-term trading</h2>
+          <span className="mx-eyebrow">Mentorship</span>
+          <h2 className="mx-section-title what-we-do-title">Learn one-to-one from an experienced trader</h2>
           <p className="mx-section-lead">
-            MetaTraderX keeps trading simple: pick a market, choose your direction and duration, and
-            follow the result on a live chart.
+            Build the groundwork in the Academy and on the practice account, then study with a mentor who teaches you
+            their process on real charts, week by week. Mentorship is education, not an investment.
           </p>
 
           <ul className="what-we-do-list">
@@ -41,8 +42,8 @@ const WhatWeDo = () => {
             ))}
           </ul>
 
-          <Link to="/dashboard/trade/live" className="mx-btn mx-btn-primary">
-            Go to live trading
+          <Link to="/dashboard/mentorship" className="mx-btn mx-btn-primary">
+            Explore mentorship
           </Link>
         </div>
 

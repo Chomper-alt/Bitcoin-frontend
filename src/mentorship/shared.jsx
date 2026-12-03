@@ -1,9 +1,22 @@
 // src/mentorship/shared.jsx
 // Pieces used by both the member and the owners' mentorship screens.
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck, BookOpen, Check, CircleAlert, ClipboardCheck, Radio, X } from "lucide-react";
+import { normalizeImageUrl } from "../utils/normalizeImageUrl";
 import { DAYS, durationLabel, endTime, fmtClock, fmtSession, pct, upcomingSessions } from "./format";
+
+/** The mentor's profile picture, so students can recognise someone they've seen elsewhere;
+ *  their initial when there's no picture (or it doesn't load). */
+export function MentorAvatar({ name = "", photo, large = false }) {
+  const [broken, setBroken] = useState(false);
+  const src = !broken && normalizeImageUrl(photo);
+  return (
+    <span className={`mt-avatar ${large ? "mt-avatar-lg" : ""}`} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} /> : name.slice(0, 1)}
+    </span>
+  );
+}
 
 // Who checked a mentor's trading record, strongest first. `level` comes from the server
 // ("exchange" | "reviewed" | "none"); `verified` is the older yes/no form.
