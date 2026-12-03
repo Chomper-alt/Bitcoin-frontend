@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
-import { ChecksTable, MentorAvatar, RecordLabel, ReviewNote, StandardsList, StatTiles } from "./shared";
+import { ChecksTable, MentorAvatar, RecordLabel, ReviewNote, StandardsList, StatTiles, TradingStyle } from "./shared";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import "./mentorship.css";
 
@@ -231,6 +231,7 @@ function MentorCard({ mentor }) {
           {mentor.markets.map((m) => <li key={m}>{m}</li>)}
         </ul>
       )}
+      <TradingStyle text={mentor.tradingStyle} />
       {mentor.stats ? (
         <>
           <StatTiles stats={mentor.stats} />
@@ -240,6 +241,102 @@ function MentorCard({ mentor }) {
         <p className="mt-muted">No trading record has been checked for this mentor yet. The owners hired them and checked who they are.</p>
       )}
     </article>
+  );
+}
+
+// ---------- The mentor's own card details: trading style, markets, experience ----------
+function MentorProfile({ profile, markets, onDone }) {
+  const empty = !profile?.tradingStyle;
+  const [editing, setEditing] = useState(empty);
+  const [form, setForm] = useState(() => ({
+    tradingStyle: profile?.tradingStyle || "",
+    markets: profile?.markets || [],
+    experienceYears: profile?.experienceYears ?? "",
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const toggleMarket = (m) =>
+    setForm((f) => ({ ...f, markets: f.markets.includes(m) ? f.markets.filter((x) => x !== m) : [...f.markets, m] }));
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api.put("/api/mentorship/profile", { ...form, experienceYears: form.experienceYears === "" ? "" : Number(form.experienceYears) });
+      setBusy(false);
+      setEditing(false);
+      onDone();
+    } catch (err) {
+      setError(errText(err, "We couldn't save your profile. Please try again."));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="mt-card" aria-labelledby="mt-profile-title">
+      <div className="mt-card-head">
+        <h3 id="mt-profile-title"><UserCheck size={18} aria-hidden="true" /> Your mentor profile</h3>
+        {!editing && (
+          <button type="button" className="mx-btn mx-btn-secondary" onClick={() => setEditing(true)}>Edit</button>
+        )}
+      </div>
+      {!editing ? (
+        <>
+          <p className="mt-muted">Students read this on your card before they choose a mentor.</p>
+          {profile.experienceYears != null && <span className="mt-muted">{profile.experienceYears} years trading</span>}
+          {profile.markets?.length > 0 && (
+            <ul className="mt-tags">
+              {profile.markets.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          )}
+          <TradingStyle text={profile.tradingStyle} />
+        </>
+      ) : (
+        <form className="mt-form" onSubmit={save}>
+          <p className={empty ? "mt-error" : "mt-muted"}>
+            {empty
+              ? "Students can't see your trading style yet. Describe how you trade so they know what they'll be learning with you."
+              : "Students read this on your card before they choose a mentor."}
+          </p>
+          <div className="mt-field mt-field-short">
+            <label htmlFor="mp-years">Years of trading experience</label>
+            <input id="mp-years" type="number" min="0" max="60" inputMode="numeric" value={form.experienceYears} onChange={(e) => setForm((f) => ({ ...f, experienceYears: e.target.value }))} required />
+          </div>
+          <fieldset className="mt-field">
+            <legend>Markets you teach</legend>
+            <div className="mt-chips">
+              {markets.map((m) => (
+                <label key={m} className={form.markets.includes(m) ? "on" : ""}>
+                  <input type="checkbox" checked={form.markets.includes(m)} onChange={() => toggleMarket(m)} />
+                  {m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-field">
+            <label htmlFor="mp-style">Your trading style</label>
+            <p className="mt-hint">
+              Scalping, day trading or swing trading; your timeframes, setups and how you manage risk. No links, contact
+              details or social handles: students contact you only on the site.
+            </p>
+            <textarea id="mp-style" rows={5} maxLength={1000} value={form.tradingStyle} onChange={(e) => setForm((f) => ({ ...f, tradingStyle: e.target.value }))} required />
+            <span className="mt-hint">
+              {form.tradingStyle.trim().length < 30 ? `${30 - form.tradingStyle.trim().length} more characters needed` : `${form.tradingStyle.length}/1000`}
+            </span>
+          </div>
+          {error && <p className="mt-error" role="alert">{error}</p>}
+          <div className="mt-actions">
+            <button type="submit" className="mx-btn mx-btn-primary" disabled={busy || !form.markets.length || form.tradingStyle.trim().length < 30}>
+              {busy ? "Saving..." : "Save profile"}
+            </button>
+            {!empty && (
+              <button type="button" className="mx-btn mx-btn-secondary" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+            )}
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 
@@ -387,6 +484,7 @@ export function MentorshipHome() {
       )}
 
       {isMentor && me.rulesPending && <AcceptRules rules={me.rules} onDone={reload} />}
+      {isMentor && !me.suspended && me.profile && <MentorProfile profile={me.profile} markets={me.markets} onDone={reload} />}
       {!isMentor && app && <ApplicationCard application={app} onChange={reload} />}
       {(isMentor || openApp) && <RecordPanel record={app?.record} onChange={reload} />}
 
@@ -509,7 +607,10 @@ export function MentorApply() {
 
         <div className="mt-field">
           <label htmlFor="ap-style">Your trading style</label>
-          <p className="mt-hint">Timeframes, setups, how you manage risk. At least a few sentences.</p>
+          <p className="mt-hint">
+            Timeframes, setups, how you manage risk. At least a few sentences. If you're appointed, students see this on
+            your mentor card, so leave out links and contact details.
+          </p>
           <textarea id="ap-style" rows={4} maxLength={1500} value={form.tradingStyle} onChange={set("tradingStyle")} required />
         </div>
 

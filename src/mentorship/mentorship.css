@@ -1281,3 +1281,60 @@
   height: 56px;
   font-size: 1.3rem;
 }
+
+/* Mentor's trading style on cards */
+.mt-style {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.mt-style-title {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mt-style-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mt-style-text.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mt-style-missing {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.mt-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mt-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Above the invisible radio that covers a mentor pick card */
+.mt-pick-card .mt-link-btn {
+  position: relative;
+  z-index: 1;
+}
