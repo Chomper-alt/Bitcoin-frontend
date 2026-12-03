@@ -1338,3 +1338,147 @@
   position: relative;
   z-index: 1;
 }
+
+/* ---------- Finding a mentor: search, filters, show more ---------- */
+.mt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.mt-filters select,
+.mt-filter-search input {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.mt-filter-search {
+  position: relative;
+  flex: 1 1 240px;
+}
+
+.mt-filter-search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.mt-filter-search input {
+  width: 100%;
+  padding-left: 34px;
+  box-sizing: border-box;
+}
+
+.mt-filter-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.mt-filter-count {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.mt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mt-show-more {
+  justify-self: center;
+  margin: 14px auto 0;
+  display: flex;
+}
+
+.mt-mentor-toggle {
+  display: none;
+  justify-self: start;
+}
+
+/* Phones: short cards, details on request; filters stack */
+@media (max-width: 640px) {
+  .mt-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mt-filter-search,
+  .mt-filter-check,
+  .mt-filter-count {
+    grid-column: 1 / -1;
+  }
+
+  .mt-filters select {
+    width: 100%;
+  }
+
+  .mt-filters label:has(select):only-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .mt-mentor {
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .mt-mentor-more {
+    display: none;
+  }
+
+  .mt-mentor.open .mt-mentor-more {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mt-mentor-toggle {
+    display: inline-block;
+  }
+
+  /* In the picker, figures show for the selected mentor only */
+  .mt-pick-card:not(.on) .mt-tiles {
+    display: none;
+  }
+
+  .mt-show-more {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 641px) {
+  .mt-mentor-more {
+    display: grid;
+    gap: 10px;
+  }
+}
+
+/* Form field styles mustn't stretch the filter checkbox */
+.mt-filters .mt-filter-check input {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.mt-filters .mt-filter-check {
+  justify-self: start;
+}

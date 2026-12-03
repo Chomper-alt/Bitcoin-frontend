@@ -2,8 +2,9 @@
 // Pieces used by both the member and the owners' mentorship screens.
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, BookOpen, Check, CircleAlert, ClipboardCheck, Radio, X } from "lucide-react";
+import { BadgeCheck, BookOpen, Check, CircleAlert, ClipboardCheck, Radio, Search, X } from "lucide-react";
 import { normalizeImageUrl } from "../utils/normalizeImageUrl";
+import { RECORD_FILTERS } from "./useMentorFinder";
 import { DAYS, durationLabel, endTime, fmtClock, fmtSession, pct, upcomingSessions } from "./format";
 
 /** The mentor's profile picture, so students can recognise someone they've seen elsewhere;
@@ -72,6 +73,69 @@ export function TradingStyle({ text, short = false }) {
         </button>
       )}
     </div>
+  );
+}
+
+// ---------- Finding a mentor in a long list (see useMentorFinder.js) ----------
+/** The search box and filters for useMentorFinder. */
+export function MentorFilters({ finder, idPrefix = "mf" }) {
+  const c = finder.controls;
+  if (!c) return null;
+  // Inside the join form, Enter in the search box shouldn't send the form.
+  const noSubmit = (e) => { if (e.key === "Enter") e.preventDefault(); };
+  return (
+    <div className="mt-filters" role="search">
+      <label className="mt-filter-search">
+        <Search size={16} aria-hidden="true" />
+        <span className="mt-sr">Search mentors</span>
+        <input id={`${idPrefix}-q`} type="search" placeholder="Search by name or style, e.g. scalping" value={c.query} onChange={c.setQuery} onKeyDown={noSubmit} />
+      </label>
+      {c.markets.length > 0 && (
+        <label>
+          <span className="mt-sr">Market</span>
+          <select id={`${idPrefix}-market`} value={c.market} onChange={c.setMarket}>
+            <option value="">All markets</option>
+            {c.markets.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </label>
+      )}
+      <label>
+        <span className="mt-sr">Trading record</span>
+        <select id={`${idPrefix}-record`} value={c.record} onChange={c.setRecord}>
+          {RECORD_FILTERS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+        </select>
+      </label>
+      <label className="mt-filter-check">
+        <input type="checkbox" checked={c.openOnly} onChange={c.setOpenOnly} />
+        Taking students
+      </label>
+      <p className="mt-muted mt-filter-count" aria-live="polite">
+        {finder.filtered ? `${finder.total} of ${finder.all} mentors match` : `${finder.all} mentors`}
+        {finder.filtered && (
+          <>
+            {" "}
+            <button type="button" className="mt-link-btn" onClick={finder.reset}>Clear filters</button>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** "Show more mentors" under a list from useMentorFinder. */
+export function ShowMoreMentors({ finder }) {
+  if (!finder.total) {
+    return (
+      <p className="mt-empty">
+        No mentors match. <button type="button" className="mt-link-btn" onClick={finder.reset}>Clear filters</button>
+      </p>
+    );
+  }
+  if (!finder.more) return null;
+  return (
+    <button type="button" className="mx-btn mx-btn-secondary mt-show-more" onClick={finder.showMore}>
+      Show more mentors ({finder.more} more)
+    </button>
   );
 }
 

@@ -23,7 +23,8 @@ import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { InvoiceView } from "../learn/AcademyPlans";
 import { useCatalog } from "../learn/books";
-import { MentorAvatar, OutlineList, RecordLabel, SessionCalendar, StatTiles, TradingStyle, WeeklyPlan } from "./shared";
+import { MentorAvatar, MentorFilters, OutlineList, RecordLabel, SessionCalendar, ShowMoreMentors, StatTiles, TradingStyle, WeeklyPlan } from "./shared";
+import useMentorFinder from "./useMentorFinder";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import "./mentorship.css";
 import "../learn/plans.css";
@@ -162,6 +163,7 @@ function JoinForm({ home, mentors, onDone }) {
   const [accept, setAccept] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const finder = useMentorFinder(mentors, { keep: mentorId });
 
   const submit = async (e) => {
     e.preventDefault();
@@ -184,8 +186,9 @@ function JoinForm({ home, mentors, onDone }) {
 
       <fieldset className="mt-field">
         <legend>Choose your mentor</legend>
+        <MentorFilters finder={finder} idPrefix="pick" />
         <div className="mt-pick">
-          {mentors.map((m) => (
+          {finder.shown.map((m) => (
             <label key={m.id} className={`mt-pick-card ${mentorId === m.id ? "on" : ""} ${m.accepting ? "" : "off"}`}>
               <input type="radio" name="mentor" value={m.id} checked={mentorId === m.id} onChange={() => setMentorId(m.id)} disabled={!m.accepting} />
               <span className="mt-mentor-top">
@@ -201,6 +204,7 @@ function JoinForm({ home, mentors, onDone }) {
             </label>
           ))}
         </div>
+        <ShowMoreMentors finder={finder} />
       </fieldset>
 
       <fieldset className="mt-field">
