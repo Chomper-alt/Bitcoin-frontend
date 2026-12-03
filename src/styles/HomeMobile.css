@@ -267,4 +267,8 @@
     width: 100%;
     padding-inline: 10px;
   }
+
+  .home-page-flow .community-actions .mx-btn:first-child {
+    grid-column: 1 / -1;
+  }
 }

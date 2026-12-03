@@ -537,9 +537,11 @@
 
 .mt-avatar {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 40px;
   height: 40px;
+  overflow: hidden;
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
@@ -1266,4 +1268,16 @@
   .mt-queue td .mt-block {
     display: block;
   }
+}
+
+.mt-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mt-avatar-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 1.3rem;
 }

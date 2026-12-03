@@ -10,18 +10,21 @@ const JoinTheCommunity = () => {
       <div className="mx-container">
         <div className="community-panel">
           <div className="community-text">
-            <h2 className="mx-section-title">Ready to start trading?</h2>
+            <h2 className="mx-section-title">Ready to begin your trading journey, from novice to professional?</h2>
             <p className="mx-section-lead">
-              Practise in the demo, then trade live when you're ready. Questions? Our support team
-              is here to help.
+              Learn in the Academy, practise at real prices without risking money, and study with a mentor when you're
+              ready.
             </p>
           </div>
           <div className="community-actions">
-            <Link to="/dashboard/trade" className="mx-btn mx-btn-primary">
-              Start trading
+            <Link to="/dashboard/learn" className="mx-btn mx-btn-primary">
+              Join the Academy
             </Link>
-            <Link to="/support" className="mx-btn mx-btn-secondary">
-              Contact support
+            <Link to="/dashboard/mentorship" className="mx-btn mx-btn-secondary">
+              Join mentorship
+            </Link>
+            <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">
+              Start practice trading
             </Link>
           </div>
         </div>

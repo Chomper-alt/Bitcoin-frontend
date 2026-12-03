@@ -23,7 +23,7 @@ import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { InvoiceView } from "../learn/AcademyPlans";
 import { useCatalog } from "../learn/books";
-import { OutlineList, RecordLabel, SessionCalendar, StatTiles, WeeklyPlan } from "./shared";
+import { MentorAvatar, OutlineList, RecordLabel, SessionCalendar, StatTiles, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import "./mentorship.css";
 import "../learn/plans.css";
@@ -189,7 +189,7 @@ function JoinForm({ home, mentors, onDone }) {
             <label key={m.id} className={`mt-pick-card ${mentorId === m.id ? "on" : ""} ${m.accepting ? "" : "off"}`}>
               <input type="radio" name="mentor" value={m.id} checked={mentorId === m.id} onChange={() => setMentorId(m.id)} disabled={!m.accepting} />
               <span className="mt-mentor-top">
-                <span className="mt-avatar" aria-hidden="true">{m.name.slice(0, 1)}</span>
+                <MentorAvatar name={m.name} photo={m.photo} large />
                 <span>
                   <strong>{m.name}</strong>
                   <span className="mt-muted">{m.accepting ? `${m.openPlaces} place${m.openPlaces === 1 ? "" : "s"} open` : "Not taking students"}</span>
@@ -490,10 +490,10 @@ function ActivePanel({ home, books, onChange }) {
       {tab === "mentor" && (
         <section className="mt-card">
           <div className="mt-mentor-top">
-            <span className="mt-avatar" aria-hidden="true">{e.mentor.name.slice(0, 1)}</span>
+            <MentorAvatar name={e.mentor.name} photo={e.mentor.photo} large />
             <div>
               <h3>{e.mentor.name}</h3>
-              <span className="mt-muted">Your mentor since {fmtDate(e.startsAt)}</span>
+              <span className="mt-muted">Your plan started {fmtDate(e.startsAt)}</span>
             </div>
           </div>
           <RecordLabel level={e.mentor.recordLevel} verified={e.mentor.verified} />

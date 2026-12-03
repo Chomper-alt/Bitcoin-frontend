@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
-import { ChecksTable, RecordLabel, ReviewNote, StandardsList, StatTiles } from "./shared";
+import { ChecksTable, MentorAvatar, RecordLabel, ReviewNote, StandardsList, StatTiles } from "./shared";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import "./mentorship.css";
 
@@ -212,13 +212,10 @@ function MentorCard({ mentor }) {
   return (
     <article className="mt-mentor">
       <div className="mt-mentor-top">
-        <span className="mt-avatar" aria-hidden="true">{mentor.name.slice(0, 1)}</span>
+        <MentorAvatar name={mentor.name} photo={mentor.photo} large />
         <div>
           <h4>{mentor.name}</h4>
-          <span className="mt-muted">
-            Mentor since {fmtDate(mentor.since)}
-            {mentor.experienceYears != null ? ` · ${mentor.experienceYears} years trading` : ""}
-          </span>
+          {mentor.experienceYears != null && <span className="mt-muted">{mentor.experienceYears} years trading</span>}
         </div>
       </div>
       <span className="mt-label-row">
@@ -379,6 +376,10 @@ export function MentorshipHome() {
                   : "Students see \"Record not verified\". Connect a read-only exchange account below whenever you're ready; the owners can also review your statements with you."}
             </p>
           )}
+          <p className="mt-muted">
+            Students see your profile picture next to your name, so people who know you from YouTube or elsewhere can
+            recognise you. <Link to="/dashboard/settings">Change your picture in Settings</Link>
+          </p>
           <Link to="/dashboard/mentorship/teaching" className="mx-btn mx-btn-primary">
             Open your teaching panel <ArrowRight size={16} aria-hidden="true" />
           </Link>
