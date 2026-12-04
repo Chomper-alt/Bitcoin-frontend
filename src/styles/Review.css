@@ -559,3 +559,238 @@
   padding: 0;
   object-fit: contain;
 }
+
+.review-download-note {
+  margin: 12px 0 0;
+  color: var(--text-secondary, #9aa4b2);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Buttons used as buttons (not links) ---------- */
+button.review-download-btn {
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+button.review-download-btn.secondary {
+  border: 1px solid var(--border-color);
+}
+
+.review-download-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- iPhone: add to home screen ---------- */
+.review-iphone-steps {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 0;
+  padding: 12px 14px 12px 32px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.review-iphone-steps svg {
+  vertical-align: -2px;
+}
+
+/* ---------- Summary ---------- */
+.review-rule {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* ---------- What members learn with ---------- */
+.review-highlights {
+  margin: 0 auto 26px;
+}
+
+.review-highlights h2,
+.review-write h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.review-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.review-highlight {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.review-highlight svg {
+  color: var(--accent);
+}
+
+.review-highlight span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* ---------- Write a review ---------- */
+.review-write {
+  margin: 0 auto 26px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--card-bg-strong, var(--card-bg));
+  border: 1px solid var(--border-color);
+}
+
+.review-write p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.review-write form {
+  display: grid;
+  gap: 12px;
+}
+
+.review-muted {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.review-error {
+  color: #ef4444;
+}
+
+.review-progress {
+  height: 8px;
+  margin: 4px 0 8px;
+  border-radius: 99px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.review-progress div {
+  height: 100%;
+  background: var(--accent);
+}
+
+.review-star-pick {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-star-pick legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.review-star-pick label {
+  position: relative;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--border-strong, #64748b);
+  cursor: pointer;
+}
+
+.review-star-pick label.on {
+  color: #f5b301;
+}
+
+.review-star-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.review-star-pick label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.review-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.review-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.review-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.review-field .review-muted {
+  font-weight: 400;
+}
+
+.review-write-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Review list ---------- */
+.avatar-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.review-books {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.review-empty {
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px dashed var(--border-color);
+  color: var(--text-secondary);
+  text-align: center;
+}
