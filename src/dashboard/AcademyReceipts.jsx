@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Receipt } from "lucide-react";
 import api from "../utils/axiosInstance.js";
+import { usd } from "../learn/price";
 
 const EXPLORERS = {
   mainnet: "https://mempool.space/tx/",
@@ -14,7 +15,6 @@ const EXPLORERS = {
   signet: "https://mempool.space/signet/tx/",
 };
 
-const usd = (n) => Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const formatDate = (value) =>
   new Date(value).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -77,6 +77,7 @@ export default function AcademyReceipts() {
                 </div>
                 <div className="tx-side">
                   <span className="tx-amount">{usd(r.priceUsd)}</span>
+                  {r.discountPct > 0 && <span className="tx-btc">{r.discountPct}% referral discount</span>}
                   <span className="tx-btc">{r.amountBtc} BTC{r.chain !== "mainnet" ? ` (${r.chain})` : ""}</span>
                   <span className="tx-status completed">Paid</span>
                 </div>

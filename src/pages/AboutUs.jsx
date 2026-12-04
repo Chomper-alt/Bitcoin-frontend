@@ -23,7 +23,7 @@ import "../styles/AboutUs.css";
 
 const FACTS = [
   { value: "10", label: "Academy tracks, from first chart to professional practice" },
-  { value: "3", label: "Foundations books free with every account" },
+  { value: "10", label: "Foundations books free with every account" },
   { value: "$500K", label: "Largest practice balance, on live market prices" },
   { value: "1:1", label: "Mentorship with traders the owners hired and checked" },
 ];
@@ -263,7 +263,7 @@ export default function AboutUs() {
           <h2>Ready to begin your trading journey, from novice to professional?</h2>
           <p>Start with the free Foundations books today. No card, no deposit, nothing to risk.</p>
           <ul className="about-cta-points" aria-label="What you get">
-            <li><Check size={16} aria-hidden="true" /> Three free books</li>
+            <li><Check size={16} aria-hidden="true" /> All of Track 1 free</li>
             <li><Check size={16} aria-hidden="true" /> Practice trading on live prices</li>
             <li><Check size={16} aria-hidden="true" /> Mentors when you're ready</li>
           </ul>

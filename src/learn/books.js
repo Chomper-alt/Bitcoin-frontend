@@ -60,7 +60,8 @@ export function useCatalog() {
  */
 export function bookState(book, access, reading) {
   if (!book?.published) return "soon";
-  if (book.free) return "open";
+  // Free books (Track 1) need no plan, but open five at a time like every book.
+  if (book.free && !access?.active) return reading?.openBooks?.includes(book.id) ? "open" : "sequence";
   if (!access?.active) return "plan";
   if (!inPlanTracks(book, access.tracks)) return "track";
   return reading?.openBooks?.includes(book.id) ? "open" : "sequence";
@@ -73,10 +74,11 @@ export const inPlanTracks = (book, tracks) => tracks == null || trackNumber(book
 
 export const canReadBook = (book, access, reading) => bookState(book, access, reading) === "open";
 
-/** Free books always have a PDF; member books do on the 1-year and 5-year plans, once unlocked. */
+/** Free books have a PDF once open; member books do on the 1-year and 5-year plans, once open. */
 export const canDownloadPdf = (book, access, reading) =>
   Boolean(book?.hasPdf) &&
-  (book.free || (bookState(book, access, reading) === "open" && Boolean(access?.pdf) && access.pdf !== "none"));
+  bookState(book, access, reading) === "open" &&
+  (book.free || (Boolean(access?.pdf) && access.pdf !== "none"));
 
 /** The books in the open set that still need finishing, in order. */
 export const unfinishedOpenBooks = (books, reading) =>

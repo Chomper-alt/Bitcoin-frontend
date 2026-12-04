@@ -34,7 +34,7 @@ const terms = {
         "MetaTrader X teaches people how crypto markets work. The Platform has three parts:",
         {
           list: [
-            "The Academy: a library of books in tracks, from first principles to advanced trading. Books 1–3 are free with any account; the rest come with a paid plan.",
+            "The Academy: a library of books in tracks, from first principles to advanced trading. All of Track 1, Foundations, is free with any account; the other tracks come with a paid plan.",
             "Practice trading: trades placed at live market prices with a virtual balance, so you can learn without risking money.",
             "Mentorship: one-to-one study with an experienced trader reviewed by the MetaTrader X owners, for members who meet the entry requirements.",
           ],
@@ -105,6 +105,16 @@ const terms = {
             "Only ever pay through an invoice shown on the Platform. We never ask for payment by message, email or any other way.",
           ],
         },
+      ],
+    },
+    {
+      id: "referrals",
+      title: "Referral discount",
+      body: [
+        "You can invite friends with the link or code on your Referrals page. A friend counts once they register with your link or code and then either read every chapter of Track 1 (Foundations, free for everyone) to the end, or pay for any Academy or mentorship plan. Signing up alone, or reading only part of Track 1, doesn't count. Each friend counts once, whichever way and however many plans they buy, and you can't refer yourself.",
+        "Each friend who counts gives you 1% off the price of your own Academy and mentorship plans, up to a maximum of 20%. Your discount doesn't expire and isn't used up when you buy.",
+        "The discount is applied when you create an invoice. A plan you've already paid for keeps the price you paid, and any larger discount applies to your next purchase. If your discount grows while an invoice is unpaid, choosing the plan again gives you a new invoice at the lower price.",
+        "The discount is only ever a lower plan price. It is not cash, credit or a balance, and it can't be transferred, withdrawn or exchanged. We may remove a discount gained through fake or duplicate accounts, or other abuse, and we may change or end the referral programme for future purchases, keeping any discount you have already earned.",
       ],
     },
     {
@@ -249,6 +259,7 @@ const privacy = {
         {
           list: [
             "The MetaTrader X owners and staff, as their role needs.",
+            "The friend who invited you, if you signed up with their link or code: they see your first name and last initial, when you joined, and whether you have finished Track 1 or started a plan (not which plan or what you paid).",
             "Your mentor or students: a mentor sees what they need to teach you, such as your name, picture, availability, study plan and progress. Mentors' names, pictures, trading styles, markets and record labels are shown to members choosing a mentor.",
             "Service providers who run parts of the Platform for us, such as hosting, database and email delivery, under agreements that let them use your data only to provide that service.",
             "Binance or Bybit, only when a mentor applicant connects a read-only key, to read that account's record.",

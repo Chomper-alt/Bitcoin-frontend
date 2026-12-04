@@ -28,9 +28,11 @@ import useMentorFinder from "./useMentorFinder";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import "./mentorship.css";
 import "../learn/plans.css";
+import { PlanPrice, ReferralNote } from "../learn/PlanPrice";
+import { usd } from "../learn/price";
 
-const usd = (n) => Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const PER_MONTH = { month1: 300, month3: 250, month6: 200, year1: 167 };
+// Price per month, rounded to the dollar, for plans longer than a month.
+const perMonth = (p) => Math.round((p.finalUsd ?? p.priceUsd) / Math.max(1, Math.round(p.days / 30.4)));
 
 function useStudent() {
   const [state, setState] = useState({ loading: true, error: "", home: null, mentors: [] });
@@ -209,13 +211,14 @@ function JoinForm({ home, mentors, onDone }) {
 
       <fieldset className="mt-field">
         <legend>How long?</legend>
+        <ReferralNote pct={home.referralDiscount || 0} />
         <div className="mt-plan-pick">
           {home.plans.map((p) => (
             <label key={p.id} className={planId === p.id ? "on" : ""}>
               <input type="radio" name="plan" value={p.id} checked={planId === p.id} onChange={() => setPlanId(p.id)} />
               <strong>{p.label}</strong>
-              <span>{usd(p.priceUsd)}</span>
-              {PER_MONTH[p.id] && p.id !== "month1" && <small>About {usd(PER_MONTH[p.id])} a month</small>}
+              <PlanPrice plan={p} />
+              {p.days > 31 && <small>About {usd(perMonth(p))} a month</small>}
             </label>
           ))}
         </div>
@@ -406,12 +409,13 @@ function Payment({ home, enrolment, onDone, renewal = false }) {
         <p className="mt-note">Mentorship payments aren't open yet. Your agreed plan is saved; you'll be able to pay here soon.</p>
       ) : (
         <>
+          <ReferralNote pct={home.referralDiscount || 0} />
           <div className="mt-plan-pick">
             {home.plans.map((p) => (
               <label key={p.id} className={planId === p.id ? "on" : ""}>
                 <input type="radio" name="payplan" value={p.id} checked={planId === p.id} onChange={() => setPlanId(p.id)} />
                 <strong>{p.label}</strong>
-                <span>{usd(p.priceUsd)}</span>
+                <PlanPrice plan={p} />
               </label>
             ))}
           </div>

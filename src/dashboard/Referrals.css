@@ -1,4 +1,4 @@
-/* Referrals: stats, share rows, referral list */
+/* Referrals: discount, share rows, how it works, friends list */
 
 .referral-container {
   display: flex;
@@ -19,37 +19,13 @@
   color: var(--danger);
 }
 
-.referral-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.referral-stat-card,
+.referral-discount,
+.referral-how,
 .referral-share-card,
 .referral-list-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-}
-
-.referral-stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px;
-}
-
-.referral-stat-card span {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
-.referral-stat-card strong {
-  font-size: 1.6rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
 }
 
 .referral-share-row {
@@ -188,12 +164,174 @@
 }
 
 .referral-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--up);
   background: color-mix(in srgb, var(--up) 12%, transparent);
+}
+
+.referral-status.waiting {
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+}
+
+/* ---------- Discount ---------- */
+.referral-discount {
+  padding: 24px;
+}
+
+.referral-discount-main {
+  display: grid;
+  gap: 4px;
+}
+
+.referral-discount-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.referral-discount-pct {
+  font-size: clamp(2.4rem, 6vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.referral-discount-sub {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.referral-meter {
+  height: 8px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary) 16%, transparent);
+  overflow: hidden;
+}
+
+.referral-meter span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.referral-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.referral-counts {
+  display: flex;
+  gap: 32px;
+  margin: 18px 0 0;
+}
+
+.referral-counts div {
+  display: grid;
+  gap: 2px;
+}
+
+.referral-counts dt {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.referral-counts dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.referral-use {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ---------- How it works ---------- */
+.referral-how {
+  padding: 20px;
+}
+
+.referral-how h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.referral-how ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.referral-how li {
+  display: flex;
+  gap: 12px;
+}
+
+.referral-how-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.referral-how strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.referral-how li p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.referral-fine {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.referral-fine a {
+  color: var(--accent);
 }
 
 @media (max-width: 640px) {
@@ -207,11 +345,12 @@
     flex-direction: column;
   }
 
-  .referral-stat-card {
+  .referral-discount,
+  .referral-how {
     padding: 16px;
   }
 
-  .referral-stat-card strong {
-    font-size: 1.3rem;
+  .referral-use .mx-btn {
+    flex: 1 1 auto;
   }
 }

@@ -10,17 +10,21 @@ import AppLoader from "../components/AppLoader";
 import { fetchCatalog } from "./books";
 import "./learn.css";
 import "./plans.css";
+import { PlanPrice, ReferralNote } from "./PlanPrice";
+import { usd } from "./price";
 
 const SATS = 100_000_000;
-const usd = (n) => Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const btc = (sats) => (Number(sats) / SATS).toFixed(8);
 const formatDate = (value) => new Date(value).toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" });
-const PLAN_NOTES = {
-  monthly: "Billed once for 30 days",
-  halfyear: "About $83 a month",
-  yearly: "About $83 a month, with PDFs",
-  fiveyear: "Best value: about $58 a month",
-};
+// The monthly cost is worked out from the price this member pays (after any referral discount).
+const perMonth = (p) => usd(Math.round((p.finalUsd ?? p.priceUsd) / Math.max(1, Math.round(p.days / 30.4))));
+const planNote = (p) =>
+  ({
+    monthly: "Billed once for 30 days",
+    halfyear: `About ${perMonth(p)} a month`,
+    yearly: `About ${perMonth(p)} a month, with PDFs`,
+    fiveyear: `Best value: about ${perMonth(p)} a month`,
+  })[p.id];
 const tracksText = (tracks) => (tracks == null ? "every track" : `Tracks 1–${tracks}`);
 
 const useCountdown = (until) => {
@@ -99,6 +103,7 @@ export function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, 
           <CopyField label="Send exactly" value={`${invoice.amountBtc}`} />
           <CopyField label="To this address" value={invoice.address} />
           <p className="pl-rate">
+            {invoice.discountPct > 0 && <>Includes your {invoice.discountPct}% referral discount (normal price {usd(invoice.listPriceUsd)}). </>}
             {usd(invoice.priceUsd)} at 1 BTC = {usd(invoice.btcUsd)}. This address is unique to this invoice. Don't reuse it
             for anything else.
           </p>
@@ -243,8 +248,8 @@ export default function AcademyPlans() {
 
       {data && !data.available && !access?.active && (
         <div className="ac-access">
-          <p>Academy plans aren't available yet. In the meantime, the first three books are free to read and download.</p>
-          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Read the free books</Link>
+          <p>Academy plans aren't available yet. In the meantime, all of Track 1, Foundations, is free to read and download.</p>
+          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Read Track 1 free</Link>
         </div>
       )}
 
@@ -267,6 +272,7 @@ export default function AcademyPlans() {
       ) : (
         data?.available && (
           <>
+            <ReferralNote pct={data.referralDiscount || 0} />
             <div className="pl-plans" role="radiogroup" aria-label="Choose a plan">
               {data.plans.map((p) => (
                 <button
@@ -278,9 +284,9 @@ export default function AcademyPlans() {
                   onClick={() => setSelected(p.id)}
                 >
                   <span className="pl-plan-label">{p.label}</span>
-                  <span className="pl-plan-price">{usd(p.priceUsd)}</span>
+                  <PlanPrice plan={p} className="pl-plan-price" />
                   {p.approxBtc && <span className="pl-plan-btc">≈ {p.approxBtc} BTC</span>}
-                  <span className="pl-plan-note">{PLAN_NOTES[p.id]}</span>
+                  <span className="pl-plan-note">{planNote(p)}</span>
                   {p.features?.length > 0 && (
                     <ul className="pl-plan-features">
                       {p.features.map((f) => (

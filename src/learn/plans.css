@@ -327,3 +327,61 @@
     flex-direction: column;
   }
 }
+
+/* ---------- Referral discount (Academy plans and mentorship) ---------- */
+.plan-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.plan-price-was {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.plan-price .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mt-plan-pick .plan-price-was {
+  font-size: 0.85em;
+}
+
+.plan-referral {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.plan-referral svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.plan-referral.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.plan-referral a {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}

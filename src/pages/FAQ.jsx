@@ -48,8 +48,9 @@ const FAQ_GROUPS = [
         q: "Can I read anything for free?",
         a: (
           <>
-            Yes. The first three Foundations books (What Markets Are, How a Trade Works and Reading Price Charts) are
-            free with any account. <Link to="/dashboard/learn">Open the Academy</Link>
+            Yes. All of Track 1, Foundations (ten books, from What Markets Are to Fundamentals and Staying Safe), is free with any
+            account, PDFs included. Books open five at a time: finish the open ones and the next five open a day later.{" "}
+            <Link to="/dashboard/learn">Open the Academy</Link>
           </>
         ),
       },
@@ -111,6 +112,18 @@ const FAQ_GROUPS = [
         a: (
           <>
             Under <Link to="/dashboard/transactions#receipts">Transactions → Receipts</Link> in your dashboard.
+          </>
+        ),
+      },
+      {
+        q: "Can I get a discount by inviting friends?",
+        a: (
+          <>
+            Yes. Share your link from <Link to="/dashboard/referrals">Referrals</Link>. Every friend who signs up with it and
+            either reads the whole of Track 1 (which is free) or starts an Academy or mentorship plan gives you 1% off your
+            own plans, up to 20%, and the discount never expires. Each friend counts once.
+            It's applied when you create an invoice, so a plan you've already paid for keeps its price and the discount
+            applies to your next one.
           </>
         ),
       },
