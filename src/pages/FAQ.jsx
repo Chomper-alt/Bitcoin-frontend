@@ -114,6 +114,17 @@ const FAQ_GROUPS = [
           </>
         ),
       },
+      {
+        q: "Can I get a discount by inviting friends?",
+        a: (
+          <>
+            Yes. Share your link from <Link to="/dashboard/referrals">Referrals</Link>. Every friend who signs up with it and
+            starts an Academy or mentorship plan gives you 1% off your own plans, up to 20%, and the discount never expires.
+            It's applied when you create an invoice, so a plan you've already paid for keeps its price and the discount
+            applies to your next one.
+          </>
+        ),
+      },
     ],
   },
   {
