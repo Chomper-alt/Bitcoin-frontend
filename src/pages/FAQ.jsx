@@ -1,141 +1,287 @@
-import React, { useState } from "react";
-import "../styles/Support.css"; // keep FAQ styles in same CSS
+// src/pages/FAQ.jsx
+// Support > FAQ: questions grouped by topic, with a search box. Answers describe the site as it
+// is now (Academy, Bitcoin payments, practice trading, mentorship). Prices and rules here must
+// match the backend config (config/academyConfig.js, config/mentorshipConfig.js).
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
+import "../styles/Support.css";
 
-export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState(null);
-
- const faqs = [
-  // General Crypto FAQs
-   {
-    question: "What is MetaTrader X?",
-    answer: "MetaTrader X is a cutting-edge trading platform that empowers traders with the ability to copy the trades of experienced traders automatically. It is designed to help traders maximize their profits and minimize risks while making trading more accessible to everyone. The platform offers a user-friendly interface that is easy to navigate, and it provides traders with all the essentials and resources needed to make informed trading decisions. With MetaX Traders, you can access real-time market data, historical charts, news, and analysis, all in one place.",
-   },
-
+const FAQ_GROUPS = [
   {
-    question: "What is cryptocurrency?",
-    answer: "Cryptocurrency is a digital or virtual form of money that uses cryptography for security and operates on decentralized networks called blockchains."
+    id: "about",
+    title: "About MetaTrader X",
+    items: [
+      {
+        q: "What is MetaTrader X?",
+        a: (
+          <>
+            MetaTrader X is a crypto trading education platform. You learn from the Academy library, practise on live
+            market prices with a practice balance, and can study one-to-one with a mentor. It's a place to learn, not a
+            broker or an investment service.
+          </>
+        ),
+      },
+      {
+        q: "Is MetaTrader X an investment? Will I earn returns?",
+        a: "No. MetaTrader X sells education: Academy plans and mentorship. It doesn't take deposits, manage money, pay returns or promise profits. Anyone who tells you otherwise in our name is not us.",
+      },
+      {
+        q: "Can I deposit money, withdraw, or copy other traders' trades?",
+        a: "No. MetaTrader X doesn't hold funds, so there are no deposits or withdrawals, and it doesn't offer copy trading or sell trading signals. The only payments on the site are for Academy plans and mentorship, in Bitcoin, to an invoice shown on the site.",
+      },
+      {
+        q: "Who is MetaTrader X for?",
+        a: "Complete beginners who want to learn properly from the start, and traders who want a structured library, a safe place to practise and a mentor to check their process.",
+      },
+    ],
   },
   {
-    question: "How do cryptocurrencies work?",
-    answer: "Transactions are recorded on a blockchain, a public ledger, and verified by a network of computers (nodes) using consensus algorithms."
+    id: "academy",
+    title: "The Academy library",
+    items: [
+      {
+        q: "What's in the Academy?",
+        a: "Books organised in ten tracks, from Foundations and Technical Analysis through Strategy, Risk, Psychology, Markets, Derivatives and Macro to Advanced and Safety. New books are added to their track as they're published, and your plan includes them.",
+      },
+      {
+        q: "Can I read anything for free?",
+        a: (
+          <>
+            Yes. The first three Foundations books (What Markets Are, How a Trade Works and Reading Price Charts) are
+            free with any account. <Link to="/dashboard/learn">Open the Academy</Link>
+          </>
+        ),
+      },
+      {
+        q: "How much are the Academy plans?",
+        a: (
+          <ul>
+            <li><strong>1 month, $100:</strong> Tracks 1–3, read online.</li>
+            <li><strong>6 months, $500:</strong> Tracks 1–5, read online.</li>
+            <li><strong>1 year, $1,000:</strong> every track, plus PDFs of the books you've unlocked (watermarked with your account ID).</li>
+            <li><strong>5 years, $3,500:</strong> every track, plus PDFs with your account ID in the footer only.</li>
+          </ul>
+        ),
+      },
+      {
+        q: "Why do books open five at a time?",
+        a: "So you learn in order instead of skimming. Books open five at a time; when you've finished the open books, the next five open 24 hours later.",
+      },
+      {
+        q: "When does a chapter count as read?",
+        a: "When you reach the end of it. Reading too quickly doesn't count, so give each chapter the time it needs.",
+      },
+      {
+        q: "Can I upgrade my plan?",
+        a: "Yes. A higher plan upgrades your access straight away, and its time is added after your current plan ends.",
+      },
+      {
+        q: "Can I get a refund?",
+        a: "Fees are non-refundable once access has started. If something went wrong with a payment, contact support with your invoice details.",
+      },
+      {
+        q: "Can I share the books or PDFs?",
+        a: "No. Chapters and PDFs are marked with your account ID, and sharing them isn't permitted.",
+      },
+    ],
   },
   {
-    question: "What is blockchain technology?",
-    answer: "A blockchain is a decentralized database where transactions are grouped in blocks and linked in chronological order, making them secure and tamper-resistant."
+    id: "payments",
+    title: "Paying with Bitcoin",
+    items: [
+      {
+        q: "How do I pay?",
+        a: "In Bitcoin only, on the site. Choose a plan, accept the terms, and the site shows an invoice with an amount and a Bitcoin address made for that invoice. Send the exact amount from any Bitcoin wallet before the invoice expires.",
+      },
+      {
+        q: "How long until my access starts?",
+        a: "Automatically, once the payment has the required confirmations on the blockchain, usually 10 to 30 minutes. You don't need to keep the page open.",
+      },
+      {
+        q: "What makes the payments secure?",
+        a: "Every invoice gets its own address, and the site checks the payment on the public Bitcoin blockchain itself before unlocking access. Nobody from MetaTrader X will ever ask you to pay anywhere else.",
+      },
+      {
+        q: "I sent the wrong amount, or paid an old invoice. What now?",
+        a: "Payments sent to the wrong address, or to an expired invoice, may be lost, so always copy the address and amount from a current invoice. If it has already happened, open a support ticket with the invoice and your transaction ID.",
+      },
+      {
+        q: "Where are my receipts?",
+        a: (
+          <>
+            Under <Link to="/dashboard/transactions#receipts">Transactions → Receipts</Link> in your dashboard.
+          </>
+        ),
+      },
+    ],
   },
   {
-    question: "What is Bitcoin?",
-    answer: "Bitcoin is the first cryptocurrency, created in 2009, and serves as digital gold and a store of value."
+    id: "practice",
+    title: "Practice trading",
+    items: [
+      {
+        q: "What is practice trading?",
+        a: "Trading on live market prices with a practice balance instead of real money, so you can try what you learn and make mistakes safely.",
+      },
+      {
+        q: "How big is the practice balance? Can I reset it?",
+        a: "You start with 10,000 practice dollars, and you can reset to 1,000, 10,000, 100,000 or 500,000 whenever you want a fresh start.",
+      },
+      {
+        q: "Can I withdraw my practice profits?",
+        a: "No. The practice balance isn't money. It can't be deposited, withdrawn or swapped for anything.",
+      },
+    ],
   },
   {
-    question: "What are altcoins?",
-    answer: "Altcoins are any cryptocurrencies other than Bitcoin, such as Ethereum, Litecoin, and Solana."
-  },
-
-  // Crypto Trading Basics
-  {
-    question: "What is crypto trading?",
-    answer: "Buying and selling cryptocurrencies with the goal of making a profit, either via spot trading, margin trading, or derivatives."
-  },
-  {
-    question: "What is a crypto exchange?",
-    answer: "A platform where you can buy, sell, or trade cryptocurrencies, e.g., Binance, Coinbase, or Kraken."
-  },
-  {
-    question: "What is spot trading?",
-    answer: "Buying or selling actual cryptocurrency at current market prices."
-  },
-  {
-    question: "What is margin trading?",
-    answer: "Trading cryptocurrencies using borrowed funds to increase potential profits (and risks)."
-  },
-  {
-    question: "What is a trading pair?",
-    answer: "A trading pair is two assets that can be traded against each other, e.g., BTC/USDT."
-  },
-  {
-    question: "What are orders in trading?",
-    answer: "Market order: Buy/sell immediately at current market price. Limit order: Buy/sell at a specific price. Stop order: Trigger a buy/sell when a specific price is reached."
-  },
-
-  // Copy Trading / Signal Providers
-  {
-    question: "What is copy trading?",
-    answer: "Copy trading allows you to automatically replicate the trades of experienced traders, following their strategies in real-time."
-  },
-  {
-    question: "Who are signal providers?",
-    answer: "Traders whose trades can be copied. They usually have verified track records."
+    id: "mentorship",
+    title: "Mentorship",
+    items: [
+      {
+        q: "How does mentorship work?",
+        a: "You choose a mentor and the times you're free, agree a weekly study plan with them, then take classes and live sessions on the site. Mentors teach their process on real charts; they don't trade for you.",
+      },
+      {
+        q: "What do I need before I can join?",
+        a: "Finish the published books in Academy Tracks 1–4 and close 100 practice trades. Mentors spend their time on students who already have the basics.",
+      },
+      {
+        q: "How much is mentorship?",
+        a: "1 month $300, 3 months $750, 6 months $1,200, or 1 year $2,000, paid in Bitcoin on the site.",
+      },
+      {
+        q: "How are mentors chosen?",
+        a: "The owners hire every mentor and check who they are. Each mentor's label shows who checked their trading record: the site (from a read-only exchange account), the owners, or nobody yet. Each card also shows the mentor's trading style.",
+      },
+      {
+        q: "A mentor asked me for money or to talk on WhatsApp or Telegram. What do I do?",
+        a: "Don't pay and don't move off the site. Mentors must never ask students for money, crypto, account access or outside chats. Report it in a support ticket and the owners will act on it.",
+      },
+      {
+        q: "Can I become a mentor?",
+        a: (
+          <>
+            Yes. Apply from the <Link to="/dashboard/mentorship">Mentorship page</Link>. The owners read every
+            application, interview the candidates they shortlist, and may ask you to connect a read-only exchange account.
+          </>
+        ),
+      },
+    ],
   },
   {
-    question: "Is copy trading safe?",
-    answer: "It reduces manual trading errors but still carries risk. Always choose verified signal providers and start with a comfortable capital."
+    id: "account",
+    title: "Account and safety",
+    items: [
+      {
+        q: "I forgot my password.",
+        a: (
+          <>
+            Use <Link to="/forgot-password">Forgot password</Link> on the sign-in page and follow the link sent to your
+            email.
+          </>
+        ),
+      },
+      {
+        q: "How do I change my profile picture?",
+        a: (
+          <>
+            In <Link to="/dashboard/settings">Settings</Link>. Mentors' pictures are shown on their mentor cards.
+          </>
+        ),
+      },
+      {
+        q: "How do I keep my account safe?",
+        a: "Use a strong password you don't use anywhere else. MetaTrader X will never ask for your password, your wallet's private key or seed words, or for money outside an invoice on the site.",
+      },
+      {
+        q: "Someone contacted me claiming to be MetaTrader X. Is it real?",
+        a: "Be careful. We don't offer investments, account management or signals, and we don't message people to ask for money. If in doubt, don't pay, and check with us through a support ticket.",
+      },
+      {
+        q: "Is there a mobile app?",
+        a: (
+          <>
+            Yes. Android users can download the app; on iPhone, add the site to your home screen. See the download card
+            on the <Link to="/review">Reviews page</Link>.
+          </>
+        ),
+      },
+    ],
   },
   {
-    question: "How are profits and losses calculated in copy trading?",
-    answer: "Profits and losses mirror the performance of the signal provider you follow. Fees or commissions may apply."
-  },
-  {
-    question: "Can I stop copying a trader anytime?",
-    answer: "Yes, you can stop copying trades at any time, and your capital will no longer be affected by their trades."
-  },
-
-  // Wallets, Deposits & Withdrawals
-  {
-    question: "What is a crypto wallet?",
-    answer: "A digital wallet that stores your cryptocurrencies and allows you to send, receive, and track balances."
-  },
-  {
-    question: "How do I deposit funds?",
-    answer: "Transfer crypto from another wallet or purchase via an exchange, then deposit into your platform wallet."
-  },
-  {
-    question: "How do I withdraw funds?",
-    answer: "Submit a withdrawal request from your wallet to transfer funds to another wallet or exchange."
-  },
-  {
-    question: "Are deposits and withdrawals instant?",
-    answer: "It depends on network congestion and confirmations; some transactions may take a few minutes to several hours."
-  },
-
-  // Security & Risk Management
-  {
-    question: "How do I secure my account?",
-    answer: "Use strong passwords, enable two-factor authentication (2FA), and never share your private keys."
-  },
-  {
-    question: "What is a private key?",
-    answer: "A secret alphanumeric code that allows access to your crypto funds. Never share it."
-  },
-  {
-    question: "What is a public key?",
-    answer: "Your wallet address that others can use to send you cryptocurrency."
-  },
-  {
-    question: "What risks are involved in crypto trading?",
-    answer: "Market volatility, hacking, scams, and leverage risks are common. Never invest more than you can afford to lose."
-  },
-  {
-    question: "What should I do if I suspect fraud or a scam?",
-    answer: "Immediately report to support and cease any transactions with the suspicious party."
+    id: "basics",
+    title: "Crypto basics",
+    items: [
+      { q: "What is cryptocurrency?", a: "A digital form of money secured by cryptography and recorded on a public network called a blockchain, rather than by a bank." },
+      { q: "What is a blockchain?", a: "A shared public ledger. Transactions are grouped into blocks and linked in order, which makes past records very hard to change." },
+      { q: "What is Bitcoin?", a: "The first cryptocurrency, launched in 2009. It's also how you pay for plans on MetaTrader X." },
+      { q: "What are altcoins?", a: "Any cryptocurrency other than Bitcoin, such as Ethereum or Solana." },
+      { q: "What is a trading pair?", a: "Two assets priced against each other, such as BTC/USDT: how many USDT one Bitcoin costs." },
+      { q: "What's the difference between spot and margin trading?", a: "Spot trading buys and sells the actual coin. Margin trading uses borrowed money to take a bigger position, which makes both gains and losses larger. The Academy covers both, and the risks, in detail." },
+      { q: "What are market, limit and stop orders?", a: "A market order fills straight away at the current price. A limit order waits for a price you set. A stop order triggers once the price reaches a level, often to limit a loss." },
+      { q: "What is a crypto wallet and a private key?", a: "A wallet holds the keys to your coins. The private key (or seed words) controls them: anyone who has it can take your coins, so never share it with anyone, including us." },
+      { q: "What are the risks of trading crypto?", a: "Prices move fast, leverage can wipe out an account, and scams are common. Learn first, practise before using real money, and never trade money you can't afford to lose." },
+    ],
   },
 ];
 
+const textOf = (node) => {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(" ");
+  return textOf(node.props?.children);
+};
 
-  const toggleFAQ = (index) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+export default function FAQ() {
+  const [open, setOpen] = useState(null);
+  const [query, setQuery] = useState("");
+
+  const groups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return FAQ_GROUPS;
+    return FAQ_GROUPS.map((g) => ({
+      ...g,
+      items: g.items.filter((it) => `${it.q} ${textOf(it.a)}`.toLowerCase().includes(q)),
+    })).filter((g) => g.items.length);
+  }, [query]);
 
   return (
     <div className="faq">
-      {faqs.map((faq, index) => (
-        <div key={index} className="faq-item">
-          <div className="faq-question" onClick={() => toggleFAQ(index)}>
-            {faq.question}
-            <span className="faq-toggle">{openIndex === index ? "−" : "+"}</span>
-          </div>
-          {openIndex === index && <div className="faq-answer">{faq.answer}</div>}
-        </div>
+      <label className="support-search">
+        <Search size={16} aria-hidden="true" />
+        <input type="search" placeholder="Search questions, e.g. Bitcoin payment" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the FAQ" />
+      </label>
+
+      {!query && (
+        <nav className="faq-topics" aria-label="FAQ topics">
+          {FAQ_GROUPS.map((g) => (
+            <a key={g.id} href={`#faq-${g.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(`faq-${g.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+              {g.title}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {groups.length === 0 && <p className="support-muted">No questions match. Try other words, or contact support.</p>}
+
+      {groups.map((g) => (
+        <section key={g.id} id={`faq-${g.id}`} className="faq-group" aria-labelledby={`faq-${g.id}-title`}>
+          <h3 id={`faq-${g.id}-title`}>{g.title}</h3>
+          {g.items.map((it) => {
+            const key = `${g.id}:${it.q}`;
+            const isOpen = open === key || Boolean(query.trim());
+            return (
+              <div key={key} className="faq-item">
+                <button type="button" className="faq-question" aria-expanded={isOpen} onClick={() => setOpen(open === key ? null : key)}>
+                  <span>{it.q}</span>
+                  <span className="faq-toggle" aria-hidden="true">{isOpen ? "−" : "+"}</span>
+                </button>
+                {isOpen && <div className="faq-answer">{it.a}</div>}
+              </div>
+            );
+          })}
+        </section>
       ))}
     </div>
   );
