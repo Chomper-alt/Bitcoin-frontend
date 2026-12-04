@@ -45,7 +45,6 @@ import AdminDashboard from "./admin/AdminDashboard";
 import ManageUsers from "./admin/ManageUsers";
 import ManageTransactions from "./admin/ManageTransactions";
 import ManageTickets from "./admin/ManageTickets";
-import ManageReviews from "./admin/ManageReviews";
 import AdminSignals from "./admin/AdminSignals";
 import AdminSignalRequests from "./admin/AdminSignalRequest";
 
@@ -202,7 +201,6 @@ function App() {
           <Route path="mod" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="transactions" element={<ManageTransactions />} />
           <Route path="tickets" element={<ManageTickets />} />
-          <Route path="reviews" element={<ManageReviews />} />
           <Route path="mentors" element={<AdminMentorQueue />} />
           <Route path="mentors/:id" element={<AdminMentorApplication />} />
           <Route path="mentorship-students" element={<AdminEnrolments />} />

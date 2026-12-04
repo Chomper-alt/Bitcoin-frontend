@@ -1,17 +1,14 @@
 // src/pages/Review.jsx
 // Reviews page: the app download (Android app, iPhone home screen), what members learn with,
-// and real reviews from members who finished the published books in Academy Tracks 1–5.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+// and the reviews in components/ReviewData.js.
+import React, { useMemo, useState } from "react";
 import { FiDownload, FiExternalLink, FiGlobe, FiShare, FiSmartphone } from "react-icons/fi";
 import { FaBookOpen, FaChartLine, FaShieldAlt } from "react-icons/fa";
 import { BookOpen, GraduationCap, LifeBuoy, LineChart } from "lucide-react";
-import api from "../utils/axiosInstance";
-import { normalizeImageUrl } from "../utils/normalizeImageUrl";
-import { useUser } from "../contexts/UserContext";
+import { reviewsData } from "../components/ReviewData";
 import "../styles/Review.css";
 
-const errText = (err, fallback) => err?.response?.data?.message || fallback;
+const PER_PAGE = 10;
 const day = (v) => new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 function Stars({ value, label }) {
@@ -28,7 +25,7 @@ function Stars({ value, label }) {
 
 function Avatar({ name, photo }) {
   const [broken, setBroken] = useState(false);
-  const src = photo && !broken ? normalizeImageUrl(photo) : null;
+  const src = photo && !broken ? photo : null;
   return src ? (
     <img className="avatar" src={src} alt="" onError={() => setBroken(true)} />
   ) : (
@@ -149,7 +146,7 @@ function Highlights() {
 }
 
 // ---------- Summary ----------
-function Summary({ summary, requirement }) {
+function Summary({ summary }) {
   const { count, average, distribution } = summary;
   return (
     <div className="overall-wrap">
@@ -170,169 +167,9 @@ function Summary({ summary, requirement }) {
               </div>
             );
           })}
-          <p className="review-rule">
-            Every review comes from a member who read all {requirement.books} published books in Academy Tracks 1–{requirement.tracks}.
-          </p>
         </div>
       </div>
     </div>
-  );
-}
-
-// ---------- Writing your own review ----------
-function WriteReview({ onSaved }) {
-  const { user } = useUser();
-  const [state, setState] = useState({ loading: true, error: "", data: null });
-  const [form, setForm] = useState({ rating: 0, comment: "" });
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      const res = await api.get("/api/reviews/mine");
-      setState({ loading: false, error: "", data: res.data });
-      const r = res.data.review;
-      setForm({ rating: r?.rating || 0, comment: r?.comment || "" });
-      setEditing(!r);
-    } catch (err) {
-      setState({ loading: false, error: errText(err, "We couldn't load your review."), data: null });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) load();
-  }, [user, load]);
-
-  if (!user) {
-    return (
-      <section className="review-write" aria-labelledby="write-title">
-        <h2 id="write-title">Write a review</h2>
-        <p>Reviews come from members who've read the Academy books. <Link to="/login">Sign in</Link> to see if you can write one.</p>
-      </section>
-    );
-  }
-  if (state.loading) return null;
-  if (state.error) return <section className="review-write"><p className="review-error">{state.error}</p></section>;
-
-  const { eligibility, review } = state.data;
-  const save = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api.put("/api/reviews/mine", form);
-      await load();
-      onSaved();
-    } catch (err) {
-      setError(errText(err, "Your review wasn't saved. Please try again."));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const remove = async () => {
-    if (!window.confirm("Delete your review? You can write a new one later.")) return;
-    setBusy(true);
-    try {
-      await api.delete("/api/reviews/mine");
-      await load();
-      onSaved();
-    } catch (err) {
-      setError(errText(err, "That didn't work. Please try again."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (eligibility.staff) {
-    return (
-      <section className="review-write">
-        <h2>Write a review</h2>
-        <p>Owners and mentors can't review MetaTrader X, so the reviews stay with the members who learn here.</p>
-      </section>
-    );
-  }
-
-  if (!eligibility.eligible && !review) {
-    const { books } = eligibility;
-    const pct = books.required ? Math.round((books.finished / books.required) * 100) : 0;
-    return (
-      <section className="review-write" aria-labelledby="write-title">
-        <h2 id="write-title">Write a review</h2>
-        <p>
-          Reviews open once you've read every published book in Academy Tracks 1–{books.tracks}, so every review comes
-          from someone who really used the Academy.
-        </p>
-        <div className="review-progress" role="progressbar" aria-valuenow={books.finished} aria-valuemin={0} aria-valuemax={books.required} aria-label="Books read">
-          <div style={{ width: `${pct}%` }} />
-        </div>
-        <p className="review-muted">{books.finished} of {books.required} books read.</p>
-        {books.next.length > 0 && (
-          <p className="review-muted">
-            Next:{" "}
-            {books.next.map((b, i) => (
-              <React.Fragment key={b.id}>
-                {i > 0 && ", "}
-                <Link to={`/dashboard/learn/${b.id}`}>Book {b.number}: {b.title}</Link>
-              </React.Fragment>
-            ))}
-          </p>
-        )}
-      </section>
-    );
-  }
-
-  return (
-    <section className="review-write" aria-labelledby="write-title">
-      <h2 id="write-title">{review ? "Your review" : "Write a review"}</h2>
-      {review?.status === "hidden" && (
-        <p className="review-error">The owners hid this review because: {review.hiddenReason}. Others can't see it.</p>
-      )}
-      {!editing && review ? (
-        <>
-          <Stars value={review.rating} />
-          <p className="comment">{review.comment}</p>
-          <div className="review-write-actions">
-            {eligibility.eligible && <button type="button" className="review-download-btn secondary" onClick={() => setEditing(true)}>Edit</button>}
-            <button type="button" className="review-download-btn secondary" disabled={busy} onClick={remove}>Delete</button>
-          </div>
-        </>
-      ) : (
-        <form onSubmit={save}>
-          <fieldset className="review-star-pick">
-            <legend>Your rating</legend>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <label key={n} className={n <= form.rating ? "on" : ""}>
-                <input type="radio" name="rating" value={n} checked={form.rating === n} onChange={() => setForm((f) => ({ ...f, rating: n }))} />
-                <span aria-hidden="true">★</span>
-                <span className="review-sr">{n} star{n > 1 ? "s" : ""}</span>
-              </label>
-            ))}
-          </fieldset>
-          <label className="review-field">
-            <span>Your review</span>
-            <textarea
-              rows={4}
-              maxLength={1000}
-              value={form.comment}
-              onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
-              placeholder="What did you learn? How were the books, practice mode, your mentor or support?"
-              required
-            />
-            <span className="review-muted">
-              {form.comment.trim().length < 30 ? `${30 - form.comment.trim().length} more characters needed` : `${form.comment.length}/1000`}. No links or contact details.
-            </span>
-          </label>
-          {error && <p className="review-error" role="alert">{error}</p>}
-          <div className="review-write-actions">
-            <button type="submit" className="review-download-btn primary" disabled={busy || !form.rating || form.comment.trim().length < 30}>
-              {busy ? "Saving..." : review ? "Save changes" : "Post review"}
-            </button>
-            {review && <button type="button" className="review-download-btn secondary" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>}
-          </div>
-        </form>
-      )}
-    </section>
   );
 }
 
@@ -342,13 +179,12 @@ function ReviewCard({ r }) {
   const long = r.comment.length > 220;
   return (
     <article className="review-card">
-      <div className="left"><Avatar name={r.name} photo={r.photo} /></div>
+      <div className="left"><Avatar name={r.name} photo={r.avatar} /></div>
       <div className="right">
         <div className="rhead">
           <div className="name">{r.name}</div>
           <div className="meta">
-            <span className="registered">{day(r.createdAt)}{r.edited ? " (edited)" : ""}</span>
-            <span className="review-books"><FaBookOpen aria-hidden="true" /> Read {r.booksRead} Academy books</span>
+            <span className="registered">Member since {day(r.registered)}</span>
           </div>
         </div>
         <div className="rating-row">
@@ -368,7 +204,6 @@ function ReviewCard({ r }) {
 
 export default function Reviews() {
   const [page, setPage] = useState(1);
-  const [state, setState] = useState({ loading: true, error: "", data: null });
 
   const isNativeApp = useMemo(() => {
     if (typeof window === "undefined") return false;
@@ -378,20 +213,16 @@ export default function Reviews() {
     return window.location.protocol === "capacitor:" || platform === "android" || platform === "ios";
   }, []);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.get("/api/reviews", { params: { page } });
-      setState({ loading: false, error: "", data: res.data });
-    } catch (err) {
-      setState((s) => ({ ...s, loading: false, error: errText(err, "We couldn't load the reviews. Please try again.") }));
-    }
-  }, [page]);
+  const summary = useMemo(() => {
+    const count = reviewsData.length;
+    const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const r of reviewsData) distribution[r.rating] += 1;
+    const average = count ? Math.round((reviewsData.reduce((sum, r) => sum + r.rating, 0) / count) * 10) / 10 : null;
+    return { count, average, distribution };
+  }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const data = state.data;
+  const pages = Math.max(1, Math.ceil(reviewsData.length / PER_PAGE));
+  const shown = reviewsData.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   return (
     <div className="reviews-page">
@@ -399,28 +230,21 @@ export default function Reviews() {
 
       <div className="review-top-grid">
         <DownloadCard isNativeApp={isNativeApp} />
-        {data ? <Summary summary={data.summary} requirement={data.requirement} /> : <div className="overall-wrap" />}
+        <Summary summary={summary} />
       </div>
 
       <Highlights />
-      <WriteReview onSaved={load} />
 
       <div className="list-wrap">
-        {state.error && <p className="review-error" role="alert">{state.error}</p>}
-        {data && data.reviews.length === 0 && (
-          <p className="review-empty">
-            No reviews yet. The first ones will come from members who finish the Academy books in Tracks 1–{data.requirement.tracks}.
-          </p>
-        )}
-        {data?.reviews.map((r) => <ReviewCard key={r.id} r={r} />)}
+        {shown.map((r, i) => <ReviewCard key={`${page}-${i}`} r={r} />)}
 
-        {data && data.pages > 1 && (
+        {pages > 1 && (
           <div className="pagination">
             <button type="button" onClick={() => setPage(1)} disabled={page === 1}>« First</button>
             <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>‹ Prev</button>
-            <span>Page {data.page} of {data.pages}</span>
-            <button type="button" onClick={() => setPage((p) => Math.min(data.pages, p + 1))} disabled={page === data.pages}>Next ›</button>
-            <button type="button" onClick={() => setPage(data.pages)} disabled={page === data.pages}>Last »</button>
+            <span>Page {page} of {pages}</span>
+            <button type="button" onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}>Next ›</button>
+            <button type="button" onClick={() => setPage(pages)} disabled={page === pages}>Last »</button>
           </div>
         )}
       </div>
