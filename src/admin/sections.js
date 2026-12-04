@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   Radio,
   Send,
+  Star,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -17,6 +18,7 @@ export const ADMIN_SECTIONS = [
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/admin/tickets", label: "Tickets", icon: LifeBuoy },
+  { to: "/admin/reviews", label: "Reviews", icon: Star },
   { to: "/admin/mentors", label: "Mentor hiring", icon: UserPlus },
   { to: "/admin/mentorship-students", label: "Mentorship students", icon: GraduationCap },
   ...(COPY_TRADING_ENABLED
