@@ -559,3 +559,12 @@
   padding: 0;
   object-fit: contain;
 }
+
+.review-download-note {
+  margin: 12px 0 0;
+  color: var(--text-secondary, #9aa4b2);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  position: relative;
+  z-index: 1;
+}

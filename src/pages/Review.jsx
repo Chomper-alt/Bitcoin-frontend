@@ -112,6 +112,12 @@ export default function Reviews() {
               </a>
             )}
           </div>
+          {!isNativeApp && (
+            <p className="review-download-note">
+              Version 1.1. Installed the app before 4 December 2026? Uninstall the old version first, then install
+              this one: the app is now signed with a new key. Your account and progress are kept; just sign in again.
+            </p>
+          )}
         </section>
 
         <div className="overall-wrap">
