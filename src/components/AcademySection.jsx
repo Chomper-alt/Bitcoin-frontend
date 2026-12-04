@@ -24,8 +24,8 @@ export default function AcademySection() {
             <h2 id="academy-title" className="mx-section-title">A complete trading library, from first steps to professional practice</h2>
             <p className="mx-section-lead">
               {stats.total} books across {tracks.length} tracks, with {stats.published} published so far and new books
-              released regularly. Every chapter ends with a practice task for the demo account. The first {stats.free} books
-              are free.
+              released regularly. Every chapter ends with a practice task for the demo account. All of Track
+              1, Foundations ({stats.free} books), is free.
             </p>
           </div>
           <div className="academy-head-side">
@@ -42,7 +42,7 @@ export default function AcademySection() {
               <>
                 <span className="academy-progress-label">Full library from</span>
                 <strong>$100</strong>
-                <span className="academy-progress-label">a month · first {stats.free} books free</span>
+                <span className="academy-progress-label">a month · Track 1 free</span>
                 <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">
                   See plans <ArrowRight size={16} aria-hidden="true" />
                 </Link>

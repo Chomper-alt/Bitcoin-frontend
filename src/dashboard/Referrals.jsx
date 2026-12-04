@@ -1,9 +1,10 @@
 // src/dashboard/Referrals.jsx
-// Invite friends: every friend who signs up with your link and starts an Academy or
-// mentorship plan gives you 1% off your own plans, up to 20%, for good.
+// Invite friends: every friend who signs up with your link and either reads the whole of
+// Track 1 (free) or starts an Academy or mentorship plan gives you 1% off your own plans,
+// up to 20%, for good.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, Gift, GraduationCap, Share2, UserPlus } from "lucide-react";
+import { BookOpenCheck, Check, Copy, Gift, GraduationCap, Share2, UserPlus } from "lucide-react";
 import api from "../utils/axiosInstance.js";
 import AppLoader from "../components/AppLoader";
 import "./Referrals.css";
@@ -30,7 +31,7 @@ const fmtDate = (d) => (d ? new Date(d).toLocaleDateString([], { year: "numeric"
 
 const STEPS = [
   { icon: Share2, title: "Share your link", text: "Send your link or code to friends who want to learn to trade." },
-  { icon: UserPlus, title: "They join and start a plan", text: "A friend counts once they sign up with your link and pay for any Academy or mentorship plan." },
+  { icon: UserPlus, title: "They learn with us", text: "A friend counts once they sign up with your link and either read the whole of Track 1, which is free, or start any Academy or mentorship plan." },
   { icon: Gift, title: "You get 1% off, for good", text: "Each friend adds 1% off your own Academy and mentorship plans, up to 20%." },
 ];
 
@@ -70,8 +71,8 @@ export default function Referrals() {
   return (
     <div className="referral-container">
       <p className="referral-subtitle">
-        Invite friends to MetaTrader X. For every friend who starts an Academy or mentorship plan, you get 1% off your own
-        plans, up to 20%. Your discount never expires.
+        Invite friends to MetaTrader X. For every friend who reads the whole of Track 1 (free) or starts an Academy or
+        mentorship plan, you get 1% off your own plans, up to 20%. Your discount never expires.
       </p>
 
       {error && <p className="referral-error" role="alert">{error}</p>}
@@ -85,7 +86,7 @@ export default function Referrals() {
               ? "You've reached the maximum discount. It applies to every Academy and mentorship plan you buy."
               : d.pct > 0
                 ? `Off every Academy and mentorship plan you buy. ${toGo} more friend${toGo === 1 ? "" : "s"} to reach ${d.maxPct}%.`
-                : "Invite a friend who starts a plan to get your first 1% off."}
+                : "Invite a friend who finishes Track 1 or starts a plan to get your first 1% off."}
           </span>
         </div>
         <div className="referral-meter" role="meter" aria-valuemin={0} aria-valuemax={d.maxPct} aria-valuenow={d.pct} aria-label="Referral discount">
@@ -101,7 +102,7 @@ export default function Referrals() {
             <dd>{d.invited}</dd>
           </div>
           <div>
-            <dt>Started a plan</dt>
+            <dt>Counting towards your discount</dt>
             <dd>{d.qualified}</dd>
           </div>
         </dl>
@@ -153,8 +154,8 @@ export default function Referrals() {
         </ol>
         <p className="referral-fine">
           The discount is a lower price on plans, never cash, credit or a balance. It is applied when you create an invoice:
-          a plan you've already paid for keeps its price, and a bigger discount applies to your next purchase. Free books and
-          sign-ups alone don't count. See the <Link to="/terms#referrals">Terms</Link>.
+          a plan you've already paid for keeps its price, and a bigger discount applies to your next purchase. Signing up,
+          or reading only part of Track 1, doesn't count. Each friend counts once. See the <Link to="/terms#referrals">Terms</Link>.
         </p>
       </section>
 
@@ -174,8 +175,10 @@ export default function Referrals() {
                   <strong>{f.name}</strong>
                   <small>Joined {fmtDate(f.joinedAt)}</small>
                 </div>
-                {f.startedPlan ? (
+                {f.counts === "plan" || (!f.counts && f.startedPlan) ? (
                   <span className="referral-status"><GraduationCap size={13} aria-hidden="true" /> Started a plan · +1%</span>
+                ) : f.counts === "track1" ? (
+                  <span className="referral-status"><BookOpenCheck size={13} aria-hidden="true" /> Finished Track 1 · +1%</span>
                 ) : (
                   <span className="referral-status waiting">Joined</span>
                 )}

@@ -7,4 +7,4 @@ export const usd = (n) => {
   return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
 };
 
-export const REFERRAL_RULE = "1% off your plans for each one who starts an Academy or mentorship plan, up to 20%";
+export const REFERRAL_RULE = "1% off your plans for each one who reads the whole of Track 1 (free) or starts a plan, up to 20%";

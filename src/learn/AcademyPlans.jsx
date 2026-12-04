@@ -248,8 +248,8 @@ export default function AcademyPlans() {
 
       {data && !data.available && !access?.active && (
         <div className="ac-access">
-          <p>Academy plans aren't available yet. In the meantime, the first three books are free to read and download.</p>
-          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Read the free books</Link>
+          <p>Academy plans aren't available yet. In the meantime, all of Track 1, Foundations, is free to read and download.</p>
+          <Link to="/dashboard/learn" className="mx-btn mx-btn-secondary">Read Track 1 free</Link>
         </div>
       )}
 

@@ -98,17 +98,19 @@ export function AccessBanner({ access, stats }) {
     <div className="ac-access">
       <Sparkles size={18} aria-hidden="true" />
       <p>
-        The first {stats.free} books are free, PDFs included. An Academy plan opens the other {stats.published - stats.free} published
-        books, five at a time as you read, plus every new book as it's released.
+        All of Track 1, Foundations ({stats.free} books), is free, PDFs included. Books open five at a time: finish the open
+        ones and the next five open a day later. An Academy plan opens the other {stats.published - stats.free} published books the
+        same way, plus every new book as it's released.
       </p>
       <Link to="/dashboard/learn/plans" className="mx-btn mx-btn-primary">See plans</Link>
     </div>
   );
 }
 
-// Members: which set of books is open, what's left in it, and when the next set opens.
-export function UnlockPanel({ books, access, reading }) {
-  if (!access?.active || reading.allOpen) return null;
+// Which set of books is open, what's left in it, and when the next set opens. Without a plan
+// this is the free Track 1.
+export function UnlockPanel({ books, reading }) {
+  if (!reading?.batch || reading.allOpen) return null;
   const left = unfinishedOpenBooks(books, reading);
   const size = reading.batch.books.length;
   const percent = size ? Math.round((reading.batch.finished / size) * 100) : 0;
@@ -233,7 +235,7 @@ export function LearnLibrary() {
       </section>
 
       <AccessBanner access={access} stats={stats} />
-      <UnlockPanel books={books} access={access} reading={reading} />
+      <UnlockPanel books={books} reading={reading} />
 
       <nav className="ac-track-filter" aria-label="Tracks">
         <button type="button" className={trackFilter === "all" ? "active" : ""} onClick={() => setTrackFilter("all")}>

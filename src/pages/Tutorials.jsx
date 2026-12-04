@@ -22,10 +22,11 @@ const GUIDES = [
   {
     id: "free-books",
     icon: BookOpen,
-    title: "Read your first free books",
+    title: "Read Track 1 free",
     steps: [
       "Open Academy from your dashboard.",
-      "Start with Book 1, What Markets Are. Books 1–3 are free with any account.",
+      "Start with Book 1, What Markets Are. All of Track 1, Foundations (ten books), is free with any account.",
+      "Books open five at a time. Finish the open books and the next five open a day later.",
       "Read each chapter to the end. A chapter counts as read when you reach its end, so take your time.",
       "Your progress is saved, and the library shows which books you've finished.",
     ],
