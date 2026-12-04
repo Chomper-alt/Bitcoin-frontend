@@ -1,0 +1,173 @@
+/* src/vip/vip-themes.css
+   VIP app themes. Each VIP level unlocks one accent colour (src/vip/levels.js); the member
+   picks one on the VIP page and it is set as <html data-accent="…">. Only the accent and
+   the background glow change: green and red stay reserved for prices going up and down. */
+
+:root[data-accent="cyan"] {
+  --accent: #22b8cf;
+  --accent-2: #139fb5;
+  --accent-hover: #45c8dc;
+  --accent-soft: rgba(34, 184, 207, 0.13);
+  --button-text: #04141a;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 184, 207, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="cyan"] {
+  --accent: #0b8ea3;
+  --accent-2: #08778a;
+  --accent-hover: #08778a;
+  --accent-soft: rgba(11, 142, 163, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(11, 142, 163, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="indigo"] {
+  --accent: #6c7cff;
+  --accent-2: #5563f0;
+  --accent-hover: #8a97ff;
+  --accent-soft: rgba(108, 124, 255, 0.13);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(108, 124, 255, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="indigo"] {
+  --accent: #4552d6;
+  --accent-2: #3540b8;
+  --accent-hover: #3540b8;
+  --accent-soft: rgba(69, 82, 214, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(69, 82, 214, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="violet"] {
+  --accent: #a06bff;
+  --accent-2: #8a4ff5;
+  --accent-hover: #b48bff;
+  --accent-soft: rgba(160, 107, 255, 0.13);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(160, 107, 255, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="violet"] {
+  --accent: #7a3fe0;
+  --accent-2: #6530c2;
+  --accent-hover: #6530c2;
+  --accent-soft: rgba(122, 63, 224, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(122, 63, 224, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="amber"] {
+  --accent: #f5a524;
+  --accent-2: #e08f0b;
+  --accent-hover: #ffb94a;
+  --accent-soft: rgba(245, 165, 36, 0.13);
+  --button-text: #1a1204;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 165, 36, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="amber"] {
+  --accent: #b87400;
+  --accent-2: #9a6100;
+  --accent-hover: #9a6100;
+  --accent-soft: rgba(184, 116, 0, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(184, 116, 0, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="magenta"] {
+  --accent: #e352d6;
+  --accent-2: #cc3bbf;
+  --accent-hover: #ec74e2;
+  --accent-soft: rgba(227, 82, 214, 0.13);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(227, 82, 214, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="magenta"] {
+  --accent: #b42aa8;
+  --accent-2: #97208c;
+  --accent-hover: #97208c;
+  --accent-soft: rgba(180, 42, 168, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(180, 42, 168, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="gold"] {
+  --accent: #e8c15a;
+  --accent-2: #d4aa3c;
+  --accent-hover: #f2d27c;
+  --accent-soft: rgba(232, 193, 90, 0.13);
+  --button-text: #1a1404;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232, 193, 90, 0.1), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="gold"] {
+  --accent: #a8820f;
+  --accent-2: #8c6c0a;
+  --accent-hover: #8c6c0a;
+  --accent-soft: rgba(168, 130, 15, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 130, 15, 0.07), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="aurora"] {
+  --accent: #c084fc;
+  --accent-2: #a865f5;
+  --accent-hover: #d1a3fd;
+  --accent-soft: rgba(192, 132, 252, 0.13);
+  --button-text: #16091f;
+  --bg-gradient: radial-gradient(ellipse 60% 45% at 15% -5%, rgba(45, 212, 191, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% -5%, rgba(192, 132, 252, 0.14), transparent 70%),
+    #0a0e14;
+}
+
+:root[data-theme="light"][data-accent="aurora"] {
+  --accent: #9333ea;
+  --accent-2: #7e22ce;
+  --accent-hover: #7e22ce;
+  --accent-soft: rgba(147, 51, 234, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 60% 45% at 15% -5%, rgba(45, 212, 191, 0.08), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% -5%, rgba(147, 51, 234, 0.08), transparent 70%),
+    #f6f8fb;
+}
+
+:root[data-accent="eternal"] {
+  --accent: #f0d48a;
+  --accent-2: #ddbd66;
+  --accent-hover: #f7e2aa;
+  --accent-soft: rgba(240, 212, 138, 0.13);
+  --button-text: #15110a;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(240, 212, 138, 0.12), transparent 70%),
+    #08090c;
+}
+
+:root[data-theme="light"][data-accent="eternal"] {
+  --accent: #8a6a12;
+  --accent-2: #73580e;
+  --accent-hover: #73580e;
+  --accent-soft: rgba(138, 106, 18, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 130, 15, 0.08), transparent 70%),
+    #f8f6f0;
+}
+
+/* Eternal: a deeper black background in dark mode */
+:root[data-theme="dark"][data-accent="eternal"],
+:root:not([data-theme="light"])[data-accent="eternal"] {
+  --bg-color: #08090c;
+  --bg-primary: #08090c;
+}

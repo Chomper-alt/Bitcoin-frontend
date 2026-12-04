@@ -18,6 +18,7 @@ import {
   UsersRound,
   Wallet as WalletIcon,
 } from "lucide-react";
+import VipBadge from "../vip/VipBadge";
 import "../styles/DashboardLayout.css";
 import { useUser } from "../contexts/UserContext";
 import AppLoader from "../components/AppLoader";
@@ -159,7 +160,7 @@ const DashboardLayout = () => {
           />
           <span className="sidebar-account-text">
             <span className="sidebar-account-name">{displayName}</span>
-            <span className="sidebar-account-meta">{user?.vipTitle || "Beginner"} member</span>
+            <span className="sidebar-account-meta"><VipBadge level={user?.vipLevelNumber ?? 0} size="sm" /></span>
           </span>
         </Link>
       </aside>

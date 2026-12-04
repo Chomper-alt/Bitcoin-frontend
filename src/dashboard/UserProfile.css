@@ -146,3 +146,12 @@
     gap: 2px;
   }
 }
+
+.profile-vip-link {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.profile-vip-link:hover .vip-badge {
+  border-color: var(--badge);
+}

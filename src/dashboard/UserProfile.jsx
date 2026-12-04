@@ -5,18 +5,7 @@ import "./UserProfile.css";
 import { useUser } from "../contexts/UserContext";
 import { getUserAvatarUrl } from "../utils/normalizeImageUrl";
 import AppLoader from "../components/AppLoader";
-
-const vipNames = [
-  "Beginner",
-  "Amateur",
-  "Senior",
-  "Talented",
-  "Expert",
-  "Professional",
-  "Master",
-  "Legendary",
-  "Eternal",
-];
+import VipBadge from "../vip/VipBadge";
 
 const UserProfile = () => {
   const { user, loading } = useUser();
@@ -44,7 +33,6 @@ const UserProfile = () => {
   if (loading) return <AppLoader label="Loading profile..." compact />;
   if (!user) return <div className="user-profile">No user data found.</div>;
 
-  const vipName = vipNames[user.vipLevelNumber ?? 0];
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username;
   const memberSince = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString([], { year: "numeric", month: "long" })
@@ -79,7 +67,7 @@ const UserProfile = () => {
           <h2>{fullName}</h2>
           <p>{user.email}</p>
           <div className="profile-badges">
-            <span className="profile-badge vip">{vipName}</span>
+            <Link to="/dashboard/vip" className="profile-vip-link" aria-label="VIP level"><VipBadge level={user.vipLevelNumber ?? 0} showLevel /></Link>
             {user.isAdmin && <span className="profile-badge admin">Admin</span>}
             {memberSince && <span className="profile-since">Member since {memberSince}</span>}
           </div>

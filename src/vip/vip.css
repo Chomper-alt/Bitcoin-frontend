@@ -1,0 +1,42 @@
+/* src/vip/vip.css: the VIP badge (profile, sidebar, VIP page) */
+.vip-badge {
+  --badge: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--badge) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--badge) 14%, transparent);
+  color: color-mix(in srgb, var(--badge) 80%, var(--text-primary));
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.vip-badge svg {
+  flex: 0 0 auto;
+  color: var(--badge);
+}
+
+.vip-badge-sm {
+  gap: 4px;
+  padding: 1px 8px 1px 6px;
+  font-size: 0.7rem;
+}
+
+.vip-badge-lg {
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  font-size: 0.95rem;
+}
+
+.vip-badge-level {
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+:root[data-theme="light"] .vip-badge {
+  color: color-mix(in srgb, var(--badge) 70%, #0f172a);
+}
