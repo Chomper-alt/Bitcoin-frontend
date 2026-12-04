@@ -2,15 +2,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext.jsx";
+import { LEGAL_DOCS, SUPPORT_EMAIL } from "../legal/legalDocs";
 import "../styles/Footer.css";
 
 const columns = [
   {
-    title: "Account",
+    title: "Learn",
     links: [
-      { to: "/dashboard/overview", label: "Dashboard" },
-      { to: "/dashboard/trade", label: "Trade" },
-      { to: "/dashboard/settings", label: "Settings" },
+      { to: "/dashboard/learn", label: "Academy" },
+      { to: "/dashboard/trade/demo", label: "Practice trading" },
+      { to: "/dashboard/mentorship", label: "Mentorship" },
     ],
   },
   {
@@ -23,12 +24,7 @@ const columns = [
   },
   {
     title: "Legal",
-    links: [
-      { to: "/terms", label: "Terms & Conditions" },
-      { to: "/terms", label: "Privacy Policy" },
-      { to: "/terms", label: "Cookie Policy" },
-      { to: "/terms", label: "Risk Disclosure" },
-    ],
+    links: LEGAL_DOCS.map((d) => ({ to: d.path, label: d.label })),
   },
 ];
 
@@ -42,10 +38,10 @@ const Footer = () => {
       <div className="mx-container">
         <div className="footer-top">
           <div className="footer-brand">
-            <img src={logoSrc} alt="MetaTraderX" className="footer-logo" />
-            <p>Crypto trading with live market pricing.</p>
-            <a href="mailto:support@MetaX.com" className="footer-email">
-              support@MetaX.com
+            <img src={logoSrc} alt="MetaTrader X" className="footer-logo" />
+            <p>Crypto education: the Academy library, practice trading at live prices, and one-to-one mentorship.</p>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="footer-email">
+              {SUPPORT_EMAIL}
             </a>
           </div>
 
@@ -64,10 +60,11 @@ const Footer = () => {
         </div>
 
         <div className="footer-bottom">
-          <p>© {year} MetaTraderX. All rights reserved.</p>
+          <p>© {year} MetaTrader X. All rights reserved.</p>
           <p className="footer-risk">
-            Trading cryptocurrencies carries a high level of risk and may not be suitable for all
-            investors. You could lose some or all of the money you trade.
+            MetaTrader X is an education platform, not a broker or investment adviser, and nothing on it is financial
+            advice. We never take deposits, manage money or offer copy trading. Trading crypto with real money is high
+            risk and you can lose all of it. Read our <Link to="/risk">Risk Disclosure</Link>.
           </p>
         </div>
       </div>

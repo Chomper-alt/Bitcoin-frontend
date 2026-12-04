@@ -214,6 +214,10 @@ const Register = () => {
           I agree to the{" "}
           <a href="/terms" target="_blank" rel="noopener noreferrer">
             Terms & Conditions
+          </a>{" "}
+          and{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
           </a>
         </label>
 

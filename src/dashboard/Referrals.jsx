@@ -92,7 +92,7 @@ const Referrals = () => {
 
   return (
     <div className="referral-container">
-      <p className="referral-subtitle">Invite friends to MetaTraderX with your personal link or code.</p>
+      <p className="referral-subtitle">Invite friends to MetaTrader X with your personal link or code.</p>
 
       {error && <p className="referral-error">{error}</p>}
 
