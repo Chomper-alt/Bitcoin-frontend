@@ -10,7 +10,12 @@ import { UserProvider } from "./contexts/UserContext";
 
 import "./index.css";
 import "./theme.css";
+import "./vip/vip-themes.css";
+import { applyVipTheme, savedVipTheme } from "./vip/levels";
 import "./styles/AppMobile.css";
+
+// Apply the saved VIP app theme before the first paint, so it doesn't flash.
+applyVipTheme(savedVipTheme());
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

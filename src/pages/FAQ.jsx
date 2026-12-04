@@ -187,6 +187,18 @@ const FAQ_GROUPS = [
     title: "Account and safety",
     items: [
       {
+        q: "What is VIP, and how do I level up?",
+        a: (
+          <>
+            VIP is your trader prestige: a record of your learning progress. You earn XP for every chapter you read to the
+            end (+10), every book you finish (+100), every whole track you finish (+500) and every practice trade you close
+            in profit (+10). There are nine levels, from Beginner to Eternal, and each one gives you a profile badge and
+            unlocks an app theme. VIP gives no financial benefit and doesn't unlock deposits, withdrawals, real-money
+            trading, copy trading or signals. See your progress on the <Link to="/dashboard/vip">VIP page</Link>.
+          </>
+        ),
+      },
+      {
         q: "I forgot my password.",
         a: (
           <>

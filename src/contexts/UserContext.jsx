@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useNavigate } from "react-router-dom";
 import api from "../utils/axiosInstance.js";
 import { getUserAvatarUrl } from "../utils/normalizeImageUrl.js";
+import { applyVipTheme } from "../vip/levels";
 
 const UserContext = createContext();
 export const useUser = () => useContext(UserContext);
@@ -78,6 +79,13 @@ export const UserProvider = ({ children }) => {
   });
 
   const [loading, setLoading] = useState(true);
+
+  // VIP app theme: the one the server says this member chose (and has unlocked); signed out, the default.
+  const vipTheme = user ? user.vipTheme : null;
+  useEffect(() => {
+    if (user === null) applyVipTheme("classic");
+    else if (vipTheme) applyVipTheme(vipTheme);
+  }, [user, vipTheme]);
 
   const fetchUser = useCallback(async () => {
     const token = localStorage.getItem("token");
