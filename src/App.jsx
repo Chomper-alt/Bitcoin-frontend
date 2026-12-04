@@ -8,7 +8,7 @@ import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
 import Support from "./pages/Support";
 import Review from "./pages/Review";
-import Terms from "./pages/Terms";
+import Legal from "./pages/Legal";
 
 import Login from "./pages/Login";
 import Logout from "./pages/Logout";
@@ -85,7 +85,10 @@ function App() {
           <Route path="/about" element={<AboutUs />} />
           <Route path="/support" element={<Support />} />
           <Route path="/review" element={<Review />} />
-          <Route path="/terms" element={<Terms />} />
+          <Route path="/terms" element={<Legal doc="terms" />} />
+          <Route path="/privacy" element={<Legal doc="privacy" />} />
+          <Route path="/cookies" element={<Legal doc="cookies" />} />
+          <Route path="/risk" element={<Legal doc="risk" />} />
         </Route>
 
         {/* AUTH ROUTES */}

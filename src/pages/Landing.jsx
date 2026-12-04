@@ -14,8 +14,8 @@ const Landing = () => {
   return (
     <main className="landing">
       <div className="landing-card">
-        <img src={logoSrc} alt="MetaTraderX" className="landing-logo" />
-        <h1 className="landing-name">MetaTraderX</h1>
+        <img src={logoSrc} alt="MetaTrader X" className="landing-logo" />
+        <h1 className="landing-name">MetaTrader X</h1>
 
         <div className="landing-actions">
           {user ? (

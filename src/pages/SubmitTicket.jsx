@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import api from "../utils/axiosInstance";
 import { useUser } from "../contexts/UserContext";
+import { SUPPORT_EMAIL } from "../legal/legalDocs";
 
 const TOPICS = [
   "Academy or books",
@@ -42,7 +43,8 @@ export default function SubmitTicket() {
   return (
     <div className="ticket-form-container">
       <p className="support-muted">
-        Tell us what happened and we'll reply by email. For a payment, include the invoice and your Bitcoin transaction ID.
+        Tell us what happened and we'll reply by email. For a payment, include the invoice and your Bitcoin transaction ID. You can also email{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>
       <form className="ticket-form" onSubmit={submit}>
         <label>
