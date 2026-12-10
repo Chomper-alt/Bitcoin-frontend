@@ -4,10 +4,14 @@
 // to members only. This script renders them with the site's own Markdown renderer and prints
 // with headless Edge or Chrome.
 //
-//   node scripts/build-academy-pdfs.mjs
+//   node scripts/build-academy-pdfs.mjs           every published book
+//   node scripts/build-academy-pdfs.mjs 38 39 40  only these book numbers
 //
 // Expects the backend checked out next to this repo (set ACADEMY_BACKEND_DIR to override).
-// Re-run after editing or adding any book.
+// Re-run after editing or adding any book. Headless Edge's launcher can return before the PDF is
+// written, or not print at all, so the script waits for each file and retries with a fresh
+// browser profile. Each book's old PDF is removed first so a stale file can't pass for a
+// new one.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -62,7 +66,8 @@ writeFileSync(modulePath, bundled.outputFiles[0].text);
 const { render } = await import(pathToFileURL(modulePath).href);
 
 // Only published books have content; "Coming soon" entries get no PDF.
-const books = BOOKS.filter((b) => b.published).map((b) => ({
+const only = process.argv.slice(2).map(Number).filter(Number.isInteger);
+const books = BOOKS.filter((b) => b.published && (!only.length || only.includes(b.number))).map((b) => ({
   ...b,
   file: pdfFileName(b),
   out: pdfPath(b),
@@ -130,21 +135,49 @@ const bookHtml = (b) => `<!doctype html><html lang="en"><head><meta charset="utf
 </body></html>`;
 
 const profile = join(work, "profile");
+const PRINT_ATTEMPTS = 6;
+
+// Edge's launcher can exit before the PDF is written, so wait (up to 30 seconds) for the
+// file to appear and stop growing before deciding the attempt failed.
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function waitForFile(path) {
+  let lastSize = -1;
+  for (let waited = 0; waited < 30000; waited += 500) {
+    const size = existsSync(path) ? statSync(path).size : -1;
+    if (size > 0 && size === lastSize) return;
+    lastSize = size;
+    pause(500);
+  }
+}
 for (const b of books) {
   const htmlPath = join(work, `${b.file}.html`);
   const pdfOut = b.out;
   mkdirSync(dirname(pdfOut), { recursive: true });
   writeFileSync(htmlPath, bookHtml(b));
-  execFileSync(browser, [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-pdf-header-footer",
-    "--allow-file-access-from-files",
-    `--user-data-dir=${profile}`,
-    `--print-to-pdf=${pdfOut}`,
-    pathToFileURL(htmlPath).href,
-  ], { stdio: "ignore", timeout: 120000 });
-  if (!existsSync(pdfOut)) throw new Error(`PDF was not created for book ${b.number}`);
+  rmSync(pdfOut, { force: true });
+  for (let attempt = 1; attempt <= PRINT_ATTEMPTS && !existsSync(pdfOut); attempt++) {
+    try {
+      execFileSync(browser, [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        "--allow-file-access-from-files",
+        `--user-data-dir=${profile}-${b.number}-${attempt}`,
+        `--print-to-pdf=${pdfOut}`,
+        pathToFileURL(htmlPath).href,
+      ], { stdio: "ignore", timeout: 120000 });
+    } catch {
+      /* retried by the loop */
+    }
+    waitForFile(pdfOut);
+  }
+  if (!existsSync(pdfOut)) throw new Error(`PDF was not created for book ${b.number} after ${PRINT_ATTEMPTS} attempts`);
   console.log(`Book ${String(b.number).padStart(2, "0")}: ${b.file} (${Math.round(statSync(pdfOut).size / 1024)} KB)`);
 }
-rmSync(work, { recursive: true, force: true });
+// Edge can keep its profile folder locked for a moment after printing; every PDF is
+// already written, so a temp folder that won't delete is not worth failing the build.
+try {
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+} catch {
+  console.warn(`Could not remove the temporary folder ${work}`);
+}
