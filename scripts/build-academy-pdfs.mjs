@@ -174,4 +174,10 @@ for (const b of books) {
   if (!existsSync(pdfOut)) throw new Error(`PDF was not created for book ${b.number} after ${PRINT_ATTEMPTS} attempts`);
   console.log(`Book ${String(b.number).padStart(2, "0")}: ${b.file} (${Math.round(statSync(pdfOut).size / 1024)} KB)`);
 }
-rmSync(work, { recursive: true, force: true });
+// Edge can keep its profile folder locked for a moment after printing; every PDF is
+// already written, so a temp folder that won't delete is not worth failing the build.
+try {
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+} catch {
+  console.warn(`Could not remove the temporary folder ${work}`);
+}
