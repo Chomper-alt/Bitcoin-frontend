@@ -560,7 +560,7 @@ export function MentorshipHome() {
             For dedicated students who want a program planned around them. Fill in a request form and pay a $2,000 assessment
             fee. The owners review it with their experts and mentors, then choose the strategy you'll learn, the mentor to teach
             you and how long your program runs. Programs start from $5,000 a month, and the assessment fee is taken off your
-            first month. If the owners can't offer you a program, the fee is refunded.
+            first month. If the owners can't offer you a program, or you turn down the offer or withdraw before your first month is paid, the fee is refunded in full.
           </p>
           <p className="mt-muted">No Academy or practice requirements. You and your mentor both sign a teach-only, no-trading agreement before you start.</p>
           <Link to="/dashboard/mentorship/hpdm" className="mx-btn mx-btn-secondary">

@@ -397,19 +397,29 @@ function OfferCard({ offer }) {
       )}
       <p className="mt-muted">
         Your {usd(2000)} assessment fee is taken off your first month. Your referral discount, if you have one, applies to the
-        monthly price. HPDM is education only: it promises learning goals, never profits.
+        monthly price. If this offer isn't right for you, you can turn it down and your fee is refunded in full. HPDM is
+        education only: it promises learning goals, never profits.
       </p>
     </section>
   );
 }
 
+// Before the first month is paid, the student can always walk away with a full refund.
 function WithdrawButton({ program, onDone }) {
-  const { busy, run } = useAction(onDone);
+  const { busy, error, run } = useAction(onDone);
+  const offer = program.status === "offered";
   const go = () => {
-    if (!window.confirm("Withdraw from this program? The assessment fee covers the review and isn't refunded.")) return;
-    run(`/api/mentorship/hpdm/${program.id}/withdraw`, {});
+    const ok = window.confirm(
+      `${offer ? "Turn down this offer?" : "Withdraw from this program?"} Your ${usd(2000)} assessment fee will be refunded in full: you'll be asked for a Bitcoin address to send it to.`
+    );
+    if (ok) run(`/api/mentorship/hpdm/${program.id}/withdraw`, {});
   };
-  return <button type="button" className="mx-btn mx-btn-secondary mt-gap" onClick={go} disabled={busy}>Withdraw</button>;
+  return (
+    <>
+      <button type="button" className="mx-btn mx-btn-secondary mt-gap" onClick={go} disabled={busy}>{offer ? "Turn down offer" : "Withdraw"}</button>
+      {error && <p className="mt-error" role="alert">{error}</p>}
+    </>
+  );
 }
 
 function AcceptOffer({ home, program, onDone }) {
@@ -571,7 +581,7 @@ export function HpdmStudent() {
   const p = home.program;
   const status = p?.status;
   const open = p && OPEN.includes(status);
-  const refundPending = status === "declined" && p.refund && !p.refund.address;
+  const refundPending = ["declined", "withdrawn"].includes(status) && p.refund && !p.refund.address;
 
   return (
     <div className="mt-page">
@@ -597,6 +607,7 @@ export function HpdmStudent() {
               <RefundCard program={p} onDone={reload} />
             </>
           )}
+          {status === "withdrawn" && p.refund && <RefundCard program={p} onDone={reload} />}
           {["withdrawn", "cancelled", "ended"].includes(status) && (
             <p className="mt-note">Your last HPDM request was {HPDM_STATUS[status].toLowerCase()}{p.endedReason ? `: ${p.endedReason}` : "."}</p>
           )}
@@ -605,7 +616,7 @@ export function HpdmStudent() {
             <ol className="mt-rules">
               <li>Fill in the request form and pay the {usd(home.hpdm.assessmentUsd)} assessment fee in Bitcoin.</li>
               <li>The owners review your request with their experts and mentors, and choose the strategy you'll learn, the mentor to teach you and how long your program runs.</li>
-              <li>You get an email when your offer is ready. Programs start from {usd(home.hpdm.minMonthlyUsd)} a month, and your assessment fee is taken off the first month. If the owners can't offer you a program, the fee is refunded.</li>
+              <li>You get an email when your offer is ready. Programs start from {usd(home.hpdm.minMonthlyUsd)} a month, and your assessment fee is taken off the first month. If the owners can't offer you a program, or you turn down the offer or withdraw before your first month is paid, the fee is refunded in full.</li>
               <li>You and your mentor agree your weekly times and plan, then both sign the teach-only agreement.</li>
               <li>You pay each month through this site, and only through this site.</li>
             </ol>
@@ -654,7 +665,12 @@ export function HpdmStudent() {
         </>
       )}
 
-      {status === "proposed" && <PlanReview program={p} books={books} onDone={reload} />}
+      {status === "proposed" && (
+        <>
+          <PlanReview program={p} books={books} onDone={reload} />
+          <WithdrawButton program={p} onDone={reload} />
+        </>
+      )}
 
       {status === "signing" && (
         <>
@@ -664,6 +680,7 @@ export function HpdmStudent() {
             <MonthBreakdown next={home.nextMonth} />
             <p className="mt-muted">You can pay once you and your mentor have both signed.</p>
           </section>
+          <WithdrawButton program={p} onDone={reload} />
         </>
       )}
 
@@ -676,6 +693,7 @@ export function HpdmStudent() {
           <InvoiceBox home={home} invoice={home.invoice} createUrl={`/api/mentorship/hpdm/${p.id}/month-invoice`} title="Pay your first month" onPaid={reload}>
             <MonthBreakdown next={home.nextMonth} />
           </InvoiceBox>
+          {!home.invoice && <WithdrawButton program={p} onDone={reload} />}
         </>
       )}
 
