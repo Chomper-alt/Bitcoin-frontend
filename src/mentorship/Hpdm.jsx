@@ -18,6 +18,7 @@ import { MentorAvatar, OutlineList, RecordLabel, SessionCalendar, WeeklyPlan } f
 import { AvailabilityEditor } from "./Student";
 import { PlanBuilder } from "./Teaching";
 import { DAYS, errText, fmtDate, fmtDateTime, localTimeZone, timeZones } from "./format";
+import MentorshipNav from "./MentorshipNav";
 import "./mentorship.css";
 import "../learn/plans.css";
 
@@ -127,14 +128,14 @@ function RequestForm({ home, onDone }) {
     run("/api/mentorship/hpdm", { acceptTerms: accept, form: { ...f, yearsTrading: years } });
   };
   return (
-    <form className="mt-card mt-form" onSubmit={submit} aria-labelledby="hp-form-title">
+    <form className="mt-card mt-form mtp-numbered premium" onSubmit={submit} aria-labelledby="hp-form-title">
       <h3 id="hp-form-title"><ClipboardList size={18} aria-hidden="true" /> HPDM request form</h3>
       <p className="mt-muted">
         The owners and their mentors use this to plan your program. Your answers are private: your mentor sees your learning
         profile, but never your trading results, capital or what you pay.
       </p>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>About you</legend>
         <div className="mt-grid-2">
           <Field id="hp-name" label="Full name" hint="As you'll sign your agreement.">
@@ -152,7 +153,7 @@ function RequestForm({ home, onDone }) {
         </div>
       </fieldset>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>Your day</legend>
         <div className="mt-grid-2">
           <Field id="hp-tz" label="Time zone">
@@ -172,7 +173,7 @@ function RequestForm({ home, onDone }) {
         </div>
       </fieldset>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>Your trading</legend>
         <div className="mt-grid-2">
           <Field id="hp-exp" label="Trading experience">
@@ -216,7 +217,7 @@ function RequestForm({ home, onDone }) {
         </Field>
       </fieldset>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>Your goal</legend>
         <Field id="hp-goal" label="Goal" hint="What do you want to learn or be able to do?">
           <textarea id="hp-goal" rows={3} maxLength={1000} value={f.goal} onChange={(e) => set({ goal: e.target.value })} placeholder="For example: build a swing trading routine I can follow every week." />
@@ -373,7 +374,7 @@ function ContractCard({ contract, who, expectedName, signUrl, onDone }) {
 // ---------- Student: page ----------
 function OfferCard({ offer }) {
   return (
-    <section className="mt-card" aria-labelledby="hp-offer-title">
+    <section className="mt-card mtp-premium-card" aria-labelledby="hp-offer-title">
       <h3 id="hp-offer-title"><Crown size={18} aria-hidden="true" /> Your HPDM program</h3>
       {offer.message && <p className="mt-quote">{offer.message}</p>}
       <div className="mt-overview">
@@ -565,7 +566,9 @@ function Progress({ status }) {
   const at = STEPS.findIndex(([, s]) => s.includes(status));
   return (
     <ol className="mt-progress">
-      {STEPS.map(([label], i) => <li key={label} className={i <= at ? "done" : ""}>{label}</li>)}
+      {STEPS.map(([label], i) => (
+        <li key={label} className={`${i <= at ? "done" : ""} ${i === at ? "current" : ""}`} aria-current={i === at ? "step" : undefined}>{label}</li>
+      ))}
     </ol>
   );
 }
@@ -574,7 +577,7 @@ export function HpdmStudent() {
   const { loading, error, data: home, reload } = useLoad("/api/mentorship/hpdm");
   const { books } = useCatalog();
   const cancel = useAction(reload);
-  const back = <Link to="/dashboard/mentorship" className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Mentorship</Link>;
+  const back = <MentorshipNav />;
   if (loading) return <AppLoader label="Loading HPDM..." compact />;
   if (error) return <div className="mt-page">{back}<p className="mt-error" role="alert">{error}</p><button type="button" className="mx-btn mx-btn-secondary" onClick={reload}>Try again</button></div>;
 
@@ -584,16 +587,27 @@ export function HpdmStudent() {
   const refundPending = ["declined", "withdrawn"].includes(status) && p.refund && !p.refund.address;
 
   return (
-    <div className="mt-page">
+    <div className="mt-page mtl-page">
       {back}
-      <header className="mt-head">
+      <header className="mtp-hero premium">
         <span className="mx-eyebrow">High Profile Dedicated Mentorship</span>
-        <h2>{status === "active" && p.active ? "Your HPDM program" : "HPDM: a program planned around you"}</h2>
-        {open && status !== "active" && (
+        <h2>
+          {status === "active" && p.active
+            ? `Your HPDM program${p.offer?.strategy ? `: ${p.offer.strategy}` : ""}`
+            : open
+              ? "Your HPDM program"
+              : "A mentorship program planned around you"}
+        </h2>
+        {open ? (
           <>
-            <p>{HPDM_STATUS[status]}</p>
-            <Progress status={status} />
+            <span className="mtp-status">{status === "active" && !p.active ? "Paid time ended: pay the next month to continue" : HPDM_STATUS[status]}</span>
+            {status !== "active" && <Progress status={status} />}
           </>
+        ) : (
+          <p>
+            Tell the owners about your trading, your time and your goals. With their experts and mentors, they choose the
+            strategy you'll learn, the mentor to teach you and how long your program runs.
+          </p>
         )}
       </header>
 
@@ -611,16 +625,42 @@ export function HpdmStudent() {
           {["withdrawn", "cancelled", "ended"].includes(status) && (
             <p className="mt-note">Your last HPDM request was {HPDM_STATUS[status].toLowerCase()}{p.endedReason ? `: ${p.endedReason}` : "."}</p>
           )}
-          <section className="mt-card">
-            <h3><Crown size={18} aria-hidden="true" /> How HPDM works</h3>
-            <ol className="mt-rules">
-              <li>Fill in the request form and pay the {usd(home.hpdm.assessmentUsd)} assessment fee in Bitcoin.</li>
-              <li>The owners review your request with their experts and mentors, and choose the strategy you'll learn, the mentor to teach you and how long your program runs.</li>
-              <li>You get an email when your offer is ready. Programs start from {usd(home.hpdm.minMonthlyUsd)} a month, and your assessment fee is taken off the first month. If the owners can't offer you a program, or you turn down the offer or withdraw before your first month is paid, the fee is refunded in full.</li>
-              <li>You and your mentor agree your weekly times and plan, then both sign the teach-only agreement.</li>
-              <li>You pay each month through this site, and only through this site.</li>
-            </ol>
-          </section>
+          <div className="mtp-intro">
+            <section className="mtl-section" aria-labelledby="hp-how-title">
+              <div className="mtl-section-head">
+                <span className="mx-eyebrow">How it works</span>
+                <h3 id="hp-how-title">Four steps to your first class</h3>
+              </div>
+              <ol className="mtl-steps">
+                {[
+                  [ClipboardList, "Request and assessment", `Fill in the form below and pay the ${usd(home.hpdm.assessmentUsd)} assessment fee in Bitcoin.`],
+                  [UserRound, "Owners' review", "The owners plan your program with their experts and mentors, and email you when your offer is ready."],
+                  [FileSignature, "Plan and sign", "Accept the offer, agree your weekly plan with your mentor, and both sign the teach-only agreement."],
+                  [CalendarDays, "Learn month by month", "Pay each month only through this site. Your assessment fee is taken off the first month."],
+                ].map(([icon, title, text], i) => (
+                  <li key={title}>
+                    <span className="mtl-step-num" aria-hidden="true">{i + 1}</span>
+                    {React.createElement(icon, { size: 18, "aria-hidden": true, className: "mtl-step-icon" })}
+                    <strong>{title}</strong>
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <aside className="mt-card mtp-premium-card mtp-price-card" aria-label="HPDM price">
+              <h3><Crown size={18} aria-hidden="true" /> Price</h3>
+              <div className="mtl-price">
+                <span className="mtl-price-from">From</span> <strong>{usd(home.hpdm.minMonthlyUsd)}</strong> <span className="mtl-price-per">a month</span>
+              </div>
+              <ul className="mtl-features">
+                <li><Check size={16} aria-hidden="true" /><span>{usd(home.hpdm.assessmentUsd)} assessment fee, taken off your first month</span></li>
+                <li><Check size={16} aria-hidden="true" /><span>Refunded in full if you're not offered a program, or you turn the offer down or withdraw before your first month</span></li>
+                <li><Check size={16} aria-hidden="true" /><span>Your referral discount applies to the monthly price</span></li>
+                <li><Check size={16} aria-hidden="true" /><span>No entry requirements. For adults aged {home.hpdm.minAge} and over</span></li>
+              </ul>
+              <p className="mt-muted">Education only. Your program sets learning goals and promises no profits.</p>
+            </aside>
+          </div>
           {!refundPending && <RequestForm home={home} onDone={reload} />}
         </>
       )}
