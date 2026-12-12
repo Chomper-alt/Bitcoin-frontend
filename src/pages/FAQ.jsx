@@ -169,7 +169,7 @@ const FAQ_GROUPS = [
       },
       {
         q: "How is HPDM paid?",
-        a: "Every payment is a Bitcoin invoice on the site. If you're offered a program, the $2,000 assessment fee is taken off your first month: for a $5,000-a-month program the first invoice is $3,000 and each later month is $5,000. A referral discount comes off the monthly price before the fee is taken off. If the owners can't offer you a program, the assessment fee is refunded. Never pay a mentor directly.",
+        a: "Every payment is a Bitcoin invoice on the site. If you're offered a program, the $2,000 assessment fee is taken off your first month: for a $5,000-a-month program the first invoice is $3,000 and each later month is $5,000. A referral discount comes off the monthly price before the fee is taken off. If the owners can't offer you a program, or you turn down the offer or withdraw before your first month is paid, the assessment fee is refunded in full. Never pay a mentor directly.",
       },
       {
         q: "What is the teach-only agreement?",

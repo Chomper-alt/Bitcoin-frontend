@@ -90,7 +90,7 @@ const terms = {
       body: [
         "HPDM is a one-to-one program planned by the owners. It has no Academy or practice entry requirements, but it is for adults aged 18 and over.",
         "To request HPDM you fill in the request form and pay a $2,000 assessment fee in Bitcoin through the Platform. The owners then review your request with their mentors and either offer you a program or decline it.",
-        "If the owners decline your request, the full assessment fee is refunded in Bitcoin to an address you give us. If you turn down an offer, or withdraw after the review, the fee covers the review and is not refunded.",
+        "If the owners decline your request, the full assessment fee is refunded in Bitcoin to an address you give us. You are free to turn down an offer, or to withdraw at any point before your first month is paid; if you do, the full assessment fee is refunded in Bitcoin in the same way.",
         "An offer sets the strategy you will learn, your mentor, the program length and the monthly price, from $5,000 a month. The assessment fee is an advance: it is taken off your first month's invoice. Your referral discount applies to the monthly price.",
         "Before the program starts, you and your mentor both sign the teach-only, no-trading agreement shown on the Platform. Breaking it may end your program and access, and the matter may be reported to the relevant authorities.",
         "Each month is paid only through an invoice on the Platform and runs for 30 days. Never pay a mentor, or anyone else, directly. Mentors are paid by the owners and do not see what you pay.",
