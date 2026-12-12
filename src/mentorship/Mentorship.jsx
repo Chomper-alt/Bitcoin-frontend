@@ -24,6 +24,7 @@ import useMentorFinder from "./useMentorFinder";
 import { BecomeMentor, HowItWorks, MentorshipHero, ProgramTiers, Safeguards } from "./MentorshipLanding";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import MentorshipNav, { YourPrograms } from "./MentorshipNav";
+import { PANEL, useInPanel } from "./summary";
 import "./mentorship.css";
 
 const OPEN = ["submitted", "interview"];
@@ -462,9 +463,37 @@ function ApplicationCard({ application, onChange }) {
   );
 }
 
+// ---------- Mentor profile (mentorship panel) ----------
+function YouAreMentor({ me }) {
+  return (
+    <section className="mt-card mt-card-accent">
+      <div className="mt-card-head">
+        <h3><GraduationCap size={18} aria-hidden="true" /> You're a mentor</h3>
+        <RecordLabel level={me.recordLevel} verified={me.verified} />
+      </div>
+      {me.suspended ? (
+        <p className="mt-error">Your mentor role is suspended while the owners review it. Contact support if you have questions.</p>
+      ) : (
+        <p>
+          {me.recordLevel === "exchange"
+            ? "Students see your record as exchange-verified. Keep your exchange account connected: the label follows your latest check."
+            : me.recordLevel === "reviewed"
+              ? "Students see the record the owners reviewed. Connect a read-only exchange account that meets the standards to show an exchange-verified record instead."
+              : "Students see \"Record not verified\". Connect a read-only exchange account below whenever you're ready; the owners can also review your statements with you."}
+        </p>
+      )}
+      <p className="mt-muted">
+        Students see your profile picture next to your name, so people who know you from YouTube or elsewhere can
+        recognise you. <Link to="/dashboard/settings">Change your picture in Settings</Link>
+      </p>
+    </section>
+  );
+}
+
 // ---------- Pages ----------
 export function MentorshipHome() {
   const { loading, error, me, mentors, standards, reload } = useMentorship();
+  const inPanel = useInPanel();
   if (loading) return <AppLoader label="Loading mentorship..." compact />;
   if (error) {
     return (
@@ -479,56 +508,38 @@ export function MentorshipHome() {
   const isMentor = me.role === "mentor";
   const openApp = app && OPEN.includes(app.status);
 
-  const canJoin = !isMentor;
-  const showApply = !isMentor && (!app || app.status === "withdrawn");
+  const showApply = !app || app.status === "withdrawn";
+  // Mentors work from their mentorship panel; in the panel this page is their mentor profile.
+  if (!inPanel && isMentor) return <Navigate to={PANEL.home} replace />;
+  if (inPanel && !isMentor) return <Navigate to={PANEL.home} replace />;
+  if (inPanel) {
+    return (
+      <div className="mt-page mtl-page">
+        <header className="mtp-hero">
+          <span className="mx-eyebrow">Mentor profile</span>
+          <h2>How students see you</h2>
+          <p>Your profile, your trading record and the label students see on it, and the mentor rules you've agreed to.</p>
+        </header>
+        <YouAreMentor me={me} />
+        {me.rulesPending && <AcceptRules rules={me.rules} onDone={reload} />}
+        {!me.suspended && me.profile && <MentorProfile profile={me.profile} markets={me.markets} onDone={reload} />}
+        <RecordPanel record={app?.record} onChange={reload} />
+      </div>
+    );
+  }
 
   return (
     <div className="mt-page mtl-page">
       <MentorshipNav />
       <YourPrograms />
-      {isMentor ? (
-        <header className="mt-head">
-          <span className="mx-eyebrow">MetaTrader X Mentorship</span>
-          <h2>Mentorship</h2>
-        </header>
-      ) : (
-        <MentorshipHero canJoin={canJoin} />
-      )}
+      <MentorshipHero canJoin />
 
-      {isMentor && (
-        <section className="mt-card mt-card-accent">
-          <div className="mt-card-head">
-            <h3><GraduationCap size={18} aria-hidden="true" /> You're a mentor</h3>
-            <RecordLabel level={me.recordLevel} verified={me.verified} />
-          </div>
-          {me.suspended ? (
-            <p className="mt-error">Your mentor role is suspended while the owners review it. Contact support if you have questions.</p>
-          ) : (
-            <p>
-              {me.recordLevel === "exchange"
-                ? "Students see your record as exchange-verified. Keep your exchange account connected: the label follows your latest check."
-                : me.recordLevel === "reviewed"
-                  ? "Students see the record the owners reviewed. Connect a read-only exchange account that meets the standards to show an exchange-verified record instead."
-                  : "Students see \"Record not verified\". Connect a read-only exchange account below whenever you're ready; the owners can also review your statements with you."}
-            </p>
-          )}
-          <p className="mt-muted">
-            Students see your profile picture next to your name, so people who know you from YouTube or elsewhere can
-            recognise you. <Link to="/dashboard/settings">Change your picture in Settings</Link>
-          </p>
-          <Link to="/dashboard/mentorship/teaching" className="mx-btn mx-btn-primary">
-            Open your teaching panel <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </section>
-      )}
 
-      {isMentor && me.rulesPending && <AcceptRules rules={me.rules} onDone={reload} />}
-      {isMentor && !me.suspended && me.profile && <MentorProfile profile={me.profile} markets={me.markets} onDone={reload} />}
-      {!isMentor && app && <ApplicationCard application={app} onChange={reload} />}
-      {(isMentor || openApp) && <RecordPanel record={app?.record} onChange={reload} />}
+      {app && <ApplicationCard application={app} onChange={reload} />}
+      {openApp && <RecordPanel record={app?.record} onChange={reload} />}
 
-      {canJoin && <ProgramTiers />}
-      {canJoin && <HowItWorks />}
+      <ProgramTiers />
+      <HowItWorks />
 
       <MentorDirectory mentors={mentors} />
 
