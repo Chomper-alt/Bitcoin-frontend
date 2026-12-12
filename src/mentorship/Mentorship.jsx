@@ -21,6 +21,7 @@ import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { ChecksTable, MentorAvatar, MentorFilters, RecordLabel, ReviewNote, ShowMoreMentors, StandardsList, StatTiles, TradingStyle } from "./shared";
 import useMentorFinder from "./useMentorFinder";
+import { BecomeMentor, HowItWorks, MentorshipHero, ProgramTiers, Safeguards } from "./MentorshipLanding";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
 import "./mentorship.css";
 
@@ -220,6 +221,7 @@ function MentorCard({ mentor }) {
         <div>
           <h4>{mentor.name}</h4>
           {mentor.experienceYears != null && <span className="mt-muted">{mentor.experienceYears} years trading</span>}
+          <span className={`mtl-places ${mentor.accepting ? "open" : ""}`}>{mentor.accepting ? `${mentor.openPlaces} place${mentor.openPlaces === 1 ? "" : "s"} open` : "Not taking students"}</span>
         </div>
       </div>
       <span className="mt-label-row">
@@ -256,8 +258,12 @@ function MentorCard({ mentor }) {
 function MentorDirectory({ mentors }) {
   const finder = useMentorFinder(mentors);
   return (
-    <section aria-labelledby="mt-dir-title">
-      <h3 id="mt-dir-title" className="mt-section-title">Mentors</h3>
+    <section id="mtl-mentors" className="mtl-section" aria-labelledby="mt-dir-title">
+      <div className="mtl-section-head">
+        <span className="mx-eyebrow">The mentors</span>
+        <h3 id="mt-dir-title">{mentors.length ? `${mentors.length} mentor${mentors.length === 1 ? "" : "s"} hired by the owners` : "Mentors"}</h3>
+        <p className="mtl-section-lead">Filter by market or record. Open a card to see the figures behind each mentor's label.</p>
+      </div>
       {mentors.length ? (
         <>
           <MentorFilters finder={finder} idPrefix="dir" />
@@ -472,18 +478,19 @@ export function MentorshipHome() {
   const isMentor = me.role === "mentor";
   const openApp = app && OPEN.includes(app.status);
 
+  const canJoin = !isMentor;
+  const showApply = !isMentor && (!app || app.status === "withdrawn");
+
   return (
-    <div className="mt-page">
-      <header className="mt-head">
-        <span className="mx-eyebrow">MetaTrader X Mentorship</span>
-        <h2>Learn from traders with a proven record</h2>
-        <p>
-          Mentors are hired by the owners, online or in person, and the owners check who every mentor is. Each mentor's label
-          says who checked their trading record: the site, from their own exchange account, or the owners, from their
-          statements. Mentorship is a learning program, not an investment program: it happens only on
-          this site, and no one will ever ask you for money outside it.
-        </p>
-      </header>
+    <div className="mt-page mtl-page">
+      {isMentor ? (
+        <header className="mt-head">
+          <span className="mx-eyebrow">MetaTrader X Mentorship</span>
+          <h2>Mentorship</h2>
+        </header>
+      ) : (
+        <MentorshipHero canJoin={canJoin} />
+      )}
 
       {isMentor && (
         <section className="mt-card mt-card-accent">
@@ -517,65 +524,14 @@ export function MentorshipHome() {
       {!isMentor && app && <ApplicationCard application={app} onChange={reload} />}
       {(isMentor || openApp) && <RecordPanel record={app?.record} onChange={reload} />}
 
-      {!isMentor && (!app || app.status === "withdrawn") && (
-        <div className="mt-split">
-          <section className="mt-card">
-            <h3><GraduationCap size={18} aria-hidden="true" /> Become a mentor</h3>
-            <p>
-              Apply like a job: tell the owners about your trading and teaching, then connect a read-only Binance or Bybit
-              account so they can see your real results. The standards:
-            </p>
-            <StandardsList standards={standards} />
-            <Link to="/dashboard/mentorship/apply" className="mx-btn mx-btn-primary">
-              Apply to mentor <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </section>
-          <section className="mt-card">
-            <h3><UsersRound size={18} aria-hidden="true" /> General mentorship</h3>
-            <p>
-              Choose a mentor and the times you're free. Your mentor builds a weekly plan of trade classes and live sessions
-              around them; you agree it, then pay. Plans run 1 month ($300), 3 months ($750), 6 months ($1,200) or 1 year
-              ($2,000).
-            </p>
-            <p className="mt-muted">To join, finish the Academy books in Tracks 1–4 and close 100 practice trades.</p>
-            <Link to="/dashboard/mentorship/student" className="mx-btn mx-btn-primary">
-              Student mentorship <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </section>
-        </div>
-      )}
-
-      {!isMentor && app && app.status !== "withdrawn" && (
-        <section className="mt-card">
-          <h3><UsersRound size={18} aria-hidden="true" /> Study with a mentor</h3>
-          <p>Choose a mentor and the times you're free, agree a weekly plan, then take classes and live sessions here.</p>
-          <Link to="/dashboard/mentorship/student" className="mx-btn mx-btn-secondary">Student mentorship</Link>
-        </section>
-      )}
-
-      {!isMentor && (
-        <section className="mt-card" aria-labelledby="mt-hpdm-title">
-          <h3 id="mt-hpdm-title"><Crown size={18} aria-hidden="true" /> High Profile Dedicated Mentorship (HPDM)</h3>
-          <p>
-            For dedicated students who want a program planned around them. Fill in a request form and pay a $2,000 assessment
-            fee. The owners review it with their experts and mentors, then choose the strategy you'll learn, the mentor to teach
-            you and how long your program runs. Programs start from $5,000 a month, and the assessment fee is taken off your
-            first month. If the owners can't offer you a program, or you turn down the offer or withdraw before your first month is paid, the fee is refunded in full.
-          </p>
-          <p className="mt-muted">No Academy or practice requirements. You and your mentor both sign a teach-only, no-trading agreement before you start.</p>
-          <Link to="/dashboard/mentorship/hpdm" className="mx-btn mx-btn-secondary">
-            HPDM <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </section>
-      )}
+      {canJoin && <ProgramTiers />}
+      {canJoin && <HowItWorks />}
 
       <MentorDirectory mentors={mentors} />
 
-      <section className="mt-card" aria-labelledby="mt-rules-title">
-        <h3 id="mt-rules-title"><ShieldCheck size={18} aria-hidden="true" /> Program rules</h3>
-        <RulesList rules={me.rules} />
-        <p className="mt-muted">If a mentor breaks any of these rules, report them to support straight away.</p>
-      </section>
+      <Safeguards rules={me.rules} />
+
+      {showApply && <BecomeMentor standards={standards} />}
     </div>
   );
 }
