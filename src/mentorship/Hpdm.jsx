@@ -19,6 +19,7 @@ import { AvailabilityEditor } from "./Student";
 import { PlanBuilder } from "./Teaching";
 import { DAYS, errText, fmtDate, fmtDateTime, localTimeZone, timeZones } from "./format";
 import MentorshipNav from "./MentorshipNav";
+import { PANEL, useInPanel } from "./summary";
 import "./mentorship.css";
 import "../learn/plans.css";
 
@@ -577,6 +578,7 @@ export function HpdmStudent() {
   const { loading, error, data: home, reload } = useLoad("/api/mentorship/hpdm");
   const { books } = useCatalog();
   const cancel = useAction(reload);
+  const inPanel = useInPanel();
   const back = <MentorshipNav />;
   if (loading) return <AppLoader label="Loading HPDM..." compact />;
   if (error) return <div className="mt-page">{back}<p className="mt-error" role="alert">{error}</p><button type="button" className="mx-btn mx-btn-secondary" onClick={reload}>Try again</button></div>;
@@ -585,6 +587,10 @@ export function HpdmStudent() {
   const status = p?.status;
   const open = p && OPEN.includes(status);
   const refundPending = ["declined", "withdrawn"].includes(status) && p.refund && !p.refund.address;
+  // An open program, or a refund still to come, lives in the mentorship panel; requests start here.
+  const inProgram = open || Boolean(p?.refund && !p.refund.refundedAt);
+  if (!inPanel && inProgram && !home.isMentor) return <Navigate to={PANEL.hpdm} replace />;
+  if (inPanel && !inProgram) return <Navigate to="/dashboard/mentorship/hpdm" replace />;
 
   return (
     <div className="mt-page mtl-page">
@@ -611,7 +617,7 @@ export function HpdmStudent() {
         )}
       </header>
 
-      {home.isMentor && <p className="mt-note">Mentors can't join HPDM as students. Your HPDM students appear in your teaching panel.</p>}
+      {home.isMentor && <p className="mt-note">Mentors can't join HPDM as students. Your HPDM students appear under Teaching in your mentorship panel.</p>}
 
       {!open && !home.isMentor && (
         <>
@@ -752,7 +758,7 @@ export function HpdmTeachingList() {
       <ul className="mt-list">
         {data.programs.map((p) => (
           <li key={p.id}>
-            <Link to={`/dashboard/mentorship/teaching/hpdm/${p.id}`}>{p.student.name}</Link>
+            <Link to={`${PANEL.teaching}/hpdm/${p.id}`}>{p.student.name}</Link>
             <span className="mt-muted">{p.status === "active" && !p.active ? "Lapsed" : HPDM_MENTOR_STATUS[p.status] || p.status}{p.program.strategy ? ` · ${p.program.strategy}` : ""}</span>
           </li>
         ))}
@@ -775,9 +781,9 @@ export function HpdmTeachingProgram() {
   const { id } = useParams();
   const { books } = useCatalog();
   const { loading, error, data, status, reload } = useLoad(`/api/mentorship/teaching/hpdm/${id}`);
-  const back = <Link to="/dashboard/mentorship/teaching" className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Teaching</Link>;
+  const back = <Link to={PANEL.teaching} className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Teaching</Link>;
   if (loading) return <AppLoader label="Loading student..." compact />;
-  if (status === 403) return <Navigate to="/dashboard/mentorship" replace />;
+  if (status === 403) return <Navigate to={PANEL.home} replace />;
   if (error) return <div className="mt-page">{back}<p className="mt-error" role="alert">{error}</p></div>;
   const p = data.program;
   const f = p.profile;

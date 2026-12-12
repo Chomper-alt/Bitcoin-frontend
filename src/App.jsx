@@ -25,6 +25,8 @@ import { AdminEnrolments, AdminMentorApplication, AdminMentorQueue } from "./men
 import { StudentPanel } from "./mentorship/Student";
 import { AdminHpdm, AdminHpdmProgram, HpdmStudent, HpdmTeachingProgram } from "./mentorship/Hpdm";
 import { TeachingPanel, TeachingStudent } from "./mentorship/Teaching";
+import MentorshipPanel, { ToPanel } from "./mentorship/panel/MentorshipPanel";
+import PanelHome from "./mentorship/panel/PanelHome";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -123,10 +125,9 @@ function App() {
           <Route path="mentorship" element={<MentorshipHome />} />
           <Route path="mentorship/apply" element={<MentorApply />} />
           <Route path="mentorship/student" element={<StudentPanel />} />
-          <Route path="mentorship/teaching" element={<TeachingPanel />} />
-          <Route path="mentorship/teaching/:id" element={<TeachingStudent />} />
           <Route path="mentorship/hpdm" element={<HpdmStudent />} />
-          <Route path="mentorship/teaching/hpdm/:id" element={<HpdmTeachingProgram />} />
+          {/* Teaching moved to the mentorship panel */}
+          <Route path="mentorship/teaching/*" element={<ToPanel />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />
@@ -188,6 +189,25 @@ function App() {
             </RequireUser>
           }
         />
+
+        {/* MENTORSHIP PANEL: mentors and students (members in a general mentorship or HPDM) */}
+        <Route
+          path="/mentorship"
+          element={
+            <RequireUser>
+              <MentorshipPanel />
+            </RequireUser>
+          }
+        >
+          <Route index element={<PanelHome />} />
+          <Route path="general" element={<StudentPanel />} />
+          <Route path="hpdm" element={<HpdmStudent />} />
+          <Route path="teaching" element={<TeachingPanel />} />
+          <Route path="teaching/:id" element={<TeachingStudent />} />
+          <Route path="teaching/hpdm/:id" element={<HpdmTeachingProgram />} />
+          <Route path="profile" element={<MentorshipHome />} />
+          <Route path="*" element={<Navigate to="/mentorship" replace />} />
+        </Route>
 
         {/* VERIFICATION */}
         <Route path="/verify-phone/:token" element={<VerifyPhone />} />

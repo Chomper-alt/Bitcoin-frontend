@@ -3,7 +3,7 @@
 // agreeing the study plan your mentor builds around them, paying, and then the panel itself
 // (overview, schedule, mentor, course outline, trade classes and live sessions).
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   ArrowLeft,
   BookOpen,
@@ -27,6 +27,7 @@ import { MentorAvatar, MentorFilters, OutlineList, RecordLabel, SessionCalendar,
 import useMentorFinder from "./useMentorFinder";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import MentorshipNav from "./MentorshipNav";
+import { PANEL, useInPanel } from "./summary";
 import "./mentorship.css";
 import "../learn/plans.css";
 import { PlanPrice, ReferralNote } from "../learn/PlanPrice";
@@ -554,6 +555,7 @@ function ActivePanel({ home, books, onChange }) {
 export function StudentPanel() {
   const { loading, error, home, mentors, reload } = useStudent();
   const { books } = useCatalog();
+  const inPanel = useInPanel();
   if (loading) return <AppLoader label="Loading your mentorship..." compact />;
   if (error) {
     return (
@@ -569,6 +571,9 @@ export function StudentPanel() {
   const status = e?.status;
   const openStatus = e && ["requested", "planning", "proposed", "awaiting-payment", "active"].includes(status);
   const lapsed = status === "active" && !e.active;
+  // Members in a mentorship use it from their mentorship panel; joining happens here in the dashboard.
+  if (!inPanel && openStatus) return <Navigate to={PANEL.general} replace />;
+  if (inPanel && !openStatus) return <Navigate to="/dashboard/mentorship/student" replace />;
 
   return (
     <div className="mt-page mtl-page">

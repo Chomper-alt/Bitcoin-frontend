@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Menu,
   MessageCircle,
+  Presentation,
   ReceiptText,
   Settings,
   ShieldCheck,
@@ -24,6 +25,7 @@ import { useUser } from "../contexts/UserContext";
 import AppLoader from "../components/AppLoader";
 import { useTheme } from "../contexts/ThemeContext.jsx";
 import { getUserAvatarUrl } from "../utils/normalizeImageUrl";
+import { hasPanel, useMentorshipSummary } from "../mentorship/summary";
 
 const NAV_GROUPS = [
   {
@@ -100,15 +102,19 @@ const DashboardLayout = () => {
   const current = location.pathname;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
+  const mentorship = useMentorshipSummary();
   const logoSrc = theme === "light" ? "/logos/MetaX-light.png" : "/logos/MetaX-dark.png";
 
   if (loading) {
     return <AppLoader label="Loading account..." />;
   }
 
-  const groups = user?.isAdmin
-    ? [...NAV_GROUPS, { label: "Admin", items: [{ name: "Admin panel", path: "/admin", icon: ShieldCheck }] }]
-    : NAV_GROUPS;
+  // Panels that unlock with a role: mentorship (mentors and students) and admin.
+  const panels = [
+    hasPanel(mentorship) && { name: "Mentorship panel", path: "/mentorship", icon: Presentation },
+    user?.isAdmin && { name: "Admin panel", path: "/admin", icon: ShieldCheck },
+  ].filter(Boolean);
+  const groups = panels.length ? [...NAV_GROUPS, { label: "Panels", items: panels }] : NAV_GROUPS;
 
   const pageTitle = PAGE_TITLES.find(([path]) => isActivePath(current, path))?.[1] || "Dashboard";
   const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Account";

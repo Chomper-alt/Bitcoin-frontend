@@ -10,7 +10,7 @@ import { useCatalog } from "../learn/books";
 import { OutlineList, SessionKind, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, durationLabel, endTime, errText, fmtClock, fmtDate, fmtSession, localTimeZone, pct, toMinutes, upcomingSessions } from "./format";
 import { HpdmTeachingList } from "./Hpdm";
-import MentorshipNav from "./MentorshipNav";
+import { PANEL } from "./summary";
 import "./mentorship.css";
 
 const NEEDS_YOU = ["requested", "planning"];
@@ -106,7 +106,7 @@ function AllSessions({ enrolments, kind, empty }) {
           <div>
             <SessionKind kind={s.kind} />
             {s.topic && <span className="mt-calendar-topic">{s.topic}</span>}
-            <Link to={`/dashboard/mentorship/teaching/${s.id}`} className="mt-muted">with {s.student}</Link>
+            <Link to={`${PANEL.teaching}/${s.id}`} className="mt-muted">with {s.student}</Link>
           </div>
         </li>
       ))}
@@ -126,7 +126,7 @@ export function TeachingPanel() {
   const { books } = useCatalog();
   const [tab, setTab] = useState("overview");
   if (loading) return <AppLoader label="Loading your teaching panel..." compact />;
-  if (forbidden) return <Navigate to="/dashboard/mentorship" replace />;
+  if (forbidden) return <Navigate to={PANEL.home} replace />;
   if (error) {
     return (
       <div className="mt-page">
@@ -141,7 +141,6 @@ export function TeachingPanel() {
 
   return (
     <div className="mt-page">
-      <MentorshipNav />
       <header className="mt-head">
         <span className="mx-eyebrow">MetaTrader X Mentorship</span>
         <h2>Teaching</h2>
@@ -171,7 +170,7 @@ export function TeachingPanel() {
               <ul className="mt-list">
                 {needs.map((e) => (
                   <li key={e.id}>
-                    <Link to={`/dashboard/mentorship/teaching/${e.id}`}>{e.student.name}</Link>
+                    <Link to={`${PANEL.teaching}/${e.id}`}>{e.student.name}</Link>
                     <span className="mt-muted">{e.status === "requested" ? "New request" : e.changeRequest ? "Asked for plan changes" : "Needs a plan"} · {e.planLabel}</span>
                   </li>
                 ))}
@@ -201,7 +200,7 @@ export function TeachingPanel() {
                       <td><StatusPill status={e.status} active={e.active} /></td>
                       <td>{e.planLabel}</td>
                       <td>{e.endsAt ? fmtDate(e.endsAt) : "–"}</td>
-                      <td><Link to={`/dashboard/mentorship/teaching/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
+                      <td><Link to={`${PANEL.teaching}/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
                     </tr>
                   ))}
                 </tbody>
@@ -220,7 +219,7 @@ export function TeachingPanel() {
               <section key={e.id} className="mt-card">
                 <div className="mt-card-head">
                   <h3><ClipboardList size={18} aria-hidden="true" /> {e.student.name}</h3>
-                  <Link to={`/dashboard/mentorship/teaching/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link>
+                  <Link to={`${PANEL.teaching}/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link>
                 </div>
                 <OutlineList outline={e.plan.outline} books={books} />
               </section>
@@ -402,7 +401,7 @@ export function TeachingStudent() {
     }
   };
 
-  const back = <Link to="/dashboard/mentorship/teaching" className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Teaching</Link>;
+  const back = <Link to={PANEL.teaching} className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Teaching</Link>;
   if (state.loading) return <AppLoader label="Loading student..." compact />;
   if (state.error) return <div className="mt-page">{back}<p className="mt-error" role="alert">{state.error}</p></div>;
 
