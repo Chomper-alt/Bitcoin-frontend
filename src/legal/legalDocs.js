@@ -5,7 +5,7 @@
 // update the matching document and its UPDATED date.
 
 export const SUPPORT_EMAIL = "metaxtrades@gmail.com";
-export const UPDATED = "4 December 2026";
+export const UPDATED = "12 December 2026";
 
 const terms = {
   id: "terms",
@@ -85,6 +85,19 @@ const terms = {
       ],
     },
     {
+      id: "hpdm",
+      title: "High Profile Dedicated Mentorship (HPDM)",
+      body: [
+        "HPDM is a one-to-one program planned by the owners. It has no Academy or practice entry requirements, but it is for adults aged 18 and over.",
+        "To request HPDM you fill in the request form and pay a $2,000 assessment fee in Bitcoin through the Platform. The owners then review your request with their mentors and either offer you a program or decline it.",
+        "If the owners decline your request, the full assessment fee is refunded in Bitcoin to an address you give us. If you turn down an offer, or withdraw after the review, the fee covers the review and is not refunded.",
+        "An offer sets the strategy you will learn, your mentor, the program length and the monthly price, from $5,000 a month. The assessment fee is an advance: it is taken off your first month's invoice. Your referral discount applies to the monthly price.",
+        "Before the program starts, you and your mentor both sign the teach-only, no-trading agreement shown on the Platform. Breaking it may end your program and access, and the matter may be reported to the relevant authorities.",
+        "Each month is paid only through an invoice on the Platform and runs for 30 days. Never pay a mentor, or anyone else, directly. Mentors are paid by the owners and do not see what you pay.",
+        "HPDM is education only. It is not an investment, pays no returns and promises no profits. Your program sets learning goals, not income targets. If your mentor stops mentoring during your program, the owners will assign you a new mentor or refund the unused time.",
+      ],
+    },
+    {
       id: "mentors",
       title: "Mentor applicants and mentors",
       body: [
@@ -101,7 +114,7 @@ const terms = {
             "Prices are shown in US dollars and paid in Bitcoin through an invoice created on the Platform. The invoice shows the exact amount, the address and when it expires.",
             "Send the exact amount to the address shown, before the invoice expires. Bitcoin payments can't be reversed. Payments sent to another address, to an expired or old invoice, or for the wrong amount may be lost, and we may not be able to recover them.",
             "You pay any network fee charged by your wallet. Access starts automatically once the payment has the required confirmations on the blockchain.",
-            "Fees are non-refundable once access or a mentorship plan has started, except as set out under Mentorship above, or where the law where you live gives you a right to a refund.",
+            "Fees are non-refundable once access or a mentorship plan has started, except as set out under Mentorship and HPDM above, or where the law where you live gives you a right to a refund.",
             "Only ever pay through an invoice shown on the Platform. We never ask for payment by message, email or any other way.",
           ],
         },
@@ -227,6 +240,7 @@ const privacy = {
             "Learning: the plans you hold, the books and chapters you have opened and finished, and when.",
             "Practice trading: your practice balance and the practice trades you place.",
             "Mentorship: for students, your requests, plan, availability, agreed study plan and progress; for mentor applicants and mentors, your application, experience, trading style, markets, interview notes, profile and activity log.",
+            "HPDM: the request form you fill in (your full name, date of birth, country, time zone, language, wake and sleep times, study time, trading experience and style, platforms and markets, your goal and aim, and, if you choose to give them, ranges for your past trading results and planned capital), the owners' review notes and offer, your signed agreement (the name you typed, when, and your IP address) and, if a refund is due, the Bitcoin address you give for it.",
             "Exchange records: if a mentor applicant connects a read-only Binance or Bybit API key, the key (stored encrypted) and the trade history and account summaries read with it.",
             "Payments: your invoices, the Bitcoin address and amount for each, and the transaction ID and confirmations. Bitcoin transactions are public on the blockchain by design.",
             "Support: the name, email address and message in each ticket you send, and our replies.",
@@ -261,6 +275,7 @@ const privacy = {
             "The MetaTrader X owners and staff, as their role needs.",
             "The friend who invited you, if you signed up with their link or code: they see your first name and last initial, when you joined, and whether you have finished Track 1 or started a plan (not which plan or what you paid).",
             "Your mentor or students: a mentor sees what they need to teach you, such as your name, picture, availability, study plan and progress. Mentors' names, pictures, trading styles, markets and record labels are shown to members choosing a mentor.",
+            "For HPDM, your mentor also sees your learning profile from the request form (such as your age, country, time zone, experience, style, markets, goal and aim), but never your trading results, planned capital, the owners' notes or what you pay.",
             "Service providers who run parts of the Platform for us, such as hosting, database and email delivery, under agreements that let them use your data only to provide that service.",
             "Binance or Bybit, only when a mentor applicant connects a read-only key, to read that account's record.",
             "Authorities or others where the law requires it, or where needed to protect members or the Platform from fraud or harm.",

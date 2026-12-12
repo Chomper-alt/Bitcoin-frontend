@@ -112,7 +112,7 @@ function EligibilityCard({ eligibility }) {
 }
 
 // ---------- Times you're free ----------
-function AvailabilityEditor({ value, onChange }) {
+export function AvailabilityEditor({ value, onChange }) {
   const zones = useMemo(() => timeZones(), []);
   const setSlot = (i, patch) => onChange({ ...value, slots: value.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const remove = (i) => onChange({ ...value, slots: value.slots.filter((_, j) => j !== i) });

@@ -9,6 +9,7 @@ import AppLoader from "../components/AppLoader";
 import { useCatalog } from "../learn/books";
 import { OutlineList, SessionKind, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, durationLabel, endTime, errText, fmtClock, fmtDate, fmtSession, localTimeZone, pct, toMinutes, upcomingSessions } from "./format";
+import { HpdmTeachingList } from "./Hpdm";
 import "./mentorship.css";
 
 const NEEDS_YOU = ["requested", "planning"];
@@ -180,6 +181,7 @@ export function TeachingPanel() {
             <h3><CalendarDays size={18} aria-hidden="true" /> Your next two weeks</h3>
             <AllSessions enrolments={list} empty="No sessions booked yet." />
           </section>
+          <HpdmTeachingList />
           <PlacesSettings settings={data.settings} taken={data.seatsTaken} onSaved={reload} />
         </>
       )}
@@ -249,7 +251,7 @@ const fits = (s, slots) => {
   return start != null && slots.some((slot) => slot.day === Number(s.day) && start >= toMinutes(slot.from) && start + Number(s.minutes) <= toMinutes(slot.to));
 };
 
-function PlanBuilder({ enrolment, books, onSaved }) {
+export function PlanBuilder({ enrolment, books, onSaved, planPath }) {
   const slots = enrolment.availability.slots;
   const firstSlot = slots[0];
   const [sessions, setSessions] = useState(
@@ -269,7 +271,7 @@ function PlanBuilder({ enrolment, books, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      await api.post(`/api/mentorship/teaching/enrolments/${enrolment.id}/plan`, {
+      await api.post(planPath || `/api/mentorship/teaching/enrolments/${enrolment.id}/plan`, {
         sessions: sessions.map((s) => ({ ...s, day: Number(s.day), minutes: Number(s.minutes) })),
         outline: outline.filter((o) => o.title.trim()),
         note,
