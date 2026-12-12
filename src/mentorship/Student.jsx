@@ -28,6 +28,7 @@ import useMentorFinder from "./useMentorFinder";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
 import MentorshipNav from "./MentorshipNav";
 import { PANEL, useInPanel } from "./summary";
+import ModeratorNotice from "./ModeratorNotice";
 import "./mentorship.css";
 import "../learn/plans.css";
 import { PlanPrice, ReferralNote } from "../learn/PlanPrice";
@@ -611,6 +612,7 @@ export function StudentPanel() {
             </p>
           )}
           <EligibilityCard eligibility={home.eligibility} />
+          <ModeratorNotice />
           {home.eligibility.eligible && <JoinForm home={home} mentors={mentors} onDone={reload} />}
         </>
       )}

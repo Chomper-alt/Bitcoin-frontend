@@ -20,6 +20,7 @@ import { PlanBuilder } from "./Teaching";
 import { DAYS, errText, fmtDate, fmtDateTime, localTimeZone, timeZones } from "./format";
 import MentorshipNav from "./MentorshipNav";
 import { PANEL, useInPanel } from "./summary";
+import ModeratorNotice from "./ModeratorNotice";
 import "./mentorship.css";
 import "../learn/plans.css";
 
@@ -667,6 +668,7 @@ export function HpdmStudent() {
               <p className="mt-muted">Education only. Your program sets learning goals and promises no profits.</p>
             </aside>
           </div>
+          <ModeratorNotice />
           {!refundPending && <RequestForm home={home} onDone={reload} />}
         </>
       )}

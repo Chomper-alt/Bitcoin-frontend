@@ -4,6 +4,7 @@
 // stay true to the backend (config/mentorshipConfig.js, config/hpdmConfig.js, services/mentorship.js).
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import ModeratorNotice from "./ModeratorNotice";
 import { ArrowRight, BadgeCheck, CalendarDays, Check, Crown, FileSignature, GraduationCap, Lock, ShieldCheck, UserCheck, UsersRound } from "lucide-react";
 import { StandardsList } from "./shared";
 
@@ -195,6 +196,7 @@ export function Safeguards({ rules }) {
           <p className="mt-muted">If a mentor breaks any of these rules, report them to support straight away.</p>
         </details>
       )}
+      <ModeratorNotice />
     </section>
   );
 }

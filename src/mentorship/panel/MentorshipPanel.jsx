@@ -5,7 +5,7 @@
 // Desktop: a sidebar. Phones and the app: a top bar with a row of section tabs.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
-import { ArrowLeft, Crown, GraduationCap, Info, LayoutDashboard, Presentation, UserRound } from "lucide-react";
+import { ArrowLeft, Crown, GraduationCap, Info, LayoutDashboard, MessageSquare, Presentation, UserRound } from "lucide-react";
 import AppLoader from "../../components/AppLoader";
 import { useUser } from "../../contexts/UserContext";
 import { GENERAL_LABELS, HPDM_LABELS, PANEL, PanelContext, badge, fetchSummary, hasPanel } from "../summary";
@@ -15,6 +15,7 @@ import "./panel.css";
 function sectionsFor(s) {
   return [
     { to: PANEL.home, end: true, label: "Home", icon: LayoutDashboard },
+    { to: PANEL.messages, label: "Messages", icon: MessageSquare, badge: s.unread ? { text: String(s.unread), tone: "act" } : null },
     s.general && { to: PANEL.general, label: "General mentorship", short: "General", icon: GraduationCap, badge: badge(s.general, GENERAL_LABELS, false) },
     s.hpdm && { to: PANEL.hpdm, label: "HPDM", icon: Crown, badge: badge(s.hpdm, HPDM_LABELS, true), premium: true },
     s.isMentor && { to: PANEL.teaching, label: "Teaching", icon: Presentation },
@@ -41,6 +42,11 @@ export default function MentorshipPanel() {
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load, pathname]);
+  // And every 30 seconds, for the unread messages badge.
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && load(), 30000);
+    return () => clearInterval(t);
+  }, [load]);
 
   useEffect(() => {
     tabsRef.current?.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });

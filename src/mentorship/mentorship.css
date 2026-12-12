@@ -2587,3 +2587,56 @@
 .mtn-panel:hover {
   filter: brightness(1.08);
 }
+
+/* The owners' notice: what "one-to-one" means, and the moderator in every live class */
+.mt-modnote {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border: 1px solid var(--mt-gold-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--mt-gold-soft), transparent 70%), var(--card-bg);
+}
+
+.mt-modnote-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--mt-gold);
+  background: var(--mt-gold-soft);
+}
+
+.mt-modnote strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.mt-modnote p {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.mt-modnote p:last-child {
+  margin-bottom: 0;
+}
+
+.mt-modnote.compact {
+  gap: 10px;
+  padding: 14px;
+}
+
+.mt-modnote.compact .mt-modnote-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.mt-modnote.compact p {
+  font-size: 0.85rem;
+}

@@ -27,6 +27,8 @@ import { AdminHpdm, AdminHpdmProgram, HpdmStudent, HpdmTeachingProgram } from ".
 import { TeachingPanel, TeachingStudent } from "./mentorship/Teaching";
 import MentorshipPanel, { ToPanel } from "./mentorship/panel/MentorshipPanel";
 import PanelHome from "./mentorship/panel/PanelHome";
+import MentorshipChat from "./mentorship/chat/Chat";
+import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
 import Wallet from "./dashboard/Wallet";
@@ -200,6 +202,8 @@ function App() {
           }
         >
           <Route index element={<PanelHome />} />
+          <Route path="messages" element={<MentorshipChat />} />
+          <Route path="messages/:id" element={<MentorshipChat />} />
           <Route path="general" element={<StudentPanel />} />
           <Route path="hpdm" element={<HpdmStudent />} />
           <Route path="teaching" element={<TeachingPanel />} />
@@ -232,6 +236,8 @@ function App() {
           <Route path="mentorship-students" element={<AdminEnrolments />} />
           <Route path="hpdm" element={<AdminHpdm />} />
           <Route path="hpdm/:id" element={<AdminHpdmProgram />} />
+          <Route path="chat" element={<AdminChatFlags />} />
+          <Route path="chat/:id" element={<AdminChatView />} />
           <Route
             path="signals"
             element={COPY_TRADING_ENABLED ? <AdminSignals /> : <Navigate to="/admin/dashboard" replace />}
