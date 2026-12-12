@@ -83,7 +83,7 @@ function EligibilityCard({ eligibility }) {
       <ul className="mt-reqs">
         <Requirement done={books.done} title={`Read the Academy books in Tracks 1–${books.tracks}`}>
           <p className="mt-muted">
-            {books.finished} of {books.required} published books finished. New books join this list as they're published.
+            {books.finished} of {books.required} books finished.
           </p>
           {books.next.length > 0 && (
             <p className="mt-muted">

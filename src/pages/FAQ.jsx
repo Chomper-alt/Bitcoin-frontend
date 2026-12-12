@@ -42,7 +42,7 @@ const FAQ_GROUPS = [
     items: [
       {
         q: "What's in the Academy?",
-        a: "Books organised in ten tracks, from Foundations and Technical Analysis through Strategy, Risk, Psychology, Markets, Derivatives and Macro to Advanced and Safety. New books are added to their track as they're published, and your plan includes them.",
+        a: "100 books organised in ten tracks, from Foundations and Technical Analysis through Strategy, Risk, Psychology, Markets, Derivatives and Macro to Advanced and Safety. All 100 are published, and your plan covers every book in its tracks.",
       },
       {
         q: "Can I read anything for free?",

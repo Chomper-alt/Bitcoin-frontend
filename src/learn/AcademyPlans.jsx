@@ -225,7 +225,7 @@ export default function AcademyPlans() {
         <span className="mx-eyebrow">Academy plans</span>
         <h2>Unlock the full Trading Academy</h2>
         <p>
-          Each plan covers a set of tracks, including new books released in them during your plan, read here on the site. Books open five at a time: finish the open ones, and the next five open a day later.
+          Each plan covers a set of tracks, read here on the site. Books open five at a time: finish the open ones, and the next five open a day later.
           The 1-year and 5-year plans cover every track and can also download PDFs of the books they've unlocked.
           This is an education product: it is not an investment and does not add to any trading balance.
         </p>
