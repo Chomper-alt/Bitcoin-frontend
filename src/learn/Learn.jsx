@@ -221,8 +221,10 @@ export function LearnLibrary() {
           <span className="mx-eyebrow">Trading Academy</span>
           <h2>A complete trading library, from first steps to professional practice</h2>
           <p>
-            {stats.total} books across {tracks.length} tracks: {stats.published} published so far, with new books released
-            regularly. Start with Foundations, practise each chapter on the practice account, then go deeper in the tracks that
+            {stats.published >= stats.total
+              ? `${stats.total} books across ${tracks.length} tracks, all published.`
+              : `${stats.total} books across ${tracks.length} tracks: ${stats.published} published so far, with new books released regularly.`}{" "}
+            Start with Foundations, practise each chapter on the practice account, then go deeper in the tracks that
             match how you want to trade.
           </p>
         </div>

@@ -122,7 +122,7 @@ function DownloadCard({ isNativeApp }) {
 
 // ---------- What members learn with ----------
 const HIGHLIGHTS = [
-  { icon: BookOpen, title: "Academy library", text: "Books in ten tracks, from the foundations to professional trading, with new books added as they're published." },
+  { icon: BookOpen, title: "Academy library", text: "100 books in ten tracks, from the foundations to professional trading, all published." },
   { icon: LineChart, title: "Practice mode", text: "Trade live prices with a practice balance, so you learn from mistakes without losing money." },
   { icon: GraduationCap, title: "Mentors", text: "Experienced traders hired by the owners, with labels showing who checked each mentor's record." },
   { icon: LifeBuoy, title: "Support", text: "Questions go to real people through support tickets, inside the site." },
