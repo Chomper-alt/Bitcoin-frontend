@@ -2,6 +2,7 @@
 // The admin sections, shared by the navigation and the overview shortcuts.
 import {
   ArrowLeftRight,
+  Crown,
   GraduationCap,
   LayoutDashboard,
   LifeBuoy,
@@ -19,6 +20,7 @@ export const ADMIN_SECTIONS = [
   { to: "/admin/tickets", label: "Tickets", icon: LifeBuoy },
   { to: "/admin/mentors", label: "Mentor hiring", icon: UserPlus },
   { to: "/admin/mentorship-students", label: "Mentorship students", icon: GraduationCap },
+  { to: "/admin/hpdm", label: "HPDM requests", icon: Crown },
   ...(COPY_TRADING_ENABLED
     ? [
         { to: "/admin/signals", label: "Signals", icon: Radio },

@@ -23,6 +23,7 @@ import AcademyPlans from "./learn/AcademyPlans";
 import { MentorApply, MentorshipHome } from "./mentorship/Mentorship";
 import { AdminEnrolments, AdminMentorApplication, AdminMentorQueue } from "./mentorship/AdminMentors";
 import { StudentPanel } from "./mentorship/Student";
+import { AdminHpdm, AdminHpdmProgram, HpdmStudent, HpdmTeachingProgram } from "./mentorship/Hpdm";
 import { TeachingPanel, TeachingStudent } from "./mentorship/Teaching";
 import Profile from "./dashboard/UserProfile";
 import VIP from "./dashboard/VipDashboard";
@@ -124,6 +125,8 @@ function App() {
           <Route path="mentorship/student" element={<StudentPanel />} />
           <Route path="mentorship/teaching" element={<TeachingPanel />} />
           <Route path="mentorship/teaching/:id" element={<TeachingStudent />} />
+          <Route path="mentorship/hpdm" element={<HpdmStudent />} />
+          <Route path="mentorship/teaching/hpdm/:id" element={<HpdmTeachingProgram />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="wallet" element={<Wallet />} />
@@ -207,6 +210,8 @@ function App() {
           <Route path="mentors" element={<AdminMentorQueue />} />
           <Route path="mentors/:id" element={<AdminMentorApplication />} />
           <Route path="mentorship-students" element={<AdminEnrolments />} />
+          <Route path="hpdm" element={<AdminHpdm />} />
+          <Route path="hpdm/:id" element={<AdminHpdmProgram />} />
           <Route
             path="signals"
             element={COPY_TRADING_ENABLED ? <AdminSignals /> : <Navigate to="/admin/dashboard" replace />}

@@ -83,7 +83,7 @@ export function InvoiceView({ invoice, isTest, onCheck, checking, checkMessage, 
       <div className="pl-invoice-head">
         <div>
           <span className="mx-eyebrow">Invoice</span>
-          <h3 id="invoice-title">{invoice.planLabel} of {subject} · {usd(invoice.priceUsd)}</h3>
+          <h3 id="invoice-title">{subject ? `${invoice.planLabel} of ${subject}` : invoice.planLabel} · {usd(invoice.priceUsd)}</h3>
         </div>
         {!expired && (
           <span className="pl-timer"><Clock size={15} aria-hidden="true" /> Amount held for {text}</span>

@@ -1482,3 +1482,53 @@
 .mt-filters .mt-filter-check {
   justify-self: start;
 }
+
+/* ---------- HPDM ---------- */
+.mt-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+.mt-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.hp-contract {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  line-height: 1.6;
+}
+.hp-pre {
+  white-space: pre-line;
+}
+.hp-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 8px 0;
+}
+.hp-dl dt {
+  color: var(--text-secondary);
+}
+.hp-dl dd {
+  margin: 0;
+}
+.hp-code {
+  word-break: break-all;
+  font-size: 0.9em;
+}
+.hp-bill {
+  max-width: 420px;
+  margin: 8px 0 12px;
+}
+.hp-bill td:last-child {
+  text-align: right;
+}
+.hp-bill .hp-total td {
+  font-weight: 700;
+  border-top: 1px solid var(--border-strong);
+}

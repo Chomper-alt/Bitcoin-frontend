@@ -1,7 +1,7 @@
 // src/pages/FAQ.jsx
 // Support > FAQ: questions grouped by topic, with a search box. Answers describe the site as it
 // is now (Academy, Bitcoin payments, practice trading, mentorship). Prices and rules here must
-// match the backend config (config/academyConfig.js, config/mentorshipConfig.js).
+// match the backend config (config/academyConfig.js, config/mentorshipConfig.js, config/hpdmConfig.js).
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
@@ -157,11 +157,23 @@ const FAQ_GROUPS = [
       },
       {
         q: "What do I need before I can join?",
-        a: "Finish the published books in Academy Tracks 1–4 and close 100 practice trades. Mentors spend their time on students who already have the basics.",
+        a: "For general mentorship, finish the books in Academy Tracks 1–4 and close 100 practice trades. Mentors spend their time on students who already have the basics. HPDM has no entry requirements.",
       },
       {
         q: "How much is mentorship?",
-        a: "1 month $300, 3 months $750, 6 months $1,200, or 1 year $2,000, paid in Bitcoin on the site.",
+        a: "General mentorship is 1 month $300, 3 months $750, 6 months $1,200, or 1 year $2,000, paid in Bitcoin on the site. HPDM is priced per program, from $5,000 a month.",
+      },
+      {
+        q: "What is HPDM?",
+        a: "High Profile Dedicated Mentorship is a one-to-one program planned around you. You fill in a request form and pay a $2,000 assessment fee. The owners review it with their experts and mentors, then choose the strategy you'll learn, your mentor and how long the program runs. There are no Academy or practice requirements, but you must be 18 or over.",
+      },
+      {
+        q: "How is HPDM paid?",
+        a: "Every payment is a Bitcoin invoice on the site. If you're offered a program, the $2,000 assessment fee is taken off your first month: for a $5,000-a-month program the first invoice is $3,000 and each later month is $5,000. A referral discount comes off the monthly price before the fee is taken off. If the owners can't offer you a program, the assessment fee is refunded. Never pay a mentor directly.",
+      },
+      {
+        q: "What is the teach-only agreement?",
+        a: "Before an HPDM program starts, you and your mentor both sign an agreement that you are only teaching or learning trading: no trading for each other, managing money, signals, bots, investments or payments outside the site. Breaking it can end the program and may be reported to the authorities.",
       },
       {
         q: "How are mentors chosen?",

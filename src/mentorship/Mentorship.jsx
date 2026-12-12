@@ -6,6 +6,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  Crown,
   GraduationCap,
   KeyRound,
   Link2,
@@ -530,7 +531,7 @@ export function MentorshipHome() {
             </Link>
           </section>
           <section className="mt-card">
-            <h3><UsersRound size={18} aria-hidden="true" /> Join as a student</h3>
+            <h3><UsersRound size={18} aria-hidden="true" /> General mentorship</h3>
             <p>
               Choose a mentor and the times you're free. Your mentor builds a weekly plan of trade classes and live sessions
               around them; you agree it, then pay. Plans run 1 month ($300), 3 months ($750), 6 months ($1,200) or 1 year
@@ -549,6 +550,22 @@ export function MentorshipHome() {
           <h3><UsersRound size={18} aria-hidden="true" /> Study with a mentor</h3>
           <p>Choose a mentor and the times you're free, agree a weekly plan, then take classes and live sessions here.</p>
           <Link to="/dashboard/mentorship/student" className="mx-btn mx-btn-secondary">Student mentorship</Link>
+        </section>
+      )}
+
+      {!isMentor && (
+        <section className="mt-card" aria-labelledby="mt-hpdm-title">
+          <h3 id="mt-hpdm-title"><Crown size={18} aria-hidden="true" /> High Profile Dedicated Mentorship (HPDM)</h3>
+          <p>
+            For dedicated students who want a program planned around them. Fill in a request form and pay a $2,000 assessment
+            fee. The owners review it with their experts and mentors, then choose the strategy you'll learn, the mentor to teach
+            you and how long your program runs. Programs start from $5,000 a month, and the assessment fee is taken off your
+            first month. If the owners can't offer you a program, the fee is refunded.
+          </p>
+          <p className="mt-muted">No Academy or practice requirements. You and your mentor both sign a teach-only, no-trading agreement before you start.</p>
+          <Link to="/dashboard/mentorship/hpdm" className="mx-btn mx-btn-secondary">
+            HPDM <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </section>
       )}
 
