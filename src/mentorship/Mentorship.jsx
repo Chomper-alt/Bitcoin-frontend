@@ -23,6 +23,7 @@ import { ChecksTable, MentorAvatar, MentorFilters, RecordLabel, ReviewNote, Show
 import useMentorFinder from "./useMentorFinder";
 import { BecomeMentor, HowItWorks, MentorshipHero, ProgramTiers, Safeguards } from "./MentorshipLanding";
 import { EXCHANGE_LABELS, STATUS_LABELS, errText, fmtDate, fmtDateTime } from "./format";
+import MentorshipNav, { YourPrograms } from "./MentorshipNav";
 import "./mentorship.css";
 
 const OPEN = ["submitted", "interview"];
@@ -483,6 +484,8 @@ export function MentorshipHome() {
 
   return (
     <div className="mt-page mtl-page">
+      <MentorshipNav />
+      <YourPrograms />
       {isMentor ? (
         <header className="mt-head">
           <span className="mx-eyebrow">MetaTrader X Mentorship</span>

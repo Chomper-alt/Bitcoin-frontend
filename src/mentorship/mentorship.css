@@ -1487,7 +1487,8 @@
 .mt-grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0 16px;
+  gap: 14px 16px;
+  align-items: end;
 }
 .mt-checks {
   display: flex;
@@ -2036,5 +2037,532 @@
   .mtl-steps li,
   .mtl-safe-item {
     padding: 16px;
+  }
+}
+
+/* =========================================================
+   Mentorship menu, panel headers, stepper (student and HPDM)
+   ========================================================= */
+.mtn {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  scrollbar-width: none;
+}
+
+.mtn::-webkit-scrollbar {
+  display: none;
+}
+
+.mtn-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mtn-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.mtn-tab.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mtn-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.mtn-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.mtn-badge.good {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+
+.mtn-badge.act {
+  background: var(--accent);
+  color: var(--button-text);
+}
+
+.mtn-badge.warn {
+  background: var(--mt-gold-soft);
+  color: var(--mt-gold);
+}
+
+.mtn-yours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.mtn-your {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card-bg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mtn-your.premium {
+  border-color: var(--mt-gold-line);
+  background: linear-gradient(var(--mt-gold-soft), var(--mt-gold-soft)), var(--card-bg);
+}
+
+.mtn-your-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--accent);
+}
+
+.mtn-your.premium .mtn-your-icon {
+  color: var(--mt-gold);
+}
+
+.mtn-your-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.mtn-your-text span {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.mtn-your-go {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mtn-your.premium .mtn-your-go {
+  color: var(--mt-gold);
+}
+
+/* Panel header (student and HPDM pages) */
+.mtp-hero {
+  display: grid;
+  gap: 10px;
+  padding: clamp(20px, 3.5vw, 32px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 100% at 100% 0%, var(--accent-soft), transparent 60%),
+    var(--card-bg);
+}
+
+.mtp-hero.premium {
+  border-color: var(--mt-gold-line);
+  background:
+    radial-gradient(ellipse 70% 100% at 100% 0%, var(--mt-gold-soft), transparent 60%),
+    var(--card-bg);
+}
+
+.mtp-hero.premium .mx-eyebrow {
+  color: var(--mt-gold);
+}
+
+.mtp-hero h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.mtp-hero > p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.mtp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mtp-hero.premium .mtp-status {
+  background: var(--mt-gold-soft);
+  color: var(--mt-gold);
+}
+
+.mtp-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Stepper (replaces the old pill row) */
+.mt-progress {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.mt-progress li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: center;
+  counter-increment: step;
+}
+
+.mt-progress li::before {
+  content: counter(step);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mt-progress li::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(50% + 14px);
+  width: calc(100% - 28px);
+  height: 2px;
+  background: var(--border-color);
+}
+
+.mt-progress li:last-child::after {
+  display: none;
+}
+
+.mt-progress li.done {
+  background: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mt-progress li.done::before {
+  content: "✓";
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--button-text);
+}
+
+.mt-progress li.done::after {
+  background: var(--accent);
+}
+
+.mt-progress li.done.current::before {
+  content: counter(step);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.mtp-hero.premium .mt-progress li.done::before,
+.mtp-hero.premium .mt-progress li.done::after {
+  border-color: var(--mt-gold);
+  background: var(--mt-gold);
+}
+
+.mtp-hero.premium .mt-progress li.done.current::before {
+  box-shadow: 0 0 0 4px var(--mt-gold-soft);
+}
+
+@media (max-width: 640px) {
+  .mt-progress li {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .mt-progress li.current {
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+
+  .mt-progress li::before {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+
+  .mt-progress li::after {
+    top: 12px;
+    left: calc(50% + 12px);
+    width: calc(100% - 24px);
+  }
+}
+
+/* Requirement progress bars */
+.mtp-bar {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-color);
+}
+
+.mtp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.mt-reqs li.done .mtp-bar span {
+  background: var(--success);
+}
+
+.mt-reqs li {
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+}
+
+.mt-reqs li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Numbered form sections */
+.mtp-numbered {
+  counter-reset: section;
+}
+
+.mtp-numbered > .mtp-step {
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+}
+
+.mtp-numbered > .mtp-step > legend,
+.mtp-numbered > .mtp-step > label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  counter-increment: section;
+}
+
+.mtp-numbered > .mtp-step > legend::before,
+.mtp-numbered > .mtp-step > label:first-child::before {
+  content: counter(section);
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.mtp-numbered.premium > .mtp-step > legend::before {
+  background: var(--mt-gold-soft);
+  color: var(--mt-gold);
+}
+
+/* Form headings */
+.mt-form > h3 {
+  font-size: 1.15rem;
+}
+
+/* Panel stat tiles */
+.mt-stat {
+  gap: 4px;
+  padding: 16px;
+}
+
+.mt-stat b {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+/* Member panel tabs as pills */
+.mt-tabs.mtp-pills {
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+
+.mt-tabs.mtp-pills button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+}
+
+.mt-tabs.mtp-pills button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* HPDM premium pieces */
+.mtp-premium-card {
+  border-color: var(--mt-gold-line);
+  background:
+    linear-gradient(180deg, var(--mt-gold-soft), transparent 50%),
+    var(--card-bg);
+}
+
+.mtp-premium-card h3 svg {
+  color: var(--mt-gold);
+}
+
+.mtp-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.mtp-price-card {
+  position: sticky;
+  top: 16px;
+}
+
+.mtp-price-card .mtl-price {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mtp-price-card .mtl-price strong {
+  color: var(--mt-gold);
+}
+
+.mtp-intro .mtl-steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hp-contract {
+  padding: 20px 22px;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--mt-gold);
+  background: var(--bg-secondary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+}
+
+@media (max-width: 860px) {
+  .mtp-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mtp-price-card {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .mtp-intro .mtl-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mtn-tab {
+    padding: 0 12px;
+  }
+}
+
+.mtn-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mtn-long {
+    display: none;
+  }
+
+  .mtn-short {
+    display: inline;
+  }
+
+  .mtn-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 0.86rem;
+  }
+
+  /* Status shows as a dot; the page header spells it out */
+  .mtn-badge {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    background: var(--text-secondary);
+  }
+
+  .mtn-badge.good {
+    background: var(--success);
+  }
+
+  .mtn-badge.act {
+    background: var(--accent);
+  }
+
+  .mtn-badge.warn {
+    background: var(--mt-gold);
   }
 }

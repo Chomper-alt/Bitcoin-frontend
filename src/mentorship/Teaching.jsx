@@ -10,6 +10,7 @@ import { useCatalog } from "../learn/books";
 import { OutlineList, SessionKind, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, durationLabel, endTime, errText, fmtClock, fmtDate, fmtSession, localTimeZone, pct, toMinutes, upcomingSessions } from "./format";
 import { HpdmTeachingList } from "./Hpdm";
+import MentorshipNav from "./MentorshipNav";
 import "./mentorship.css";
 
 const NEEDS_YOU = ["requested", "planning"];
@@ -140,7 +141,7 @@ export function TeachingPanel() {
 
   return (
     <div className="mt-page">
-      <Link to="/dashboard/mentorship" className="mt-back"><ArrowLeft size={16} aria-hidden="true" /> Mentorship</Link>
+      <MentorshipNav />
       <header className="mt-head">
         <span className="mx-eyebrow">MetaTrader X Mentorship</span>
         <h2>Teaching</h2>

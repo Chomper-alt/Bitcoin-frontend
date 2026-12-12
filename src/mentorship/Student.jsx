@@ -26,6 +26,7 @@ import { useCatalog } from "../learn/books";
 import { MentorAvatar, MentorFilters, OutlineList, RecordLabel, SessionCalendar, ShowMoreMentors, StatTiles, TradingStyle, WeeklyPlan } from "./shared";
 import useMentorFinder from "./useMentorFinder";
 import { DAYS, MENTORSHIP_STATUS, errText, fmtDate, localTimeZone, pct, timeZones, toMinutes, upcomingSessions } from "./format";
+import MentorshipNav from "./MentorshipNav";
 import "./mentorship.css";
 import "../learn/plans.css";
 import { PlanPrice, ReferralNote } from "../learn/PlanPrice";
@@ -51,11 +52,7 @@ function useStudent() {
 }
 
 function Back() {
-  return (
-    <Link to="/dashboard/mentorship" className="mt-back">
-      <ArrowLeft size={16} aria-hidden="true" /> Mentorship
-    </Link>
-  );
+  return <MentorshipNav />;
 }
 
 // ---------- Requirements ----------
@@ -85,6 +82,9 @@ function EligibilityCard({ eligibility }) {
           <p className="mt-muted">
             {books.finished} of {books.required} books finished.
           </p>
+          <div className="mtp-bar" role="progressbar" aria-label="Books finished" aria-valuemin={0} aria-valuemax={books.required} aria-valuenow={books.finished}>
+            <span style={{ width: `${books.required ? Math.min(100, (books.finished / books.required) * 100) : 100}%` }} />
+          </div>
           {books.next.length > 0 && (
             <p className="mt-muted">
               Next:{" "}
@@ -102,6 +102,9 @@ function EligibilityCard({ eligibility }) {
             {practice.trades} of {practice.required} closed{practice.winRate != null ? ` · ${pct(practice.winRate, 0)} won` : ""}.{" "}
             <Link to="/dashboard/trade/demo">Open practice trading</Link>
           </p>
+          <div className="mtp-bar" role="progressbar" aria-label="Practice trades closed" aria-valuemin={0} aria-valuemax={practice.required} aria-valuenow={Math.min(practice.trades, practice.required)}>
+            <span style={{ width: `${Math.min(100, (practice.trades / practice.required) * 100)}%` }} />
+          </div>
         </Requirement>
       </ul>
       {eligibility.adminBypass && (
@@ -118,7 +121,7 @@ export function AvailabilityEditor({ value, onChange }) {
   const remove = (i) => onChange({ ...value, slots: value.slots.filter((_, j) => j !== i) });
   const add = () => onChange({ ...value, slots: [...value.slots, { day: 1, from: "18:00", to: "20:00" }] });
   return (
-    <fieldset className="mt-field">
+    <fieldset className="mt-field mtp-step">
       <legend>When are you free each week?</legend>
       <p className="mt-hint">Add every time you could study. Your mentor builds your classes and live sessions inside these times.</p>
       <label className="mt-inline">
@@ -183,10 +186,10 @@ function JoinForm({ home, mentors, onDone }) {
   if (!mentors.length) return <p className="mt-empty">No mentors have been appointed yet. Check back soon.</p>;
 
   return (
-    <form className="mt-card mt-form" onSubmit={submit} aria-labelledby="mt-join-title">
+    <form className="mt-card mt-form mtp-numbered" onSubmit={submit} aria-labelledby="mt-join-title">
       <h3 id="mt-join-title"><GraduationCap size={18} aria-hidden="true" /> Join as a student</h3>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>Choose your mentor</legend>
         <MentorFilters finder={finder} idPrefix="pick" />
         <div className="mt-pick">
@@ -209,7 +212,7 @@ function JoinForm({ home, mentors, onDone }) {
         <ShowMoreMentors finder={finder} />
       </fieldset>
 
-      <fieldset className="mt-field">
+      <fieldset className="mt-field mtp-step">
         <legend>How long?</legend>
         <ReferralNote pct={home.referralDiscount || 0} />
         <div className="mt-plan-pick">
@@ -227,7 +230,7 @@ function JoinForm({ home, mentors, onDone }) {
 
       <AvailabilityEditor value={availability} onChange={setAvailability} />
 
-      <div className="mt-field">
+      <div className="mt-field mtp-step">
         <label htmlFor="mt-note">What do you want to work on? <span className="mt-optional">(optional)</span></label>
         <textarea id="mt-note" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: I close winners too early and move my stops." />
       </div>
@@ -261,7 +264,7 @@ function Progress({ status }) {
   return (
     <ol className="mt-progress">
       {steps.map((label, i) => (
-        <li key={label} className={i <= at ? "done" : ""}>{label}</li>
+        <li key={label} className={`${i <= at ? "done" : ""} ${i === at ? "current" : ""}`} aria-current={i === at ? "step" : undefined}>{label}</li>
       ))}
     </ol>
   );
@@ -463,7 +466,7 @@ function ActivePanel({ home, books, onChange }) {
 
   return (
     <>
-      <div className="mt-tabs" role="tablist" aria-label="Mentorship panel">
+      <div className="mt-tabs mtp-pills" role="tablist" aria-label="Mentorship panel">
         {TABS.map(([id, label, icon]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
             {icon} {label}
@@ -568,16 +571,27 @@ export function StudentPanel() {
   const lapsed = status === "active" && !e.active;
 
   return (
-    <div className="mt-page">
+    <div className="mt-page mtl-page">
       <Back />
-      <header className="mt-head">
-        <span className="mx-eyebrow">MetaTrader X Mentorship</span>
-        <h2>{status === "active" && e.active ? "Your mentorship" : "Study with a mentor"}</h2>
-        {openStatus && status !== "active" && (
+      <header className="mtp-hero">
+        <span className="mx-eyebrow">General mentorship</span>
+        <h2>
+          {status === "active" && e.active
+            ? `Your mentorship with ${e.mentor?.name || "your mentor"}`
+            : openStatus
+              ? "Your mentorship"
+              : "Study one-to-one with a mentor"}
+        </h2>
+        {openStatus ? (
           <>
-            <p>{MENTORSHIP_STATUS[status]}</p>
-            <Progress status={status} />
+            <span className="mtp-status">{lapsed ? "Paid time ended: renew to continue" : MENTORSHIP_STATUS[status]}</span>
+            {status !== "active" && <Progress status={status} />}
           </>
+        ) : (
+          <p>
+            Choose a mentor and the times you're free. Your mentor builds a weekly plan of trade classes and live sessions
+            around them; you agree it, then pay. Plans run from 1 month ($300) to 1 year ($2,000).
+          </p>
         )}
       </header>
 
