@@ -14,6 +14,7 @@
     "android:release": "npm run cap:sync && cd android && gradlew assembleRelease"
   },
   "dependencies": {
+    "@capacitor-mlkit/translation": "^8.2.2",
     "@capacitor/android": "^8.4.0",
     "@capacitor/app": "^8.1.0",
     "@capacitor/core": "^8.4.0",

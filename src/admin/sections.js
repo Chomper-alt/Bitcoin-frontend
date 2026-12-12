@@ -8,6 +8,7 @@ import {
   LifeBuoy,
   Radio,
   Send,
+  ShieldAlert,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export const ADMIN_SECTIONS = [
   { to: "/admin/mentors", label: "Mentor hiring", icon: UserPlus },
   { to: "/admin/mentorship-students", label: "Mentorship students", icon: GraduationCap },
   { to: "/admin/hpdm", label: "HPDM requests", icon: Crown },
+  { to: "/admin/chat", label: "Chat moderation", icon: ShieldAlert },
   ...(COPY_TRADING_ENABLED
     ? [
         { to: "/admin/signals", label: "Signals", icon: Radio },

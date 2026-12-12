@@ -47,6 +47,7 @@ export const useInPanel = () => useContext(PanelContext);
 // Panel paths.
 export const PANEL = {
   home: "/mentorship",
+  messages: "/mentorship/messages",
   general: "/mentorship/general",
   hpdm: "/mentorship/hpdm",
   teaching: "/mentorship/teaching",

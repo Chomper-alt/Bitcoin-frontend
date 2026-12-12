@@ -5,7 +5,7 @@
 // update the matching document and its UPDATED date.
 
 export const SUPPORT_EMAIL = "metaxtrades@gmail.com";
-export const UPDATED = "12 December 2026";
+export const UPDATED = "13 December 2026";
 
 const terms = {
   id: "terms",
@@ -79,6 +79,8 @@ const terms = {
       title: "Mentorship",
       body: [
         "Students can join once they meet the entry requirements shown on the Student mentorship page. A student and mentor agree a weekly study plan, and classes and live sessions take place on the Platform.",
+        "\"One-to-one\" describes the teaching relationship: one mentor teaches one student. Live classes always have three people: the mentor, the student and a MetaTrader X moderator, who is there to protect the student and to make sure every class keeps to the Platform's teach-only policy. MetaTrader X will take disciplinary action against any mentor or student who breaks a rule in the agreement or rules they accepted, which may include a warning, suspension, ending the program or account, and reporting the matter to the relevant authorities.",
+        "Mentors and students talk through the Platform's chat. Messages that appear to share contact details, ask for payments or account access, or move trading outside the Platform are flagged for a MetaTrader X moderator to review. The Platform may offer a Translate button that uses your device's own translator; translations are automatic and may contain mistakes.",
         "Mentors are experienced traders whose application, interview and, where they connect one, read-only exchange record have been reviewed by the owners. A mentor's record label describes what the owners reviewed. It is not a promise of future results, and mentors can be wrong.",
         "Mentorship is education only. It is not an investment, pays no returns and adds nothing to any trading balance. Mentors must never ask students for money, account access, passwords, keys or contact outside the Platform. Please report any mentor who does, through Support.",
         "If your mentor stops mentoring during your plan, the owners will assign you a new mentor or refund the unused time.",
@@ -240,6 +242,7 @@ const privacy = {
             "Learning: the plans you hold, the books and chapters you have opened and finished, and when.",
             "Practice trading: your practice balance and the practice trades you place.",
             "Mentorship: for students, your requests, plan, availability, agreed study plan and progress; for mentor applicants and mentors, your application, experience, trading style, markets, interview notes, profile and activity log.",
+            "Mentorship chat: the messages you send and receive, when, the chat language you choose, and when you last read each chat. Messages that look like contact details, payments, wallet addresses, outside links or account access are flagged automatically. MetaTrader X moderators (admins) review flagged messages and may read the whole chat to do so; each time they open a chat is recorded. Translations made with the Translate button happen on your device and are not stored.",
             "HPDM: the request form you fill in (your full name, date of birth, country, time zone, language, wake and sleep times, study time, trading experience and style, platforms and markets, your goal and aim, and, if you choose to give them, ranges for your past trading results and planned capital), the owners' review notes and offer, your signed agreement (the name you typed, when, and your IP address) and, if a refund is due, the Bitcoin address you give for it.",
             "Exchange records: if a mentor applicant connects a read-only Binance or Bybit API key, the key (stored encrypted) and the trade history and account summaries read with it.",
             "Payments: your invoices, the Bitcoin address and amount for each, and the transaction ID and confirmations. Bitcoin transactions are public on the blockchain by design.",

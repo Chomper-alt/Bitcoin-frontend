@@ -156,6 +156,14 @@ const FAQ_GROUPS = [
         a: "You choose a mentor and the times you're free, agree a weekly study plan with them, then take classes and live sessions on the site. Mentors teach their process on real charts; they don't trade for you.",
       },
       {
+        q: "Is mentorship really one-to-one?",
+        a: "Yes: one mentor teaches one student. Live classes always have three people: your mentor, you, and a MetaTrader X moderator. The moderator is there to protect you and to make sure every class keeps to the site's teach-only policy. Mentors or students who break the agreement they signed face disciplinary action.",
+      },
+      {
+        q: "Can I message my mentor?",
+        a: "Yes. A chat with your mentor opens in your mentorship panel once they accept you (or once you accept your HPDM offer). Pick your language, and on the Android app or desktop Chrome a Translate button appears on messages in another language. Messages that share contact details, payments or logins are reviewed by a MetaTrader X moderator.",
+      },
+      {
         q: "What do I need before I can join?",
         a: "For general mentorship, finish the books in Academy Tracks 1–4 and close 100 practice trades. Mentors spend their time on students who already have the basics. HPDM has no entry requirements.",
       },
@@ -181,7 +189,7 @@ const FAQ_GROUPS = [
       },
       {
         q: "A mentor asked me for money or to talk on WhatsApp or Telegram. What do I do?",
-        a: "Don't pay and don't move off the site. Mentors must never ask students for money, crypto, account access or outside chats. Report it in a support ticket and the owners will act on it.",
+        a: "Don't pay and don't move off the site. Mentors must never ask students for money, crypto, account access or outside chats. Report it in a support ticket and the owners will act on it. If it happened in the mentorship chat, a moderator may already have been alerted.",
       },
       {
         q: "Can I become a mentor?",
