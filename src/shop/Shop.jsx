@@ -1,5 +1,5 @@
-// src/shop/Catalogue.jsx
-// The catalogue (it grew out of the shop, which replaced the old wallet), in three sections:
+// src/shop/Shop.jsx
+// The shop (it replaced the old wallet), in two sections:
 //   Personalization: app themes (and future skins)
 //   Loyalty: growth items such as the EXP boost
 // Members add anything to one cart and pay for it with a single Bitcoin invoice. Items have no
@@ -22,7 +22,7 @@ const errText = (err, fallback) => err?.response?.data?.message || fallback;
 const fmtDate = (d) => new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
 /** Every buyable thing as { id, name, priceUsd, owned, kind }, for the cart and checkout. */
-function useCatalogueItems(home, events) {
+function useShopItems(home, events) {
   return useMemo(() => {
     const out = [];
     for (const i of home?.items || []) {
@@ -130,7 +130,7 @@ function Checkout({ items, home, invoice: openInvoice, onPaid, onBack }) {
     <section className="sh-checkout sh-panel" aria-labelledby="sh-checkout-title">
       <div className="sh-checkout-head">
         <h3 id="sh-checkout-title"><ShoppingCart size={18} aria-hidden="true" /> Checkout</h3>
-        <button type="button" className="sh-link" onClick={onBack}>Back to the catalogue</button>
+        <button type="button" className="sh-link" onClick={onBack}>Back to the shop</button>
       </div>
       <ul className="sh-lines">
         {items.map((i) => (
@@ -277,11 +277,11 @@ function Loyalty({ boost, multiplier, cartButton }) {
 
 // ---------- Page ----------
 const SECTIONS = [
-  { key: "personalization", to: "/dashboard/catalogue", label: "Personalization", icon: Palette, end: true },
-  { key: "loyalty", to: "/dashboard/catalogue/loyalty", label: "Loyalty", icon: TrendingUp },
+  { key: "personalization", to: "/dashboard/shop", label: "Personalization", icon: Palette, end: true },
+  { key: "loyalty", to: "/dashboard/shop/loyalty", label: "Loyalty", icon: TrendingUp },
 ];
 
-export default function Catalogue() {
+export default function Shop() {
   const { section = "personalization" } = useParams();
   const navigate = useNavigate();
   const { user, setUser } = useUser();
@@ -329,14 +329,14 @@ export default function Catalogue() {
       setError("");
       if (shop.data.invoice && shop.data.invoice.status !== "paid") setCheckout(true);
     } catch (err) {
-      setError(errText(err, "The catalogue couldn't be loaded. Please try again."));
+      setError(errText(err, "The shop couldn't be loaded. Please try again."));
     }
   }, []);
   useEffect(() => {
     load();
   }, [load]);
 
-  const all = useCatalogueItems(home, events);
+  const all = useShopItems(home, events);
   // Event pages send members here to pay ("Go to checkout").
   useEffect(() => {
     if (location.state?.checkout && home && loadCart().length) setCheckout(true);
@@ -387,7 +387,7 @@ export default function Catalogue() {
       </div>
     );
   }
-  if (!home) return <AppLoader label="Loading the catalogue..." compact />;
+  if (!home) return <AppLoader label="Loading the shop..." compact />;
 
   const boost = home.items.find((i) => i.kind === "boost");
   const themes = home.items.filter((i) => i.kind === "theme");
@@ -428,7 +428,7 @@ export default function Catalogue() {
     <div className="sh" ref={topRef}>
       <header className="sh-hero">
         <div>
-          <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Catalogue</span>
+          <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Shop</span>
           <h2>Make MetaTrader X yours</h2>
           <p>Redesign the app and grow faster with passes for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
         </div>
@@ -438,7 +438,7 @@ export default function Catalogue() {
         </div>
       </header>
 
-      <nav className="cat-tabs" aria-label="Catalogue sections">
+      <nav className="cat-tabs" aria-label="Shop sections">
         {SECTIONS.map((s) => (
           <NavLink key={s.key} to={s.to} end={s.end} className={() => `cat-tab ${section === s.key ? "on" : ""}`}>
             {React.createElement(s.icon, { size: 16, "aria-hidden": true })}
@@ -448,13 +448,13 @@ export default function Catalogue() {
       </nav>
 
       {home.payments.testMode && (
-        <p className="sh-note"><Info size={16} aria-hidden="true" /> Test mode: payments use the Bitcoin test network and only admins can pay. Items bought in test mode don't carry over to the live catalogue.</p>
+        <p className="sh-note"><Info size={16} aria-hidden="true" /> Test mode: payments use the Bitcoin test network and only admins can pay. Items bought in test mode don't carry over to the live shop.</p>
       )}
 
       {preview && (
         <div className="sh-previewing" role="status">
           <Eye size={16} aria-hidden="true" />
-          <span>Previewing <strong>{SHOP_THEMES[preview]?.label}</strong>. Your own theme comes back when you leave the catalogue.</span>
+          <span>Previewing <strong>{SHOP_THEMES[preview]?.label}</strong>. Your own theme comes back when you leave the shop.</span>
           {(() => {
             const item = themes.find((t) => t.theme === preview);
             return item && !item.owned ? cartButton(item.id, item.priceUsd) : null;
@@ -469,12 +469,12 @@ export default function Catalogue() {
         <Personalization themes={themes} current={current} preview={preview} startPreview={startPreview} stopPreview={stopPreview} chooseTheme={chooseTheme} saving={saving} cartButton={cartButton} themeError={themeError} />
       ) : (
         <p className="sh-muted">
-          That section doesn't exist. <button type="button" className="sh-link" onClick={() => navigate("/dashboard/catalogue")}>Open the catalogue</button>
+          That section doesn't exist. <button type="button" className="sh-link" onClick={() => navigate("/dashboard/shop")}>Open the shop</button>
         </p>
       )}
 
       <p className="sh-fine">
-        Catalogue items have no cash value and can't be sold, transferred or withdrawn. They unlock no trading or money
+        Shop items have no cash value and can't be sold, transferred or withdrawn. They unlock no trading or money
         features. Receipts are under <Link to="/dashboard/purchases">Purchases</Link>.
       </p>
 

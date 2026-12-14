@@ -109,19 +109,19 @@ const terms = {
     },
     {
       id: "shop",
-      title: "Catalogue",
+      title: "Shop",
       body: [
-        "The catalogue sells app themes (Personalization) and growth items such as the EXP boost and event passes (Loyalty), paid in Bitcoin through an invoice on the Platform like other purchases. You can pay for several items with one invoice. Catalogue prices are fixed: the referral discount doesn't apply to them.",
+        "The shop sells app themes (Personalization) and growth items such as the EXP boost and event passes (Loyalty), paid in Bitcoin through an invoice on the Platform like other purchases. You can pay for several items with one invoice. Shop prices are fixed: the referral discount doesn't apply to them.",
         "Each item is bought once and stays on your account. Themes change how the app looks. The EXP boost gives you three times the usual XP (200% more) for chapters, books, tracks and practice wins from the day it is paid; it doesn't add XP for anything done before.",
         "XP and VIP levels measure learning activity, and with the EXP boost they also reflect that purchase. They are not a qualification or a measure of trading skill.",
-        "Catalogue items have no cash value. They can't be sold, transferred, withdrawn or exchanged, and they unlock no trading, deposits or other financial features. Purchases are non-refundable once the item is on your account, except where the law where you live gives you a right to a refund.",
+        "Shop items have no cash value. They can't be sold, transferred, withdrawn or exchanged, and they unlock no trading, deposits or other financial features. Purchases are non-refundable once the item is on your account, except where the law where you live gives you a right to a refund.",
       ],
     },
     {
       id: "events",
       title: "Events, the crypto seminar and weekend classes",
       body: [
-        "Passes are sold in the catalogue for one event or one weekend class each: an Event pass ($200), weekend class passes (a text pass with the class notes, $100, or a video pass to join live and watch the recording, notes included, $150), and crypto seminar passes from Common access (text, $100) to VIP access (a seat at the venue, $1,500) and travel packs. Each seminar level includes the ones below it.",
+        "Passes are sold in the shop for one event or one weekend class each: an Event pass ($200), weekend class passes (a text pass with the class notes, $100, or a video pass to join live and watch the recording, notes included, $150), and crypto seminar passes from Common access (text, $100) to VIP access (a seat at the venue, $1,500) and travel packs. Each seminar level includes the ones below it.",
         "Weekend classes are hosted by MetaTrader X and taught by our mentors. Members with an active mentorship plan can join them without a ticket.",
         "Speakers named for an event are those who have confirmed. If a speaker can't attend, we may replace them; the event goes ahead.",
         "Links to streams, podcasts and recordings are for the pass holder only. Sharing them may end your access.",
@@ -139,7 +139,7 @@ const terms = {
             "Prices are shown in US dollars and paid in Bitcoin through an invoice created on the Platform. The invoice shows the exact amount, the address and when it expires.",
             "Send the exact amount to the address shown, before the invoice expires. Bitcoin payments can't be reversed. Payments sent to another address, to an expired or old invoice, or for the wrong amount may be lost, and we may not be able to recover them.",
             "You pay any network fee charged by your wallet. Access starts automatically once the payment has the required confirmations on the blockchain.",
-            "Fees are non-refundable once access, a mentorship plan or a catalogue item has started, except as set out under Mentorship, HPDM and Events above, or where the law where you live gives you a right to a refund.",
+            "Fees are non-refundable once access, a mentorship plan or a shop item has started, except as set out under Mentorship, HPDM and Events above, or where the law where you live gives you a right to a refund.",
             "Only ever pay through an invoice shown on the Platform. We never ask for payment by message, email or any other way.",
           ],
         },

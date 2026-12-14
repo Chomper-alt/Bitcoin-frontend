@@ -20,10 +20,10 @@ const PRODUCTS = {
   academy: { label: "Academy plan", icon: BookOpen },
   mentorship: { label: "Mentorship", icon: GraduationCap },
   hpdm: { label: "HPDM", icon: Crown },
-  shop: { label: "Catalogue", icon: ShoppingBag },
+  shop: { label: "Shop", icon: ShoppingBag },
 };
 
-const FILTERS = [["all", "All"], ["academy", "Academy"], ["mentorship", "Mentorship"], ["hpdm", "HPDM"], ["shop", "Catalogue"]];
+const FILTERS = [["all", "All"], ["academy", "Academy"], ["mentorship", "Mentorship"], ["hpdm", "HPDM"], ["shop", "Shop"]];
 
 const formatDate = (value) =>
   new Date(value).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -86,7 +86,7 @@ export default function Purchases() {
         {shown.length === 0 ? (
           <p className="tx-empty">
             {receipts.length === 0 ? (
-              <>No purchases yet. Receipts appear here once a Bitcoin payment confirms: <Link to="/dashboard/learn/plans">Academy plans</Link>, mentorship and the <Link to="/dashboard/catalogue">catalogue</Link>.</>
+              <>No purchases yet. Receipts appear here once a Bitcoin payment confirms: <Link to="/dashboard/learn/plans">Academy plans</Link>, mentorship and the <Link to="/dashboard/shop">shop</Link>.</>
             ) : (
               "Nothing in this category yet."
             )}

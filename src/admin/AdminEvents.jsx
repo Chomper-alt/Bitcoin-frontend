@@ -252,7 +252,7 @@ export default function AdminEvents() {
   return (
     <div className="mt-page mt-admin">
       <header className="mt-head">
-        <span className="mx-eyebrow">Catalogue</span>
+        <span className="mx-eyebrow">Shop</span>
         <h2>Events and weekend classes</h2>
         <p>Live events, the quarterly crypto seminar and Lecture Theater classes. Create a draft, add the confirmed speakers or teaching mentors and the links pass holders get, then publish. Weekend classes are free for members with an active mentorship plan.</p>
       </header>

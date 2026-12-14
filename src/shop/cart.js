@@ -1,6 +1,6 @@
 // src/shop/cart.js
-// The catalogue cart, shared by the catalogue and the event pages: a list of item ids kept on
-// this device. Checkout happens in the catalogue.
+// The shop cart, shared by the shop and the event pages: a list of item ids kept on
+// this device. Checkout happens in the shop.
 const CART_KEY = "shopCart";
 const EVENT = "shopcart";
 

@@ -2,7 +2,7 @@
 // Events and the Lecture Theater.
 //   /dashboard/events: live events and the quarterly crypto seminar
 //   /dashboard/theater: weekend classes hosted by the owners, taught by different mentors
-// Each pass is for one event or class and goes in the catalogue cart (one Bitcoin invoice).
+// Each pass is for one event or class and goes in the shop cart (one Bitcoin invoice).
 // Content (stream, podcast, recording, notes, venue) is shown only to members with a pass,
 // and weekend classes also to members with an active mentorship plan.
 import React, { useCallback, useEffect, useState } from "react";
@@ -41,7 +41,7 @@ function CartBar({ cart }) {
     <aside className="ev-cartbar" aria-label="Your cart">
       <ShoppingCart size={18} aria-hidden="true" />
       <span>{cart.length} {cart.length === 1 ? "item" : "items"} in your cart</span>
-      <button type="button" className="mx-btn mx-btn-primary" onClick={() => navigate("/dashboard/catalogue", { state: { checkout: true } })}>Go to checkout</button>
+      <button type="button" className="mx-btn mx-btn-primary" onClick={() => navigate("/dashboard/shop", { state: { checkout: true } })}>Go to checkout</button>
     </aside>
   );
 }
