@@ -1,0 +1,156 @@
+/* src/shop/shop-themes.css
+   App themes bought in the shop, set as <html data-accent="shop-…"> like the VIP themes.
+   The $25 themes change the accent colour and background glow. The $50 themes (Rainbow and
+   Gold Luxe) also restyle buttons, the active menu item and the background. Green and red
+   for prices going up and down stay the same in every theme. */
+
+:root[data-accent="shop-pink"] {
+  --accent: #ff5fa2;
+  --accent-2: #e0368a;
+  --accent-hover: #ff85b8;
+  --accent-soft: rgba(255, 95, 162, 0.14);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 95, 162, 0.12), transparent 70%), #0a0e14;
+}
+:root[data-theme="light"][data-accent="shop-pink"] {
+  --accent: #d6336c;
+  --accent-2: #b52659;
+  --accent-hover: #b52659;
+  --accent-soft: rgba(214, 51, 108, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(214, 51, 108, 0.07), transparent 70%), #f6f8fb;
+}
+
+:root[data-accent="shop-red"] {
+  --accent: #ff4d6a;
+  --accent-2: #e11d48;
+  --accent-hover: #ff7088;
+  --accent-soft: rgba(255, 77, 106, 0.14);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(225, 29, 72, 0.13), transparent 70%), #0b0d13;
+}
+:root[data-theme="light"][data-accent="shop-red"] {
+  --accent: #c8102e;
+  --accent-2: #a50d26;
+  --accent-hover: #a50d26;
+  --accent-soft: rgba(200, 16, 46, 0.08);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(200, 16, 46, 0.06), transparent 70%), #f6f8fb;
+}
+
+:root[data-accent="shop-green"] {
+  --accent: #2dd4a0;
+  --accent-2: #10b981;
+  --accent-hover: #5ee0b8;
+  --accent-soft: rgba(45, 212, 160, 0.13);
+  --button-text: #03160f;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%), #090f0e;
+}
+:root[data-theme="light"][data-accent="shop-green"] {
+  --accent: #047857;
+  --accent-2: #065f46;
+  --accent-hover: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(4, 120, 87, 0.07), transparent 70%), #f6f9f8;
+}
+
+:root[data-accent="shop-yellow"] {
+  --accent: #facc15;
+  --accent-2: #eab308;
+  --accent-hover: #fde047;
+  --accent-soft: rgba(250, 204, 21, 0.13);
+  --button-text: #1a1500;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(250, 204, 21, 0.1), transparent 70%), #0d0d0a;
+}
+:root[data-theme="light"][data-accent="shop-yellow"] {
+  --accent: #a16207;
+  --accent-2: #854d0e;
+  --accent-hover: #854d0e;
+  --accent-soft: rgba(161, 98, 7, 0.09);
+  --button-text: #ffffff;
+  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(234, 179, 8, 0.09), transparent 70%), #fafaf5;
+}
+
+/* ---------- Rainbow ($50) ---------- */
+:root[data-accent="shop-rainbow"] {
+  --accent: #8b7bff;
+  --accent-2: #6d5dfc;
+  --accent-hover: #a597ff;
+  --accent-soft: rgba(139, 123, 255, 0.14);
+  --button-text: #ffffff;
+  --shop-gradient: linear-gradient(90deg, #ff4d6d, #ff9f43, #ffd93d, #3ddc97, #3aa0ff, #a06bff, #ff4d6d);
+  --bg-gradient: radial-gradient(ellipse 45% 40% at 10% -5%, rgba(255, 77, 109, 0.13), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 50% -10%, rgba(61, 220, 151, 0.1), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 90% -5%, rgba(58, 160, 255, 0.14), transparent 70%), #0a0c14;
+}
+:root[data-theme="light"][data-accent="shop-rainbow"] {
+  --accent: #6d4aff;
+  --accent-2: #5534e6;
+  --accent-hover: #5534e6;
+  --accent-soft: rgba(109, 74, 255, 0.09);
+  --bg-gradient: radial-gradient(ellipse 45% 40% at 10% -5%, rgba(255, 77, 109, 0.08), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 50% -10%, rgba(61, 220, 151, 0.07), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 90% -5%, rgba(58, 160, 255, 0.09), transparent 70%), #f7f8fc;
+}
+:root[data-accent="shop-rainbow"] .mx-btn-primary {
+  background: var(--shop-gradient);
+  background-size: 200% 100%;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  animation: shop-rainbow-flow 8s linear infinite;
+}
+:root[data-accent="shop-rainbow"] .mx-btn-primary:hover {
+  filter: brightness(1.08);
+}
+:root[data-accent="shop-rainbow"] .nav-link.active,
+:root[data-accent="shop-rainbow"] .mp-nav a.active {
+  box-shadow: inset 3px 0 0 transparent;
+  border-image: var(--shop-gradient) 1;
+  border-left: 3px solid;
+}
+@keyframes shop-rainbow-flow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* ---------- Gold Luxe ($50) ---------- */
+:root[data-accent="shop-gold"] {
+  --accent: #e9c46a;
+  --accent-2: #d4a017;
+  --accent-hover: #f4d98b;
+  --accent-soft: rgba(233, 196, 106, 0.13);
+  --button-text: #1c1403;
+  --shop-gradient: linear-gradient(135deg, #fff1a8 0%, #e2b33c 35%, #a87a12 60%, #f6d77a 100%);
+  --border-color: rgba(233, 196, 106, 0.16);
+  --bg-gradient: radial-gradient(ellipse 70% 45% at 50% -10%, rgba(233, 196, 106, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 100% 100%, rgba(168, 122, 18, 0.08), transparent 70%), #0c0a06;
+}
+:root[data-theme="light"][data-accent="shop-gold"] {
+  --accent: #9a6f0a;
+  --accent-2: #7d5a08;
+  --accent-hover: #7d5a08;
+  --accent-soft: rgba(154, 111, 10, 0.09);
+  --border-color: rgba(154, 111, 10, 0.2);
+  --button-text: #1c1403;
+  --bg-gradient: radial-gradient(ellipse 70% 45% at 50% -10%, rgba(212, 160, 23, 0.1), transparent 70%), #fbf8f0;
+}
+:root[data-accent="shop-gold"] .mx-btn-primary {
+  background: var(--shop-gradient);
+  color: #1c1403 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px rgba(212, 160, 23, 0.25);
+}
+:root[data-accent="shop-gold"] .mx-btn-primary:hover {
+  filter: brightness(1.06);
+}
+:root[data-accent="shop-gold"] .nav-link.active,
+:root[data-accent="shop-gold"] .mp-nav a.active {
+  box-shadow: inset 3px 0 0 #e2b33c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-accent="shop-rainbow"] .mx-btn-primary {
+    animation: none;
+  }
+}

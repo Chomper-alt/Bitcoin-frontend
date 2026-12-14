@@ -17,7 +17,7 @@ import {
   Star,
   UserRound,
   UsersRound,
-  Wallet as WalletIcon,
+  ShoppingBag,
 } from "lucide-react";
 import VipBadge from "../vip/VipBadge";
 import "../styles/DashboardLayout.css";
@@ -32,11 +32,11 @@ const NAV_GROUPS = [
     label: "Trading",
     items: [
       { name: "Overview", path: "/dashboard/overview", icon: LayoutDashboard },
-      { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
-      { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
-      { name: "Transactions", path: "/dashboard/transactions", icon: ReceiptText },
+      { name: "Practice trading", path: "/dashboard/trade", icon: BarChart3 },
       { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
       { name: "Mentorship", path: "/dashboard/mentorship", icon: GraduationCap },
+      { name: "Shop", path: "/dashboard/shop", icon: ShoppingBag },
+      { name: "Purchases", path: "/dashboard/purchases", icon: ReceiptText },
     ],
   },
   {
@@ -60,20 +60,18 @@ const NAV_GROUPS = [
 
 const BOTTOM_ITEMS = [
   { name: "Overview", path: "/dashboard/overview", icon: LayoutDashboard },
-  { name: "Trade", path: "/dashboard/trade", icon: BarChart3 },
-  { name: "Wallet", path: "/dashboard/wallet", icon: WalletIcon },
-  { name: "History", path: "/dashboard/transactions", icon: ReceiptText },
+  { name: "Practice", path: "/dashboard/trade", icon: BarChart3 },
+  { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
+  { name: "Shop", path: "/dashboard/shop", icon: ShoppingBag },
 ];
 
 const PAGE_TITLES = [
   ["/dashboard/overview", "Overview"],
   ["/dashboard/learn", "Trading Academy"],
   ["/dashboard/mentorship", "Mentorship"],
-  ["/dashboard/trade/demo", "Practice trading"],
-  ["/dashboard/trade/live", "Live trading"],
-  ["/dashboard/trade", "Trade"],
-  ["/dashboard/wallet", "Wallet"],
-  ["/dashboard/transactions", "Transactions"],
+  ["/dashboard/trade", "Practice trading"],
+  ["/dashboard/shop", "Shop"],
+  ["/dashboard/purchases", "Purchases"],
   ["/dashboard/profile", "Profile"],
   ["/dashboard/vip", "VIP"],
   ["/dashboard/referrals", "Referrals"],
@@ -120,15 +118,14 @@ const DashboardLayout = () => {
   const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Account";
   const avatar = getUserAvatarUrl(user) || "/images/default-avatar.png";
 
-  const isWalletRoute = isActivePath(current, "/dashboard/wallet");
-  const isDedicatedSimulator =
-    isActivePath(current, "/dashboard/trade/demo") || isActivePath(current, "/dashboard/trade/live");
+  // The practice terminal fills the screen.
+  const isDedicatedSimulator = isActivePath(current, "/dashboard/trade");
 
   const closeSidebar = () => setSidebarOpen(false);
 
   return (
     <div
-      className={`dashboard-container ${isDedicatedSimulator ? "dashboard-simulator-mode" : ""} ${isWalletRoute ? "dashboard-wallet-mode" : ""}`}
+      className={`dashboard-container ${isDedicatedSimulator ? "dashboard-simulator-mode" : ""}`}
     >
       {/* Mobile top bar */}
       <header className="dashboard-mobile-topbar">

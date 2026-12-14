@@ -2,6 +2,7 @@
 // VIP levels as shown in the app: name, XP needed, badge icon and colour, and the app theme
 // each level unlocks. The XP rules and thresholds live on the server
 // (bitcoin-backend/config/prestigeConfig.js); keep the two in step.
+import { SHOP_THEME_IDS } from "../shop/items";
 import { Award, BookOpen, Crown, Flame, Gem, Infinity as InfinityIcon, Leaf, Sprout, Star } from "lucide-react";
 
 export const VIP_LEVELS = [
@@ -18,12 +19,13 @@ export const VIP_LEVELS = [
 
 export const vipLevel = (level) => VIP_LEVELS[Math.max(0, Math.min(VIP_LEVELS.length - 1, Number(level) || 0))];
 
-// The app theme: an accent colour set on <html data-accent>, styled in vip-themes.css.
+// The app theme: an accent colour set on <html data-accent>, styled in vip-themes.css (level
+// themes) and src/shop/shop-themes.css (themes bought in the shop).
 const KEY = "vipTheme";
 export const VIP_THEMES = VIP_LEVELS.map((l) => l.theme);
 
 export function applyVipTheme(theme) {
-  const t = VIP_THEMES.includes(theme) ? theme : "classic";
+  const t = VIP_THEMES.includes(theme) || SHOP_THEME_IDS.includes(theme) ? theme : "classic";
   if (t === "classic") {
     document.documentElement.removeAttribute("data-accent");
     localStorage.removeItem(KEY);

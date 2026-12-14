@@ -10,7 +10,7 @@ const features = [
   },
   {
     title: "Demo account",
-    desc: "Practise strategies on simulated markets before you commit to a live trade.",
+    desc: "Practise strategies at real market prices with a free practice balance, with nothing at risk.",
     icon: <FlaskConical size={20} strokeWidth={1.8} />,
   },
   {

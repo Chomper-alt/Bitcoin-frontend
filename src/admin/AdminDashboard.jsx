@@ -2,7 +2,7 @@
 // Admin overview: a few counts and shortcuts to each section.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, ChevronRight, Clock, UserCheck, Users } from "lucide-react";
+import { ChevronRight, DollarSign, Receipt, UserCheck, Users } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { ADMIN_SECTIONS } from "./sections";
@@ -24,8 +24,12 @@ export default function Dashboard() {
   const tiles = [
     { label: "Users", value: stats?.totalUsers, icon: Users },
     { label: "Active users", value: stats?.activeUsers, icon: UserCheck },
-    { label: "Transactions", value: stats?.totalTransactions, icon: ArrowLeftRight },
-    { label: "Pending withdrawals", value: stats?.pendingWithdrawals, icon: Clock, to: "/admin/transactions" },
+    { label: "Paid invoices", value: stats?.paidInvoices, icon: Receipt },
+    {
+      label: stats?.testMode ? "Revenue (test network)" : "Revenue",
+      value: stats?.revenueUsd == null ? undefined : `$${Number(stats.revenueUsd).toLocaleString("en-US", { maximumFractionDigits: 2 })}`,
+      icon: DollarSign,
+    },
   ];
 
   return (

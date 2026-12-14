@@ -241,7 +241,7 @@ export default function AcademyPlans() {
             {access.pdf !== "none" ? ", with PDF downloads," : ""} and is active until <strong>{formatDate(access.endsAt)}</strong>.
             A higher plan upgrades you straight away; any plan's time is added to the end of your current one.
           </p>
-          <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
+          <Link to="/dashboard/purchases" className="ac-link">Receipts</Link>
           <Link to="/dashboard/learn" className="ac-link">Go to the books</Link>
         </div>
       )}

@@ -1,7 +1,6 @@
 // src/admin/sections.js
 // The admin sections, shared by the navigation and the overview shortcuts.
 import {
-  ArrowLeftRight,
   Crown,
   GraduationCap,
   LayoutDashboard,
@@ -17,7 +16,6 @@ import { COPY_TRADING_ENABLED } from "../config/features";
 export const ADMIN_SECTIONS = [
   { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/admin/users", label: "Users", icon: Users },
-  { to: "/admin/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/admin/tickets", label: "Tickets", icon: LifeBuoy },
   { to: "/admin/mentors", label: "Mentor hiring", icon: UserPlus },
   { to: "/admin/mentorship-students", label: "Mentorship students", icon: GraduationCap },

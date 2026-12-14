@@ -1,7 +1,7 @@
 // src/App.jsx
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useUser } from "./contexts/UserContext";
-import { COPY_TRADING_ENABLED, DEPOSITS_ENABLED, WITHDRAWALS_ENABLED } from "./config/features";
+import { COPY_TRADING_ENABLED } from "./config/features";
 
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
@@ -30,25 +30,18 @@ import PanelHome from "./mentorship/panel/PanelHome";
 import MentorshipChat from "./mentorship/chat/Chat";
 import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
+import PracticeTrade from "./dashboard/trade/PracticeTrade";
+import Shop from "./shop/Shop";
+import Purchases from "./dashboard/Purchases";
 import VIP from "./dashboard/VipDashboard";
-import Wallet from "./dashboard/Wallet";
-import Transactions from "./dashboard/Transactions";
 import Referrals from "./dashboard/Referrals";
 import Settings from "./dashboard/Settings";
-import Trade from "./dashboard/Trade";
-import LiveTrade from "./dashboard/trade/LiveTrade";
-import CopyTrade from "./dashboard/trade/CopyTrade";
-import RequestSignalCode from "./pages/RequestSignalCode";
 
-import WalletHistory from "./pages/WalletHistory";
-import Deposit from "./dashboard/Deposit";
-import Withdraw from "./dashboard/Withdraw";
 import VerifyPhone from "./pages/VerifyPhone";
 
 import Admin from "./pages/Admin";
 import AdminDashboard from "./admin/AdminDashboard";
 import ManageUsers from "./admin/ManageUsers";
-import ManageTransactions from "./admin/ManageTransactions";
 import ManageTickets from "./admin/ManageTickets";
 import AdminSignals from "./admin/AdminSignals";
 import AdminSignalRequests from "./admin/AdminSignalRequest";
@@ -132,65 +125,22 @@ function App() {
           <Route path="mentorship/teaching/*" element={<ToPanel />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
-          <Route path="wallet" element={<Wallet />} />
-          <Route path="transactions" element={<Transactions />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="purchases" element={<Purchases />} />
           <Route path="referrals" element={<Referrals />} />
           <Route path="settings" element={<Settings />} />
-          <Route path="trade" element={<Trade />} />
-          <Route path="trade/demo" element={<LiveTrade mode="practice" />} />
-          <Route path="trade/live" element={<LiveTrade />} />
-          {/* Copy trading is switched off in src/config/features.js; old links go to the trade menu */}
-          <Route
-            path="trade/copy"
-            element={COPY_TRADING_ENABLED ? <CopyTrade /> : <Navigate to="/dashboard/trade" replace />}
-          />
-          <Route
-            path="request-signal"
-            element={COPY_TRADING_ENABLED ? <RequestSignalCode /> : <Navigate to="/dashboard/trade" replace />}
-          />
+          {/* Trading is practice only: a free practice balance at real prices */}
+          <Route path="trade" element={<PracticeTrade />} />
+          {/* Old links: the wallet became the shop; live trading, copy trading and signals are gone */}
+          <Route path="wallet" element={<Navigate to="/dashboard/shop" replace />} />
+          <Route path="transactions" element={<Navigate to="/dashboard/purchases" replace />} />
+          <Route path="trade/*" element={<Navigate to="/dashboard/trade" replace />} />
+          <Route path="request-signal" element={<Navigate to="/dashboard/trade" replace />} />
         </Route>
 
-        {/* DIRECT WALLET ROUTES */}
-        <Route
-          path="/wallet"
-          element={
-            <RequireUser>
-              <Wallet />
-            </RequireUser>
-          }
-        />
-        <Route
-          path="/wallet/deposit"
-          element={
-            DEPOSITS_ENABLED ? (
-              <RequireUser>
-                <Deposit />
-              </RequireUser>
-            ) : (
-              <Navigate to="/wallet" replace />
-            )
-          }
-        />
-        <Route
-          path="/wallet/withdraw"
-          element={
-            WITHDRAWALS_ENABLED ? (
-              <RequireUser>
-                <Withdraw />
-              </RequireUser>
-            ) : (
-              <Navigate to="/wallet" replace />
-            )
-          }
-        />
-        <Route
-          path="/wallet-history"
-          element={
-            <RequireUser>
-              <WalletHistory />
-            </RequireUser>
-          }
-        />
+        {/* Old wallet links go to the shop */}
+        <Route path="/wallet/*" element={<Navigate to="/dashboard/shop" replace />} />
+        <Route path="/wallet-history" element={<Navigate to="/dashboard/purchases" replace />} />
 
         {/* MENTORSHIP PANEL: mentors and students (members in a general mentorship or HPDM) */}
         <Route
@@ -229,7 +179,6 @@ function App() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<ManageUsers />} />
           <Route path="mod" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="transactions" element={<ManageTransactions />} />
           <Route path="tickets" element={<ManageTickets />} />
           <Route path="mentors" element={<AdminMentorQueue />} />
           <Route path="mentors/:id" element={<AdminMentorApplication />} />

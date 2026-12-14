@@ -90,7 +90,7 @@ export function AccessBanner({ access, stats }) {
           day later.
         </p>
         <Link to="/dashboard/learn/plans" className="ac-link">Plan</Link>
-        <Link to="/dashboard/transactions#receipts" className="ac-link">Receipts</Link>
+        <Link to="/dashboard/purchases" className="ac-link">Receipts</Link>
       </div>
     );
   }

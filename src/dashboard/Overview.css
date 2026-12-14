@@ -323,3 +323,23 @@
     height: 200px;
   }
 }
+
+.ov-heading p {
+  margin: 4px 0 0;
+}
+
+.ov-pair-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ov-pair-icon {
+  color: var(--accent);
+}
+
+.ov-value-note {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}

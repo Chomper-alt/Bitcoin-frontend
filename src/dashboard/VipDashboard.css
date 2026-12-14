@@ -443,3 +443,33 @@
     grid-area: action;
   }
 }
+
+/* EXP boost (bought in the shop) */
+.vip-boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border: 1px dashed var(--border-strong, var(--border-color));
+  border-radius: 99px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vip-boost.on {
+  border: 0;
+  color: #1b1200;
+  background: linear-gradient(135deg, #ffe066, #ffb020);
+}
+
+.vip-activity-xp small {
+  margin-left: 4px;
+  color: #ffb020;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}

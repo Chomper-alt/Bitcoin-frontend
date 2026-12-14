@@ -5,7 +5,7 @@
 // update the matching document and its UPDATED date.
 
 export const SUPPORT_EMAIL = "metaxtrades@gmail.com";
-export const UPDATED = "13 December 2026";
+export const UPDATED = "14 December 2026";
 
 const terms = {
   id: "terms",
@@ -108,6 +108,16 @@ const terms = {
       ],
     },
     {
+      id: "shop",
+      title: "Shop",
+      body: [
+        "The shop sells an EXP boost and app themes, paid in Bitcoin through an invoice on the Platform like other purchases. Shop prices are fixed: the referral discount doesn't apply to them.",
+        "Each item is bought once and stays on your account. Themes change how the app looks. The EXP boost gives you three times the usual XP (200% more) for chapters, books, tracks and practice wins from the day it is paid; it doesn't add XP for anything done before.",
+        "XP and VIP levels measure learning activity, and with the EXP boost they also reflect that purchase. They are not a qualification or a measure of trading skill.",
+        "Shop items have no cash value. They can't be sold, transferred, withdrawn or exchanged, and they unlock no trading, deposits or other financial features. Purchases are non-refundable once the item is on your account, except where the law where you live gives you a right to a refund.",
+      ],
+    },
+    {
       id: "payments",
       title: "Payments and refunds",
       body: [
@@ -116,7 +126,7 @@ const terms = {
             "Prices are shown in US dollars and paid in Bitcoin through an invoice created on the Platform. The invoice shows the exact amount, the address and when it expires.",
             "Send the exact amount to the address shown, before the invoice expires. Bitcoin payments can't be reversed. Payments sent to another address, to an expired or old invoice, or for the wrong amount may be lost, and we may not be able to recover them.",
             "You pay any network fee charged by your wallet. Access starts automatically once the payment has the required confirmations on the blockchain.",
-            "Fees are non-refundable once access or a mentorship plan has started, except as set out under Mentorship and HPDM above, or where the law where you live gives you a right to a refund.",
+            "Fees are non-refundable once access, a mentorship plan or a shop item has started, except as set out under Mentorship and HPDM above, or where the law where you live gives you a right to a refund.",
             "Only ever pay through an invoice shown on the Platform. We never ask for payment by message, email or any other way.",
           ],
         },

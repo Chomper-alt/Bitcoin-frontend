@@ -3,7 +3,7 @@
 // profile badge and an app theme for each level. VIP is learning progress only.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Check, Info, LineChart, Lock, Palette, ScrollText, Trophy } from "lucide-react";
+import { BookOpen, Check, Info, LineChart, Lock, Palette, ScrollText, Trophy, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -82,6 +82,11 @@ export default function VipDashboard() {
           <span className="vip-eyebrow">Level {current.level} of {VIP_LEVELS.length - 1}</span>
           <h3 id="vip-level-title">{current.name}</h3>
           <p className="vip-xp"><strong>{fmt(data.xp)}</strong> XP</p>
+          {data.boost ? (
+            <span className="vip-boost on"><Zap size={13} aria-hidden="true" /> {data.boost.multiplier}× EXP boost active</span>
+          ) : (
+            <Link to="/dashboard/shop" className="vip-boost"><Zap size={13} aria-hidden="true" /> Get the EXP boost</Link>
+          )}
         </div>
         <div className="vip-hero-progress">
           {next ? (
@@ -163,7 +168,7 @@ export default function VipDashboard() {
                   <strong>{a.title}</strong>
                   <span>{[a.detail, fmtDate(a.at)].filter(Boolean).join(" · ")}</span>
                 </span>
-                <span className="vip-activity-xp">+{fmt(a.xp)} XP</span>
+                <span className="vip-activity-xp">+{fmt(a.xp)} XP{a.boosted && <small> boosted</small>}</span>
               </li>
             ))}
           </ul>
@@ -179,7 +184,8 @@ export default function VipDashboard() {
         <Info size={16} aria-hidden="true" />
         <span>
           VIP is simply your learning progress. It gives no financial benefit, and doesn't unlock deposits, withdrawals,
-          trading with real money, copy trading or signals. What you get is a profile badge and app themes.
+          trading with real money, copy trading or signals. What you get is a profile badge and app themes. The shop's
+          EXP boost triples the XP you earn from the day you buy it; more themes are in the shop.
         </span>
       </p>
     </div>
