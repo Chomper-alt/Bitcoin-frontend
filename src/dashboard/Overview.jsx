@@ -1,10 +1,11 @@
 // src/dashboard/Overview.jsx
-// Portfolio overview: balance, P/L, open positions and recent trades,
-// built from the wallet balance and the user's live-trade history.
+// The dashboard overview: practice trading (balance, profit or loss, win rate, the last 30 days
+// and recent trades) and the account value, which is the total the member has paid for
+// learning: Academy plans, mentorship, HPDM and shop items (GET /api/overview).
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, Crown, GraduationCap, ShoppingBag } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -29,14 +30,11 @@ const pairLabel = (pair = "") => {
 };
 
 const tone = (value) => (num(value) > 0 ? "up" : num(value) < 0 ? "down" : "");
-
-const shortDate = (value) =>
-  value ? new Date(value).toLocaleDateString([], { month: "short", day: "numeric" }) : "";
-
+const shortDate = (value) => (value ? new Date(value).toLocaleDateString([], { month: "short", day: "numeric" }) : "");
 const dateTime = (value) =>
-  value
-    ? new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
-    : "—";
+  value ? new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+
+const PRODUCT_ICONS = { academy: BookOpen, mentorship: GraduationCap, hpdm: Crown, shop: ShoppingBag };
 
 // Chart colours come from the theme's CSS variables (SVG attributes can't use var()).
 const useChartColors = (theme) =>
@@ -50,7 +48,7 @@ const useChartColors = (theme) =>
       card: read("--card-bg-strong", "#151d2a"),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme]);
+  }, [theme, document.documentElement.dataset.accent]);
 
 const StatCard = ({ label, value, sub, valueTone }) => (
   <div className="ov-stat">
@@ -64,285 +62,166 @@ const Overview = () => {
   const { user } = useUser();
   const { theme } = useTheme();
   const colors = useChartColors(theme);
-
-  const [balance, setBalance] = useState(null);
-  const [trades, setTrades] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      const [balanceRes, tradesRes] = await Promise.allSettled([
-        api.get("/api/wallet/balance"),
-        api.get("/api/livetrading/mytrades"),
-      ]);
-      if (!active) return;
-      if (balanceRes.status === "fulfilled") setBalance(num(balanceRes.value.data?.balance));
-      if (tradesRes.status === "fulfilled") {
-        const data = tradesRes.value.data;
-        setTrades(Array.isArray(data) ? data : data?.trades || []);
-      }
-      if (balanceRes.status === "rejected" && tradesRes.status === "rejected") {
-        setError("We couldn't load your account data. Please refresh to try again.");
-      }
-      setLoading(false);
-    })();
+    api
+      .get("/api/overview")
+      .then((res) => active && setData(res.data))
+      .catch((err) => active && setError(err?.response?.data?.message || "Your overview couldn't be loaded. Please try again."));
     return () => {
       active = false;
     };
   }, []);
 
-  const stats = useMemo(() => {
-    const closed = trades
-      .filter((t) => t.status === "closed")
-      .sort((a, b) => new Date(a.closedAt || a.updatedAt) - new Date(b.closedAt || b.updatedAt));
-    const open = trades.filter((t) => t.status === "open");
-
-    const totalPnl = closed.reduce((sum, t) => sum + num(t.profitLoss), 0);
-    const wins = closed.filter((t) => num(t.profitLoss) > 0).length;
-    const volume = trades.reduce((sum, t) => sum + num(t.capital), 0);
-    const openCapital = open.reduce((sum, t) => sum + num(t.capital), 0);
-
-    const since30 = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    const pnl30 = closed
-      .filter((t) => new Date(t.closedAt || t.updatedAt).getTime() >= since30)
-      .reduce((sum, t) => sum + num(t.profitLoss), 0);
-
-    let running = 0;
-    const curve = closed.map((t) => {
-      running += num(t.profitLoss);
-      return { date: shortDate(t.closedAt || t.updatedAt), pnl: Math.round(running * 100) / 100 };
-    });
-
-    const byPair = Object.values(
-      trades.reduce((acc, t) => {
-        const key = pairLabel(t.pair);
-        acc[key] = acc[key] || { pair: key, volume: 0, pnl: 0, count: 0 };
-        acc[key].volume += num(t.capital);
-        acc[key].pnl += t.status === "closed" ? num(t.profitLoss) : 0;
-        acc[key].count += 1;
-        return acc;
-      }, {})
-    ).sort((a, b) => b.volume - a.volume);
-
-    const recent = [...trades]
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 8);
-
-    return {
-      closedCount: closed.length,
-      totalPnl,
-      pnl30,
-      winRate: closed.length ? (wins / closed.length) * 100 : null,
-      wins,
-      volume,
-      open,
-      openCapital,
-      curve,
-      byPair,
-      recent,
-    };
-  }, [trades]);
-
-  if (loading) return <AppLoader label="Loading overview..." compact />;
+  if (!data && !error) return <AppLoader label="Loading your overview..." compact />;
 
   const firstName = user?.firstName || user?.username || "";
-  const accountValue = num(balance) + stats.openCapital;
+  const p = data?.practice;
+  const v = data?.accountValue;
+  const maxProduct = Math.max(1, ...(v?.byProduct || []).map((b) => b.usd));
 
   return (
     <div className="overview">
       <div className="ov-heading">
         <div>
           <h2>{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</h2>
-          <p>Here's how your account is doing.</p>
+          <p className="ov-muted">Your practice trading and your learning on MetaTrader X.</p>
         </div>
-        <Link to="/dashboard/trade/live" className="mx-btn mx-btn-primary">
-          New trade <ArrowRight size={16} aria-hidden="true" />
+        <Link to="/dashboard/trade" className="mx-btn mx-btn-primary">
+          Practice trading <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
 
       {error && <p className="ov-error">{error}</p>}
 
-      <section className="ov-stats" aria-label="Account summary">
-        <StatCard
-          label="Account value"
-          value={money(accountValue)}
-          sub={stats.openCapital > 0 ? `${money(balance)} available · ${money(stats.openCapital)} in trades` : "All funds available"}
-        />
-        <StatCard
-          label="Total profit / loss"
-          value={money(stats.totalPnl, { sign: true })}
-          valueTone={tone(stats.totalPnl)}
-          sub={`Last 30 days: ${money(stats.pnl30, { sign: true })}`}
-        />
-        <StatCard
-          label="Win rate"
-          value={stats.winRate === null ? "—" : `${stats.winRate.toFixed(1)}%`}
-          sub={`${stats.wins} of ${stats.closedCount} closed trades`}
-        />
-        <StatCard
-          label="Volume traded"
-          value={money(stats.volume)}
-          sub={`${trades.length} trade${trades.length === 1 ? "" : "s"} in total`}
-        />
-      </section>
+      {data && (
+        <>
+          <section className="ov-stats" aria-label="Account summary">
+            <StatCard
+              label="Account value"
+              value={money(v.totalUsd)}
+              sub={v.purchases ? `Paid for learning · ${v.purchases} purchase${v.purchases === 1 ? "" : "s"}` : "Paid for learning: Academy, mentorship, shop"}
+            />
+            <StatCard label="Practice balance" value={money(p.equity)} sub={`Started at ${money(p.size)}${p.open ? ` · ${money(p.inTrades)} in an open trade` : ""}`} />
+            <StatCard
+              label="Practice profit / loss"
+              value={money(p.profitLoss, { sign: true })}
+              valueTone={tone(p.profitLoss)}
+              sub={`${p.profitLossPct > 0 ? "+" : ""}${p.profitLossPct}% since ${shortDate(p.since)}`}
+            />
+            <StatCard
+              label="Win rate"
+              value={p.winRate == null ? "—" : `${p.winRate}%`}
+              sub={p.trades ? `${p.wins} won · ${p.losses} lost · ${p.trades} closed` : "No closed practice trades yet"}
+            />
+          </section>
 
-      <div className="ov-grid">
-        <section className="ov-card ov-chart-card" aria-labelledby="ov-pnl-title">
-          <div className="ov-card-head">
-            <h3 id="ov-pnl-title">Cumulative profit / loss</h3>
-            <span className={`ov-card-figure ${tone(stats.totalPnl)}`}>{money(stats.totalPnl, { sign: true })}</span>
-          </div>
-          {stats.curve.length > 1 ? (
-            <div className="ov-chart">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.curve} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                  <defs>
-                    <linearGradient id="ovPnlFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={colors.accent} stopOpacity={0.25} />
-                      <stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke={colors.grid} vertical={false} />
-                  <XAxis dataKey="date" tick={{ fill: colors.text, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={24} />
-                  <YAxis
-                    tick={{ fill: colors.text, fontSize: 12 }}
-                    tickLine={false}
-                    axisLine={false}
-                    width={64}
-                    tickFormatter={(v) => `$${Number(v).toLocaleString("en-US")}`}
-                  />
-                  <Tooltip
-                    formatter={(v) => [money(v, { sign: true }), "Cumulative P/L"]}
-                    contentStyle={{ background: colors.card, border: `1px solid ${colors.grid}`, borderRadius: 8 }}
-                    labelStyle={{ color: colors.text }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="pnl"
-                    stroke={colors.accent}
-                    strokeWidth={2}
-                    fill="url(#ovPnlFill)"
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="ov-empty">
-              <p>Your profit and loss chart appears after your first closed trades.</p>
-              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try practice trading</Link>
-            </div>
-          )}
-        </section>
+          <div className="ov-grid">
+            <section className="ov-card ov-chart-card" aria-labelledby="ov-balance-title">
+              <div className="ov-card-head">
+                <h3 id="ov-balance-title">Practice balance, last 30 days</h3>
+                <span className={`ov-card-figure ${tone(p.profitLoss)}`}>{money(p.profitLoss, { sign: true })}</span>
+              </div>
+              {p.trades ? (
+                <div className="ov-chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={p.curve} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="ovBalance" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={colors.accent} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid stroke={colors.grid} vertical={false} />
+                      <XAxis dataKey="day" tickFormatter={shortDate} tick={{ fill: colors.text, fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
+                      <YAxis tickFormatter={(x) => `$${Math.round(x).toLocaleString()}`} tick={{ fill: colors.text, fontSize: 11 }} axisLine={false} tickLine={false} width={72} domain={["auto", "auto"]} />
+                      <Tooltip
+                        contentStyle={{ background: colors.card, border: `1px solid ${colors.grid}`, borderRadius: 10 }}
+                        labelFormatter={shortDate}
+                        formatter={(x) => [money(x), "Balance"]}
+                      />
+                      <Area type="monotone" dataKey="balance" stroke={colors.accent} strokeWidth={2} fill="url(#ovBalance)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="ov-empty">
+                  <p>No closed practice trades yet. Practice uses real market prices with a free balance.</p>
+                  <Link to="/dashboard/trade" className="mx-btn mx-btn-secondary">Start practice trading</Link>
+                </div>
+              )}
+            </section>
 
-        <section className="ov-card" aria-labelledby="ov-markets-title">
-          <div className="ov-card-head">
-            <h3 id="ov-markets-title">By market</h3>
-          </div>
-          {stats.byPair.length ? (
-            <ul className="ov-pairs">
-              {stats.byPair.map((p) => (
-                <li key={p.pair}>
-                  <div className="ov-pair-row">
-                    <span className="ov-pair-name">{p.pair}</span>
-                    <span className={`ov-num ${tone(p.pnl)}`}>{money(p.pnl, { sign: true })}</span>
-                  </div>
-                  <div className="ov-bar" aria-hidden="true">
-                    <span style={{ width: `${stats.volume ? Math.max(4, (p.volume / stats.volume) * 100) : 0}%` }} />
-                  </div>
-                  <span className="ov-pair-meta">
-                    {money(p.volume)} volume · {p.count} trade{p.count === 1 ? "" : "s"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="ov-muted">No trades yet.</p>
-          )}
-        </section>
-      </div>
-
-      {stats.open.length > 0 && (
-        <section className="ov-card" aria-labelledby="ov-open-title">
-          <div className="ov-card-head">
-            <h3 id="ov-open-title">Open positions</h3>
-            <Link to="/dashboard/trade/live" className="ov-link">Go to live trading</Link>
-          </div>
-          <div className="ov-table-wrap">
-            <table className="ov-table">
-              <thead>
-                <tr>
-                  <th scope="col">Market</th>
-                  <th scope="col">Side</th>
-                  <th scope="col" className="ov-right">Amount</th>
-                  <th scope="col" className="ov-right">Entry</th>
-                  <th scope="col" className="ov-right">Closes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.open.map((t) => (
-                  <tr key={t._id}>
-                    <td className="ov-strong">{pairLabel(t.pair)}</td>
-                    <td><span className={`ov-side ${t.direction}`}>{t.direction === "sell" ? "Sell" : "Buy"}</span></td>
-                    <td className="ov-right ov-num">{money(t.capital)}</td>
-                    <td className="ov-right ov-num">{money(t.openPrice)}</td>
-                    <td className="ov-right">{dateTime(t.expiresAt)}</td>
-                  </tr>
+            <section className="ov-card" aria-labelledby="ov-value-title">
+              <div className="ov-card-head">
+                <h3 id="ov-value-title">Account value</h3>
+                <Link to="/dashboard/purchases" className="ov-link">Receipts</Link>
+              </div>
+              <ul className="ov-pairs">
+                {v.byProduct.map((b) => (
+                  <li key={b.key}>
+                    <div className="ov-pair-row">
+                      <span className="ov-pair-name">
+                        {React.createElement(PRODUCT_ICONS[b.key] || BookOpen, { size: 15, "aria-hidden": true, className: "ov-pair-icon" })} {b.label}
+                      </span>
+                      <span className="ov-num">{money(b.usd)}</span>
+                    </div>
+                    <div className="ov-bar" aria-hidden="true">
+                      <span style={{ width: `${(b.usd / maxProduct) * 100}%` }} />
+                    </div>
+                  </li>
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              <p className="ov-muted ov-value-note">
+                The total you've paid for learning on MetaTrader X. It isn't a balance: it can't be withdrawn or
+                traded.
+              </p>
+            </section>
           </div>
-        </section>
+
+          <section className="ov-card" aria-labelledby="ov-recent-title">
+            <div className="ov-card-head">
+              <h3 id="ov-recent-title">Recent practice trades</h3>
+              <Link to="/dashboard/trade" className="ov-link">Open practice trading</Link>
+            </div>
+            {p.recent.length ? (
+              <div className="ov-table-wrap">
+                <table className="ov-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Market</th>
+                      <th scope="col">Side</th>
+                      <th scope="col" className="ov-right">Amount</th>
+                      <th scope="col" className="ov-right">Entry</th>
+                      <th scope="col" className="ov-right">Exit</th>
+                      <th scope="col" className="ov-right">Result</th>
+                      <th scope="col" className="ov-right">Opened</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.recent.map((t) => (
+                      <tr key={t._id}>
+                        <td className="ov-strong">{pairLabel(t.pair)}</td>
+                        <td><span className={`ov-side ${t.direction}`}>{t.direction === "sell" ? "Sell" : "Buy"}</span></td>
+                        <td className="ov-right ov-num">{money(t.capital)}</td>
+                        <td className="ov-right ov-num">{money(t.openPrice)}</td>
+                        <td className="ov-right ov-num">{t.status === "open" ? "Open" : money(t.closePrice)}</td>
+                        <td className={`ov-right ov-num ${t.status === "open" ? "" : tone(t.profitLoss)}`}>{t.status === "open" ? "—" : money(t.profitLoss, { sign: true })}</td>
+                        <td className="ov-right">{dateTime(t.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="ov-muted">No practice trades yet.</p>
+            )}
+          </section>
+        </>
       )}
-
-      <section className="ov-card" aria-labelledby="ov-recent-title">
-        <div className="ov-card-head">
-          <h3 id="ov-recent-title">Recent trades</h3>
-          <Link to="/dashboard/trade/live" className="ov-link">View all</Link>
-        </div>
-        {stats.recent.length ? (
-          <div className="ov-table-wrap">
-            <table className="ov-table">
-              <thead>
-                <tr>
-                  <th scope="col">Market</th>
-                  <th scope="col">Side</th>
-                  <th scope="col" className="ov-right">Amount</th>
-                  <th scope="col" className="ov-right">Entry</th>
-                  <th scope="col" className="ov-right">Exit</th>
-                  <th scope="col" className="ov-right">Result</th>
-                  <th scope="col" className="ov-right">Opened</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.recent.map((t) => (
-                  <tr key={t._id}>
-                    <td className="ov-strong">{pairLabel(t.pair)}</td>
-                    <td><span className={`ov-side ${t.direction}`}>{t.direction === "sell" ? "Sell" : "Buy"}</span></td>
-                    <td className="ov-right ov-num">{money(t.capital)}</td>
-                    <td className="ov-right ov-num">{money(t.openPrice)}</td>
-                    <td className="ov-right ov-num">{t.status === "closed" ? money(t.closePrice) : "—"}</td>
-                    <td className={`ov-right ov-num ${t.status === "closed" ? tone(t.profitLoss) : ""}`}>
-                      {t.status === "closed" ? money(t.profitLoss, { sign: true }) : <span className="ov-badge">Open</span>}
-                    </td>
-                    <td className="ov-right ov-muted-cell">{dateTime(t.createdAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="ov-empty">
-            <p>You haven't placed any trades yet.</p>
-            <div className="ov-empty-actions">
-              <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Try practice trading</Link>
-              <Link to="/dashboard/trade/live" className="mx-btn mx-btn-primary">Start live trading</Link>
-            </div>
-          </div>
-        )}
-      </section>
     </div>
   );
 };

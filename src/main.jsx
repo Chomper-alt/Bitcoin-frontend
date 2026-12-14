@@ -11,6 +11,7 @@ import { UserProvider } from "./contexts/UserContext";
 import "./index.css";
 import "./theme.css";
 import "./vip/vip-themes.css";
+import "./shop/shop-themes.css";
 import { applyVipTheme, savedVipTheme } from "./vip/levels";
 import "./styles/AppMobile.css";
 

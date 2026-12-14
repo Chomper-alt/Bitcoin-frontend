@@ -383,8 +383,9 @@ function Payment({ home, enrolment, onDone, renewal = false }) {
     setCheckMessage("");
     try {
       const res = await api.post(`/api/academy/invoices/${invoice.id}/check`);
-      setInvoice(res.data);
-      if (res.data.status === "paid") onDone();
+      const next = res.data.invoice || res.data;
+      setInvoice(next);
+      if (next.status === "paid") onDone();
       else setCheckMessage("Not confirmed yet. We'll keep checking automatically.");
     } catch (err) {
       setCheckMessage(errText(err, "Couldn't check just now. We'll keep checking automatically."));

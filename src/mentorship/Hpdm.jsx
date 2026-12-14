@@ -259,8 +259,9 @@ function InvoiceBox({ home, invoice: initial, createUrl, title, children, onPaid
     const t = window.setInterval(async () => {
       try {
         const res = await api.post(`/api/academy/invoices/${invoice.id}/check`);
-        if (res.data.status === "paid") onPaid();
-        else setInvoice(res.data);
+        const next = res.data.invoice || res.data;
+        if (next.status === "paid") onPaid();
+        else setInvoice(next);
       } catch {
         /* try again next time */
       }
@@ -273,8 +274,9 @@ function InvoiceBox({ home, invoice: initial, createUrl, title, children, onPaid
     setCheckMessage("");
     try {
       const res = await api.post(`/api/academy/invoices/${invoice.id}/check`);
-      setInvoice(res.data);
-      if (res.data.status === "paid") onPaid();
+      const next = res.data.invoice || res.data;
+      setInvoice(next);
+      if (next.status === "paid") onPaid();
       else setCheckMessage("Not confirmed yet. We'll keep checking automatically.");
     } catch (err) {
       setCheckMessage(errText(err, "Couldn't check just now. We'll keep checking automatically."));

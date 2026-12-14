@@ -24,11 +24,11 @@ const FAQ_GROUPS = [
       },
       {
         q: "Is MetaTrader X an investment? Will I earn returns?",
-        a: "No. MetaTrader X sells education: Academy plans and mentorship. It doesn't take deposits, manage money, pay returns or promise profits. Anyone who tells you otherwise in our name is not us.",
+        a: "No. MetaTrader X sells education: Academy plans and mentorship, plus app themes and an EXP boost in the shop. It doesn't take deposits, manage money, pay returns or promise profits. Anyone who tells you otherwise in our name is not us.",
       },
       {
         q: "Can I deposit money, withdraw, or copy other traders' trades?",
-        a: "No. MetaTrader X doesn't hold funds, so there are no deposits or withdrawals, and it doesn't offer copy trading or sell trading signals. The only payments on the site are for Academy plans and mentorship, in Bitcoin, to an invoice shown on the site.",
+        a: "No. MetaTrader X doesn't hold funds, so there are no deposits or withdrawals, and it doesn't offer copy trading or sell trading signals. The only payments on the site are for Academy plans, mentorship and the shop, in Bitcoin, to an invoice shown on the site.",
       },
       {
         q: "Who is MetaTrader X for?",
@@ -111,7 +111,7 @@ const FAQ_GROUPS = [
         q: "Where are my receipts?",
         a: (
           <>
-            Under <Link to="/dashboard/transactions#receipts">Transactions → Receipts</Link> in your dashboard.
+            Under <Link to="/dashboard/purchases">Purchases</Link> in your dashboard.
           </>
         ),
       },
@@ -215,6 +215,16 @@ const FAQ_GROUPS = [
             in profit (+10). There are nine levels, from Beginner to Eternal, and each one gives you a profile badge and
             unlocks an app theme. VIP gives no financial benefit and doesn't unlock deposits, withdrawals, real-money
             trading, copy trading or signals. See your progress on the <Link to="/dashboard/vip">VIP page</Link>.
+          </>
+        ),
+      },
+      {
+        q: "What's in the shop?",
+        a: (
+          <>
+            An EXP boost ($100: three times the usual XP for everything you do from then on) and app themes: Pink, Red,
+            Green and Yellow ($25 each), and Rainbow and Gold Luxe ($50 each, with their own buttons and background).
+            Items are paid in Bitcoin, bought once and kept. They have no cash value. Visit the <Link to="/dashboard/shop">shop</Link>.
           </>
         ),
       },
