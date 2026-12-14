@@ -2,15 +2,15 @@
 // The shop (it replaced the old wallet): an EXP boost and app themes, paid with a Bitcoin
 // invoice like Academy plans. Items are kept once paid. They have no cash value and unlock
 // nothing financial.
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Info, Lock, Palette, ShoppingBag, Sparkles, Zap } from "lucide-react";
+import { Check, Eye, Info, Lock, Palette, ShoppingBag, Sparkles, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
 import { InvoiceView } from "../learn/AcademyPlans";
 import { usd } from "../learn/price";
-import { applyVipTheme } from "../vip/levels";
+import { applyVipTheme, previewTheme } from "../vip/levels";
 import { SHOP_THEMES } from "./items";
 import "../learn/plans.css";
 import "./shop.css";
@@ -119,6 +119,27 @@ export default function Shop() {
   const [saving, setSaving] = useState("");
   const [themeError, setThemeError] = useState("");
   const current = user?.vipTheme || "classic";
+  // Try a theme before buying it: shown on this page only, never saved.
+  const [preview, setPreview] = useState("");
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  const previewing = useRef(false);
+  useEffect(
+    () => () => {
+      if (previewing.current) previewTheme(currentRef.current);
+    },
+    []
+  );
+  const startPreview = (theme) => {
+    previewing.current = true;
+    setPreview(theme);
+    previewTheme(theme);
+  };
+  const stopPreview = () => {
+    previewing.current = false;
+    setPreview("");
+    previewTheme(currentRef.current);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -140,6 +161,8 @@ export default function Shop() {
 
   const chooseTheme = async (theme) => {
     if (theme === current || saving) return;
+    previewing.current = false;
+    setPreview("");
     setSaving(theme);
     setThemeError("");
     const before = current;
@@ -200,6 +223,24 @@ export default function Shop() {
         <p className="sh-note"><Info size={16} aria-hidden="true" /> Test mode: payments use the Bitcoin test network and only admins can pay. Items bought in test mode don't carry over to the live shop.</p>
       )}
 
+      {preview && (
+        <div className="sh-previewing" role="status">
+          <Eye size={16} aria-hidden="true" />
+          <span>
+            Previewing <strong>{SHOP_THEMES[preview]?.label}</strong>. It goes back to your own theme when you leave the shop.
+          </span>
+          {(() => {
+            const item = themes.find((t) => t.theme === preview);
+            return item && home.payments.open ? (
+              <button type="button" className="mx-btn mx-btn-primary sh-buy" onClick={() => setBuying(item)} disabled={Boolean(buying)}>
+                Buy · {usd(item.priceUsd)}
+              </button>
+            ) : null;
+          })()}
+          <button type="button" className="mx-btn mx-btn-secondary" onClick={stopPreview}>Stop preview</button>
+        </div>
+      )}
+
       {buying && <Checkout item={buying} home={home} onDone={done} onCancel={() => setBuying(null)} />}
 
       <section className={`sh-boost ${boost.owned ? "owned" : ""}`} aria-labelledby="sh-boost-title">
@@ -255,7 +296,18 @@ export default function Shop() {
                       {inUse ? <><Check size={14} aria-hidden="true" /> In use</> : saving === t.theme ? "Saving…" : "Use theme"}
                     </button>
                   ) : (
-                    buyButton(t)
+                    <div className="sh-item-actions">
+                      {preview === t.theme ? (
+                        <button type="button" className="mx-btn mx-btn-secondary sh-buy" onClick={stopPreview}>
+                          <X size={14} aria-hidden="true" /> Stop preview
+                        </button>
+                      ) : (
+                        <button type="button" className="mx-btn mx-btn-secondary sh-buy" onClick={() => startPreview(t.theme)}>
+                          <Eye size={14} aria-hidden="true" /> Preview
+                        </button>
+                      )}
+                      {buyButton(t)}
+                    </div>
                   )}
                 </div>
               </article>

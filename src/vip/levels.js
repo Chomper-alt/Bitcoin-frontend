@@ -37,3 +37,9 @@ export function applyVipTheme(theme) {
 }
 
 export const savedVipTheme = () => localStorage.getItem(KEY) || "classic";
+
+/** Shows a theme without saving it (the shop's Preview button). applyVipTheme puts the saved one back. */
+export function previewTheme(theme) {
+  if (theme === "classic") document.documentElement.removeAttribute("data-accent");
+  else document.documentElement.setAttribute("data-accent", theme);
+}
