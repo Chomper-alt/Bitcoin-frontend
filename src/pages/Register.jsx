@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import api from "../utils/axiosInstance.js";
 import { useUser } from "../contexts/UserContext";
 import { useNavigate, useLocation } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import CountrySelect from "../components/CountrySelect";
 import "../styles/Register.css";
 
@@ -166,11 +167,14 @@ const Register = () => {
           />
           <button
             type="button"
-            className="toggle-btn"
+            className="toggle-btn password-eye"
             onClick={() => setShowPassword((prev) => !prev)}
             disabled={loading}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
           >
-            {showPassword ? "Hide" : "Show"}
+            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>
         </div>
 
@@ -186,11 +190,14 @@ const Register = () => {
           />
           <button
             type="button"
-            className="toggle-btn"
+            className="toggle-btn password-eye"
             onClick={() => setShowConfirmPassword((prev) => !prev)}
             disabled={loading}
+            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            aria-pressed={showConfirmPassword}
+            title={showConfirmPassword ? "Hide password" : "Show password"}
           >
-            {showConfirmPassword ? "Hide" : "Show"}
+            {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>
         </div>
 
