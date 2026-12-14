@@ -1,156 +1,720 @@
 /* src/shop/shop-themes.css
-   App themes bought in the shop, set as <html data-accent="shop-…"> like the VIP themes.
-   The $25 themes change the accent colour and background glow. The $50 themes (Rainbow and
-   Gold Luxe) also restyle buttons, the active menu item and the background. Green and red
-   for prices going up and down stay the same in every theme. */
+   Themes bought in the shop. Unlike the VIP level themes (an accent colour), each shop theme
+   restyles the whole app: page background, sidebar, cards, borders, text, inputs, buttons, the
+   active menu item and headings. The $50 themes add animated or textured backgrounds and
+   metallic or iridescent finishes.
 
-:root[data-accent="shop-pink"] {
-  --accent: #ff5fa2;
+   A theme is set as <html data-accent="shop-…">. The same variables also apply inside
+   .theme-scope[data-shop-theme="shop-…"], which the shop uses to draw a live mini preview of
+   each theme. Green and red for prices going up and down stay the same in every theme. */
+
+/* =========================================================
+   Pink: Blossom
+   ========================================================= */
+:root[data-accent="shop-pink"],
+.theme-scope[data-shop-theme="shop-pink"] {
+  --bg-color: #120a10;
+  --bg-primary: #120a10;
+  --bg-secondary: #1a0f17;
+  --panel-bg: #160c13;
+  --card-bg: #1d111a;
+  --card-bg-strong: #241521;
+  --input-bg: #150b12;
+  --border-color: rgba(255, 128, 186, 0.14);
+  --border-strong: rgba(255, 128, 186, 0.26);
+  --input-border: rgba(255, 128, 186, 0.22);
+  --text-primary: #fbeaf2;
+  --text-color: #fbeaf2;
+  --text-secondary: #c9a3b6;
+  --muted-text: #c9a3b6;
+  --accent: #ff6aa8;
   --accent-2: #e0368a;
-  --accent-hover: #ff85b8;
-  --accent-soft: rgba(255, 95, 162, 0.14);
+  --accent-hover: #ff8dbd;
+  --accent-soft: rgba(255, 106, 168, 0.14);
   --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 95, 162, 0.12), transparent 70%), #0a0e14;
+  --shop-bg: radial-gradient(60% 50% at 0% 0%, rgba(255, 106, 168, 0.16), transparent 70%),
+    radial-gradient(50% 45% at 100% 10%, rgba(192, 86, 255, 0.12), transparent 70%),
+    radial-gradient(60% 50% at 80% 100%, rgba(255, 106, 168, 0.08), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, #1c0f19, #130a11);
+  --shop-button: linear-gradient(135deg, #ff8dbd, #e0368a);
+  --shop-button-shadow: 0 6px 18px rgba(224, 54, 138, 0.35);
+  --shop-nav-active: linear-gradient(90deg, rgba(255, 106, 168, 0.22), rgba(255, 106, 168, 0.04));
+  --shop-title: linear-gradient(90deg, #ffd1e5, #ff6aa8);
+  --shop-card-sheen: linear-gradient(180deg, rgba(255, 141, 189, 0.07), transparent 120px);
+  --bg-gradient: var(--shop-bg), #120a10;
 }
-:root[data-theme="light"][data-accent="shop-pink"] {
+:root[data-theme="light"][data-accent="shop-pink"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-pink"] {
+  --bg-color: #fff5f9;
+  --bg-primary: #fff5f9;
+  --bg-secondary: #ffffff;
+  --panel-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: #f6d3e3;
+  --border-strong: #eeb6cf;
+  --input-border: #eeb6cf;
+  --text-primary: #3b0d24;
+  --text-color: #3b0d24;
+  --text-secondary: #8a5470;
+  --muted-text: #8a5470;
   --accent: #d6336c;
   --accent-2: #b52659;
   --accent-hover: #b52659;
   --accent-soft: rgba(214, 51, 108, 0.09);
-  --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(214, 51, 108, 0.07), transparent 70%), #f6f8fb;
+  --shop-bg: radial-gradient(60% 50% at 0% 0%, rgba(255, 106, 168, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 100% 10%, rgba(192, 86, 255, 0.08), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, #ffffff, #fff0f6);
+  --shop-button: linear-gradient(135deg, #f0569a, #c2255c);
+  --shop-button-shadow: 0 6px 16px rgba(194, 37, 92, 0.22);
+  --shop-nav-active: linear-gradient(90deg, rgba(214, 51, 108, 0.14), rgba(214, 51, 108, 0.02));
+  --shop-title: linear-gradient(90deg, #8f1d4a, #d6336c);
+  --shop-card-sheen: linear-gradient(180deg, rgba(255, 106, 168, 0.06), transparent 120px);
+  --bg-gradient: var(--shop-bg), #fff5f9;
 }
 
-:root[data-accent="shop-red"] {
+/* =========================================================
+   Red: Crimson
+   ========================================================= */
+:root[data-accent="shop-red"],
+.theme-scope[data-shop-theme="shop-red"] {
+  --bg-color: #0f0809;
+  --bg-primary: #0f0809;
+  --bg-secondary: #170c0e;
+  --panel-bg: #130a0c;
+  --card-bg: #1a0e11;
+  --card-bg-strong: #221216;
+  --input-bg: #12090b;
+  --border-color: rgba(255, 92, 112, 0.13);
+  --border-strong: rgba(255, 92, 112, 0.26);
+  --input-border: rgba(255, 92, 112, 0.22);
+  --text-primary: #f8e9eb;
+  --text-color: #f8e9eb;
+  --text-secondary: #c09ba1;
+  --muted-text: #c09ba1;
   --accent: #ff4d6a;
-  --accent-2: #e11d48;
+  --accent-2: #c8102e;
   --accent-hover: #ff7088;
   --accent-soft: rgba(255, 77, 106, 0.14);
   --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(225, 29, 72, 0.13), transparent 70%), #0b0d13;
+  --shop-bg: radial-gradient(70% 55% at 50% 110%, rgba(200, 16, 46, 0.22), transparent 70%),
+    radial-gradient(45% 40% at 0% 0%, rgba(255, 77, 106, 0.1), transparent 70%),
+    radial-gradient(40% 35% at 100% 0%, rgba(255, 140, 60, 0.07), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, #1a0b0e, #0f0809 70%, #1c0a0d);
+  --shop-button: linear-gradient(135deg, #ff5c75, #b80d29);
+  --shop-button-shadow: 0 6px 20px rgba(200, 16, 46, 0.4);
+  --shop-nav-active: linear-gradient(90deg, rgba(255, 77, 106, 0.24), rgba(255, 77, 106, 0.03));
+  --shop-title: linear-gradient(90deg, #ffd0d6, #ff4d6a 70%, #ff8a4d);
+  --shop-card-sheen: linear-gradient(180deg, rgba(255, 92, 117, 0.07), transparent 120px);
+  --bg-gradient: var(--shop-bg), #0f0809;
 }
-:root[data-theme="light"][data-accent="shop-red"] {
+:root[data-theme="light"][data-accent="shop-red"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-red"] {
+  --bg-color: #fdf6f6;
+  --bg-primary: #fdf6f6;
+  --bg-secondary: #ffffff;
+  --panel-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: #f3d6da;
+  --border-strong: #e9b9c0;
+  --input-border: #e9b9c0;
+  --text-primary: #3a0a12;
+  --text-color: #3a0a12;
+  --text-secondary: #85545b;
+  --muted-text: #85545b;
   --accent: #c8102e;
   --accent-2: #a50d26;
   --accent-hover: #a50d26;
   --accent-soft: rgba(200, 16, 46, 0.08);
-  --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(200, 16, 46, 0.06), transparent 70%), #f6f8fb;
+  --shop-bg: radial-gradient(70% 55% at 50% 110%, rgba(200, 16, 46, 0.1), transparent 70%),
+    radial-gradient(45% 40% at 0% 0%, rgba(255, 77, 106, 0.08), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, #ffffff, #fff1f2);
+  --shop-button: linear-gradient(135deg, #e0283f, #a50d26);
+  --shop-button-shadow: 0 6px 16px rgba(165, 13, 38, 0.22);
+  --shop-nav-active: linear-gradient(90deg, rgba(200, 16, 46, 0.13), rgba(200, 16, 46, 0.02));
+  --shop-title: linear-gradient(90deg, #7a0a1c, #c8102e);
+  --shop-card-sheen: linear-gradient(180deg, rgba(255, 77, 106, 0.05), transparent 120px);
+  --bg-gradient: var(--shop-bg), #fdf6f6;
 }
 
-:root[data-accent="shop-green"] {
+/* =========================================================
+   Green: Emerald
+   ========================================================= */
+:root[data-accent="shop-green"],
+.theme-scope[data-shop-theme="shop-green"] {
+  --bg-color: #06100d;
+  --bg-primary: #06100d;
+  --bg-secondary: #0b1814;
+  --panel-bg: #08130f;
+  --card-bg: #0d1b16;
+  --card-bg-strong: #11231c;
+  --input-bg: #07120e;
+  --border-color: rgba(62, 224, 168, 0.13);
+  --border-strong: rgba(62, 224, 168, 0.24);
+  --input-border: rgba(62, 224, 168, 0.2);
+  --text-primary: #e6f7f0;
+  --text-color: #e6f7f0;
+  --text-secondary: #94b8aa;
+  --muted-text: #94b8aa;
   --accent: #2dd4a0;
-  --accent-2: #10b981;
+  --accent-2: #0f9f74;
   --accent-hover: #5ee0b8;
   --accent-soft: rgba(45, 212, 160, 0.13);
   --button-text: #03160f;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%), #090f0e;
+  /* A faint trading-terminal grid under the glow */
+  --shop-bg: radial-gradient(55% 45% at 15% 0%, rgba(45, 212, 160, 0.16), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, rgba(20, 184, 166, 0.1), transparent 70%),
+    linear-gradient(rgba(45, 212, 160, 0.035) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(45, 212, 160, 0.035) 1px, transparent 1px) 0 0 / 32px 32px;
+  --shop-sidebar: linear-gradient(180deg, #0a1813, #06100d);
+  --shop-button: linear-gradient(135deg, #5ee0b8, #0f9f74);
+  --shop-button-shadow: 0 6px 18px rgba(15, 159, 116, 0.35);
+  --shop-nav-active: linear-gradient(90deg, rgba(45, 212, 160, 0.2), rgba(45, 212, 160, 0.03));
+  --shop-title: linear-gradient(90deg, #c9fbe8, #2dd4a0);
+  --shop-card-sheen: linear-gradient(180deg, rgba(94, 224, 184, 0.06), transparent 120px);
+  --bg-gradient: var(--shop-bg), #06100d;
 }
-:root[data-theme="light"][data-accent="shop-green"] {
+:root[data-theme="light"][data-accent="shop-green"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-green"] {
+  --bg-color: #f3faf7;
+  --bg-primary: #f3faf7;
+  --bg-secondary: #ffffff;
+  --panel-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: #cfeadf;
+  --border-strong: #aedccb;
+  --input-border: #aedccb;
+  --text-primary: #062a1e;
+  --text-color: #062a1e;
+  --text-secondary: #4d7466;
+  --muted-text: #4d7466;
   --accent: #047857;
   --accent-2: #065f46;
   --accent-hover: #065f46;
   --accent-soft: rgba(4, 120, 87, 0.09);
   --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(4, 120, 87, 0.07), transparent 70%), #f6f9f8;
+  --shop-bg: radial-gradient(55% 45% at 15% 0%, rgba(45, 212, 160, 0.14), transparent 70%),
+    linear-gradient(rgba(4, 120, 87, 0.04) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(4, 120, 87, 0.04) 1px, transparent 1px) 0 0 / 32px 32px;
+  --shop-sidebar: linear-gradient(180deg, #ffffff, #eefaf4);
+  --shop-button: linear-gradient(135deg, #10b981, #047857);
+  --shop-button-shadow: 0 6px 16px rgba(4, 120, 87, 0.22);
+  --shop-nav-active: linear-gradient(90deg, rgba(4, 120, 87, 0.12), rgba(4, 120, 87, 0.02));
+  --shop-title: linear-gradient(90deg, #064e3b, #059669);
+  --shop-card-sheen: linear-gradient(180deg, rgba(45, 212, 160, 0.06), transparent 120px);
+  --bg-gradient: var(--shop-bg), #f3faf7;
 }
 
-:root[data-accent="shop-yellow"] {
+/* =========================================================
+   Yellow: Sunburst
+   ========================================================= */
+:root[data-accent="shop-yellow"],
+.theme-scope[data-shop-theme="shop-yellow"] {
+  --bg-color: #0f0d07;
+  --bg-primary: #0f0d07;
+  --bg-secondary: #17140b;
+  --panel-bg: #13110a;
+  --card-bg: #1a170c;
+  --card-bg-strong: #221e10;
+  --input-bg: #110f08;
+  --border-color: rgba(250, 204, 21, 0.13);
+  --border-strong: rgba(250, 204, 21, 0.26);
+  --input-border: rgba(250, 204, 21, 0.22);
+  --text-primary: #faf5e4;
+  --text-color: #faf5e4;
+  --text-secondary: #bdb291;
+  --muted-text: #bdb291;
   --accent: #facc15;
   --accent-2: #eab308;
   --accent-hover: #fde047;
   --accent-soft: rgba(250, 204, 21, 0.13);
   --button-text: #1a1500;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(250, 204, 21, 0.1), transparent 70%), #0d0d0a;
+  /* Sunrays from the top right */
+  --shop-bg: radial-gradient(55% 50% at 100% 0%, rgba(250, 204, 21, 0.18), transparent 70%),
+    repeating-conic-gradient(from 200deg at 100% 0%, rgba(250, 204, 21, 0.035) 0deg 6deg, transparent 6deg 14deg),
+    radial-gradient(45% 40% at 0% 100%, rgba(245, 158, 11, 0.08), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, #17140b, #0f0d07);
+  --shop-button: linear-gradient(135deg, #fde047, #f59e0b);
+  --shop-button-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+  --shop-nav-active: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.03));
+  --shop-title: linear-gradient(90deg, #fff4b8, #facc15 60%, #f59e0b);
+  --shop-card-sheen: linear-gradient(180deg, rgba(253, 224, 71, 0.06), transparent 120px);
+  --bg-gradient: var(--shop-bg), #0f0d07;
 }
-:root[data-theme="light"][data-accent="shop-yellow"] {
+:root[data-theme="light"][data-accent="shop-yellow"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-yellow"] {
+  --bg-color: #fffcf0;
+  --bg-primary: #fffcf0;
+  --bg-secondary: #ffffff;
+  --panel-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: #f2e6b8;
+  --border-strong: #e8d68f;
+  --input-border: #e8d68f;
+  --text-primary: #2b2205;
+  --text-color: #2b2205;
+  --text-secondary: #7a6a38;
+  --muted-text: #7a6a38;
   --accent: #a16207;
   --accent-2: #854d0e;
   --accent-hover: #854d0e;
   --accent-soft: rgba(161, 98, 7, 0.09);
-  --button-text: #ffffff;
-  --bg-gradient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(234, 179, 8, 0.09), transparent 70%), #fafaf5;
+  --button-text: #1a1500;
+  --shop-bg: radial-gradient(55% 50% at 100% 0%, rgba(250, 204, 21, 0.2), transparent 70%),
+    repeating-conic-gradient(from 200deg at 100% 0%, rgba(234, 179, 8, 0.05) 0deg 6deg, transparent 6deg 14deg);
+  --shop-sidebar: linear-gradient(180deg, #ffffff, #fffae6);
+  --shop-button: linear-gradient(135deg, #fde047, #f59e0b);
+  --shop-button-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+  --shop-nav-active: linear-gradient(90deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.03));
+  --shop-title: linear-gradient(90deg, #713f12, #ca8a04);
+  --shop-card-sheen: linear-gradient(180deg, rgba(250, 204, 21, 0.07), transparent 120px);
+  --bg-gradient: var(--shop-bg), #fffcf0;
 }
 
-/* ---------- Rainbow ($50) ---------- */
-:root[data-accent="shop-rainbow"] {
-  --accent: #8b7bff;
-  --accent-2: #6d5dfc;
-  --accent-hover: #a597ff;
-  --accent-soft: rgba(139, 123, 255, 0.14);
+/* =========================================================
+   Rainbow: Prism ($50)
+   ========================================================= */
+:root[data-accent="shop-rainbow"],
+.theme-scope[data-shop-theme="shop-rainbow"] {
+  --bg-color: #08081a;
+  --bg-primary: #08081a;
+  --bg-secondary: #0e0e24;
+  --panel-bg: rgba(12, 12, 32, 0.78);
+  --card-bg: rgba(18, 18, 44, 0.78);
+  --card-bg-strong: #16163a;
+  --input-bg: #0b0b20;
+  --border-color: rgba(168, 158, 255, 0.16);
+  --border-strong: rgba(168, 158, 255, 0.3);
+  --input-border: rgba(168, 158, 255, 0.24);
+  --text-primary: #f1efff;
+  --text-color: #f1efff;
+  --text-secondary: #aaa6d6;
+  --muted-text: #aaa6d6;
+  --accent: #9d8bff;
+  --accent-2: #7c6bff;
+  --accent-hover: #b6a9ff;
+  --accent-soft: rgba(157, 139, 255, 0.15);
   --button-text: #ffffff;
   --shop-gradient: linear-gradient(90deg, #ff4d6d, #ff9f43, #ffd93d, #3ddc97, #3aa0ff, #a06bff, #ff4d6d);
-  --bg-gradient: radial-gradient(ellipse 45% 40% at 10% -5%, rgba(255, 77, 109, 0.13), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 50% -10%, rgba(61, 220, 151, 0.1), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 90% -5%, rgba(58, 160, 255, 0.14), transparent 70%), #0a0c14;
+  --shop-iris: linear-gradient(120deg, rgba(255, 77, 109, 0.55), rgba(255, 217, 61, 0.45), rgba(61, 220, 151, 0.5), rgba(58, 160, 255, 0.55), rgba(160, 107, 255, 0.6));
+  --shop-bg: radial-gradient(40% 35% at 10% 0%, rgba(255, 77, 109, 0.14), transparent 70%),
+    radial-gradient(40% 35% at 45% -5%, rgba(255, 217, 61, 0.09), transparent 70%),
+    radial-gradient(40% 35% at 80% 0%, rgba(58, 160, 255, 0.16), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, rgba(160, 107, 255, 0.14), transparent 70%),
+    radial-gradient(40% 35% at 0% 100%, rgba(61, 220, 151, 0.1), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, rgba(14, 14, 36, 0.92), rgba(8, 8, 26, 0.92));
+  --shop-button: linear-gradient(90deg, #ff4d6d, #ff9f43, #ffd93d, #3ddc97, #3aa0ff, #a06bff, #ff4d6d);
+  --shop-button-shadow: 0 6px 22px rgba(120, 100, 255, 0.35);
+  --shop-nav-active: linear-gradient(90deg, rgba(255, 77, 109, 0.18), rgba(58, 160, 255, 0.14), rgba(160, 107, 255, 0.04));
+  --shop-title: linear-gradient(90deg, #ff7a8f, #ffc861, #7ef0b8, #7ab8ff, #c3a0ff);
+  --shop-card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 120px);
+  --bg-gradient: var(--shop-bg), #08081a;
 }
-:root[data-theme="light"][data-accent="shop-rainbow"] {
+:root[data-theme="light"][data-accent="shop-rainbow"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-rainbow"] {
+  --bg-color: #f7f7ff;
+  --bg-primary: #f7f7ff;
+  --bg-secondary: #ffffff;
+  --panel-bg: rgba(255, 255, 255, 0.82);
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: #e2defa;
+  --border-strong: #cbc3f5;
+  --input-border: #cbc3f5;
+  --text-primary: #17123a;
+  --text-color: #17123a;
+  --text-secondary: #5e5887;
+  --muted-text: #5e5887;
   --accent: #6d4aff;
   --accent-2: #5534e6;
   --accent-hover: #5534e6;
   --accent-soft: rgba(109, 74, 255, 0.09);
-  --bg-gradient: radial-gradient(ellipse 45% 40% at 10% -5%, rgba(255, 77, 109, 0.08), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 50% -10%, rgba(61, 220, 151, 0.07), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 90% -5%, rgba(58, 160, 255, 0.09), transparent 70%), #f7f8fc;
+  --shop-bg: radial-gradient(40% 35% at 10% 0%, rgba(255, 77, 109, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 45% -5%, rgba(255, 217, 61, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 80% 0%, rgba(58, 160, 255, 0.13), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, rgba(160, 107, 255, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 0% 100%, rgba(61, 220, 151, 0.1), transparent 70%);
+  --shop-sidebar: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 244, 255, 0.92));
+  --shop-nav-active: linear-gradient(90deg, rgba(255, 77, 109, 0.12), rgba(58, 160, 255, 0.1), rgba(160, 107, 255, 0.02));
+  --shop-title: linear-gradient(90deg, #e11d48, #d97706, #059669, #2563eb, #7c3aed);
+  --bg-gradient: var(--shop-bg), #f7f7ff;
 }
-:root[data-accent="shop-rainbow"] .mx-btn-primary {
-  background: var(--shop-gradient);
+
+/* =========================================================
+   Gold: Gold Luxe ($50)
+   ========================================================= */
+:root[data-accent="shop-gold"],
+.theme-scope[data-shop-theme="shop-gold"] {
+  --bg-color: #0a0805;
+  --bg-primary: #0a0805;
+  --bg-secondary: #120f09;
+  --panel-bg: #0d0b07;
+  --card-bg: #14110b;
+  --card-bg-strong: #1b170f;
+  --input-bg: #0e0c07;
+  --border-color: rgba(226, 179, 60, 0.18);
+  --border-strong: rgba(226, 179, 60, 0.34);
+  --input-border: rgba(226, 179, 60, 0.26);
+  --text-primary: #f7efd9;
+  --text-color: #f7efd9;
+  --text-secondary: #b9a983;
+  --muted-text: #b9a983;
+  --accent: #e9c46a;
+  --accent-2: #d4a017;
+  --accent-hover: #f4d98b;
+  --accent-soft: rgba(233, 196, 106, 0.12);
+  --button-text: #1c1403;
+  --shop-gold: linear-gradient(135deg, #fff1a8 0%, #e2b33c 30%, #a87a12 55%, #f6d77a 78%, #b8860b 100%);
+  /* Velvet black with a fine gold lattice */
+  --shop-bg: radial-gradient(70% 45% at 50% -10%, rgba(233, 196, 106, 0.14), transparent 70%),
+    radial-gradient(40% 30% at 100% 100%, rgba(168, 122, 18, 0.1), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(226, 179, 60, 0.03) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(226, 179, 60, 0.03) 0 1px, transparent 1px 22px);
+  --shop-sidebar: linear-gradient(180deg, #120f09, #0a0805);
+  --shop-button: linear-gradient(135deg, #fff1a8 0%, #e2b33c 35%, #a87a12 62%, #f6d77a 100%);
+  --shop-button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 20px rgba(212, 160, 23, 0.28);
+  --shop-nav-active: linear-gradient(90deg, rgba(233, 196, 106, 0.18), rgba(233, 196, 106, 0.02));
+  --shop-title: linear-gradient(180deg, #fff3c4 0%, #e9c46a 45%, #b8860b 100%);
+  --shop-card-sheen: linear-gradient(180deg, rgba(233, 196, 106, 0.06), transparent 120px);
+  --shop-display: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  --bg-gradient: var(--shop-bg), #0a0805;
+}
+:root[data-theme="light"][data-accent="shop-gold"],
+:root[data-theme="light"] .theme-scope[data-shop-theme="shop-gold"] {
+  --bg-color: #fbf8f0;
+  --bg-primary: #fbf8f0;
+  --bg-secondary: #ffffff;
+  --panel-bg: #fffdf7;
+  --card-bg: #fffdf8;
+  --card-bg-strong: #ffffff;
+  --input-bg: #ffffff;
+  --border-color: rgba(154, 111, 10, 0.2);
+  --border-strong: rgba(154, 111, 10, 0.34);
+  --input-border: rgba(154, 111, 10, 0.3);
+  --text-primary: #2a2008;
+  --text-color: #2a2008;
+  --text-secondary: #7a6a45;
+  --muted-text: #7a6a45;
+  --accent: #9a6f0a;
+  --accent-2: #7d5a08;
+  --accent-hover: #7d5a08;
+  --accent-soft: rgba(154, 111, 10, 0.09);
+  --shop-bg: radial-gradient(70% 45% at 50% -10%, rgba(212, 160, 23, 0.12), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(154, 111, 10, 0.035) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(154, 111, 10, 0.035) 0 1px, transparent 1px 22px);
+  --shop-sidebar: linear-gradient(180deg, #fffdf7, #faf3e0);
+  --shop-nav-active: linear-gradient(90deg, rgba(154, 111, 10, 0.14), rgba(154, 111, 10, 0.02));
+  --shop-title: linear-gradient(180deg, #a87a12 0%, #7d5a08 100%);
+  --bg-gradient: var(--shop-bg), #fbf8f0;
+}
+
+/* =========================================================
+   What every shop theme restyles
+   ========================================================= */
+:root[data-accent^="shop-"] {
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+}
+:root[data-accent^="shop-"] ::selection {
+  color: var(--button-text);
+  background: var(--accent);
+}
+:root[data-accent^="shop-"] :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Page backgrounds: the app, the mentorship panel and the admin panel */
+:root[data-accent^="shop-"] body,
+:root[data-accent^="shop-"] .dashboard-container,
+:root[data-accent^="shop-"] .mp-layout,
+:root[data-accent^="shop-"] .admin-layout {
+  background: var(--shop-bg), var(--bg-color);
+  background-attachment: fixed;
+}
+
+/* Sidebars and bars */
+:root[data-accent^="shop-"] .sidebar,
+:root[data-accent^="shop-"] .mp-sidebar,
+:root[data-accent^="shop-"] .admin-sidebar {
+  background: var(--shop-sidebar);
+  border-right-color: var(--border-color);
+}
+:root[data-accent^="shop-"] .dashboard-topbar,
+:root[data-accent^="shop-"] .dashboard-mobile-topbar,
+:root[data-accent^="shop-"] .dashboard-bottom-nav {
+  background: color-mix(in srgb, var(--bg-color) 80%, transparent);
+  border-color: var(--border-color);
+}
+
+/* Menu: the page you're on */
+:root[data-accent^="shop-"] .nav-link.active,
+:root[data-accent^="shop-"] .mp-nav a.active,
+:root[data-accent^="shop-"] .admin-nav a.active {
+  color: var(--text-primary);
+  background: var(--shop-nav-active);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+:root[data-accent^="shop-"] .bottom-nav-link.active {
+  color: var(--accent);
+}
+
+/* Buttons */
+:root[data-accent^="shop-"] .mx-btn-primary {
+  background: var(--shop-button);
+  border-color: transparent;
+  box-shadow: var(--shop-button-shadow);
+}
+:root[data-accent^="shop-"] .mx-btn-primary:hover {
+  background: var(--shop-button);
+  filter: brightness(1.08) saturate(1.05);
+}
+:root[data-accent^="shop-"] .mx-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+/* Headings */
+:root[data-accent^="shop-"] .dashboard-page-title,
+:root[data-accent^="shop-"] .ov-heading h2,
+:root[data-accent^="shop-"] .sh-hero h2,
+:root[data-accent^="shop-"] .mph-hello h2,
+:root[data-accent^="shop-"] .mtp-hero h2,
+:root[data-accent^="shop-"] .mtl-hero h2,
+:root[data-accent^="shop-"] .vip-hero h3 {
+  color: transparent;
+  background: var(--shop-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Cards: a soft sheen at the top of each */
+:root[data-accent^="shop-"] :is(.ov-card, .ov-stat, .mt-card, .mph-panel, .mph-hello, .mp-card, .sh-item, .sh-hero, .vip-card, .tx-card, .tx-summary, .mtp-hero, .ac-card, .ad-stat) {
+  background-image: var(--shop-card-sheen);
+}
+
+/* =========================================================
+   Prism extras: a slowly moving aurora, iridescent card edges,
+   flowing rainbow buttons and menu
+   ========================================================= */
+:root[data-accent="shop-rainbow"] body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 30% at 20% 20%, rgba(255, 77, 109, 0.14), transparent 70%),
+    radial-gradient(30% 30% at 80% 25%, rgba(58, 160, 255, 0.16), transparent 70%),
+    radial-gradient(30% 30% at 60% 80%, rgba(160, 107, 255, 0.15), transparent 70%),
+    radial-gradient(25% 25% at 25% 75%, rgba(61, 220, 151, 0.11), transparent 70%);
+  filter: blur(30px);
+  animation: shop-aurora 26s ease-in-out infinite alternate;
+}
+:root[data-accent="shop-rainbow"] #root {
+  position: relative;
+  z-index: 1;
+}
+:root[data-accent="shop-rainbow"] .dashboard-container,
+:root[data-accent="shop-rainbow"] .mp-layout,
+:root[data-accent="shop-rainbow"] .admin-layout {
+  background: transparent;
+}
+@keyframes shop-aurora {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(-4%, 3%, 0) rotate(-6deg);
+  }
+}
+:root[data-accent="shop-rainbow"] :is(.ov-card, .ov-stat, .mt-card, .mph-panel, .mph-hello, .mp-card, .sh-item, .sh-hero, .vip-card, .tx-card, .tx-summary, .mtp-hero) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+    var(--shop-iris) border-box;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+:root[data-accent="shop-rainbow"] .mx-btn-primary,
+.theme-scope[data-shop-theme="shop-rainbow"] .tp-btn {
   background-size: 200% 100%;
-  color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  animation: shop-rainbow-flow 8s linear infinite;
-}
-:root[data-accent="shop-rainbow"] .mx-btn-primary:hover {
-  filter: brightness(1.08);
+  animation: shop-flow 8s linear infinite;
 }
 :root[data-accent="shop-rainbow"] .nav-link.active,
 :root[data-accent="shop-rainbow"] .mp-nav a.active {
-  box-shadow: inset 3px 0 0 transparent;
-  border-image: var(--shop-gradient) 1;
-  border-left: 3px solid;
+  box-shadow: inset 3px 0 0 #ff9f43;
 }
-@keyframes shop-rainbow-flow {
+:root[data-accent="shop-rainbow"] .dashboard-page-title,
+:root[data-accent="shop-rainbow"] :is(.ov-heading, .sh-hero, .mph-hello, .mtp-hero) h2 {
+  background-size: 200% 100%;
+  animation: shop-flow 10s linear infinite;
+}
+@keyframes shop-flow {
   to {
     background-position: 200% 0;
   }
 }
 
-/* ---------- Gold Luxe ($50) ---------- */
-:root[data-accent="shop-gold"] {
-  --accent: #e9c46a;
-  --accent-2: #d4a017;
-  --accent-hover: #f4d98b;
-  --accent-soft: rgba(233, 196, 106, 0.13);
-  --button-text: #1c1403;
-  --shop-gradient: linear-gradient(135deg, #fff1a8 0%, #e2b33c 35%, #a87a12 60%, #f6d77a 100%);
-  --border-color: rgba(233, 196, 106, 0.16);
-  --bg-gradient: radial-gradient(ellipse 70% 45% at 50% -10%, rgba(233, 196, 106, 0.14), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 100% 100%, rgba(168, 122, 18, 0.08), transparent 70%), #0c0a06;
+/* =========================================================
+   Gold Luxe extras: serif display type, gold-framed cards,
+   a metallic shine across buttons, a gold edge on the sidebar
+   ========================================================= */
+:root[data-accent="shop-gold"] :is(.dashboard-page-title, .ov-heading h2, .sh-hero h2, .mph-hello h2, .mtp-hero h2, .mtl-hero h2, .vip-hero h3, .ov-stat-value, .mph-countdown, .sh-price) {
+  font-family: var(--shop-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
-:root[data-theme="light"][data-accent="shop-gold"] {
-  --accent: #9a6f0a;
-  --accent-2: #7d5a08;
-  --accent-hover: #7d5a08;
-  --accent-soft: rgba(154, 111, 10, 0.09);
-  --border-color: rgba(154, 111, 10, 0.2);
-  --button-text: #1c1403;
-  --bg-gradient: radial-gradient(ellipse 70% 45% at 50% -10%, rgba(212, 160, 23, 0.1), transparent 70%), #fbf8f0;
+:root[data-accent="shop-gold"] :is(.ov-stat-value, .sh-price, .mph-stat-text strong) {
+  color: transparent;
+  background: var(--shop-title);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
-:root[data-accent="shop-gold"] .mx-btn-primary {
-  background: var(--shop-gradient);
+:root[data-accent="shop-gold"] :is(.ov-card, .ov-stat, .mt-card, .mph-panel, .mph-hello, .mp-card, .sh-item, .sh-hero, .vip-card, .tx-card, .tx-summary, .mtp-hero) {
+  border-color: transparent;
+  background:
+    var(--shop-card-sheen) padding-box,
+    linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+    linear-gradient(160deg, rgba(246, 215, 122, 0.55), rgba(168, 122, 18, 0.18) 40%, rgba(168, 122, 18, 0.12) 60%, rgba(246, 215, 122, 0.45)) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 168, 0.05), 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+:root[data-accent="shop-gold"] .sidebar,
+:root[data-accent="shop-gold"] .mp-sidebar {
+  border-right: 1px solid transparent;
+  border-image: linear-gradient(180deg, transparent, rgba(226, 179, 60, 0.55), transparent) 1;
+}
+:root[data-accent="shop-gold"] .mx-btn-primary,
+.theme-scope[data-shop-theme="shop-gold"] .tp-btn {
+  position: relative;
+  overflow: hidden;
   color: #1c1403 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px rgba(212, 160, 23, 0.25);
 }
-:root[data-accent="shop-gold"] .mx-btn-primary:hover {
-  filter: brightness(1.06);
+:root[data-accent="shop-gold"] .mx-btn-primary::after,
+.theme-scope[data-shop-theme="shop-gold"] .tp-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: shop-shine 4.5s ease-in-out infinite;
+  pointer-events: none;
 }
-:root[data-accent="shop-gold"] .nav-link.active,
-:root[data-accent="shop-gold"] .mp-nav a.active {
-  box-shadow: inset 3px 0 0 #e2b33c;
+@keyframes shop-shine {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+:root[data-accent="shop-gold"] .sidebar-brand img {
+  filter: drop-shadow(0 0 10px rgba(233, 196, 106, 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-accent="shop-rainbow"] .mx-btn-primary {
+  :root[data-accent="shop-rainbow"] body::before,
+  :root[data-accent="shop-rainbow"] .mx-btn-primary,
+  :root[data-accent="shop-rainbow"] .dashboard-page-title,
+  :root[data-accent="shop-rainbow"] :is(.ov-heading, .sh-hero, .mph-hello, .mtp-hero) h2,
+  .theme-scope[data-shop-theme="shop-rainbow"] .tp-btn {
     animation: none;
   }
+  :root[data-accent="shop-gold"] .mx-btn-primary::after,
+  .theme-scope[data-shop-theme="shop-gold"] .tp-btn::after {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Live mini preview in the shop (uses the theme's own variables)
+   ========================================================= */
+.theme-scope {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  height: 150px;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--shop-bg, none), var(--bg-color);
+  font-size: 9px;
+}
+.theme-scope .tp-side {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 10px 7px;
+  background: var(--shop-sidebar, var(--panel-bg));
+  border-right: 1px solid var(--border-color);
+}
+.theme-scope .tp-logo {
+  width: 70%;
+  height: 7px;
+  margin-bottom: 5px;
+  border-radius: 99px;
+  background: var(--shop-title, var(--accent));
+}
+.theme-scope .tp-nav {
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-secondary) 16%, transparent);
+}
+.theme-scope .tp-nav.on {
+  background: var(--shop-nav-active, var(--accent-soft));
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.theme-scope .tp-main {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 10px;
+}
+.theme-scope .tp-title {
+  width: 60%;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--shop-title, var(--text-primary));
+}
+.theme-scope .tp-card {
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--shop-card-sheen, none), var(--card-bg);
+}
+.theme-scope .tp-card svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+}
+.theme-scope .tp-line {
+  height: 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text-secondary) 30%, transparent);
+}
+.theme-scope .tp-line.short {
+  width: 55%;
+}
+.theme-scope .tp-btn {
+  justify-self: start;
+  width: 46%;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--shop-button, var(--accent));
+  box-shadow: var(--shop-button-shadow, none);
+}
+.theme-scope[data-shop-theme="shop-gold"] .tp-title,
+.theme-scope[data-shop-theme="shop-gold"] .tp-logo {
+  background: var(--shop-gold);
 }
