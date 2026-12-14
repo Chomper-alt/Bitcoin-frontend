@@ -32,8 +32,6 @@ import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
 import PracticeTrade from "./dashboard/trade/PracticeTrade";
 import Catalogue from "./shop/Catalogue";
-import Collection from "./shop/Collection";
-import AdminCollectibles from "./admin/AdminCollectibles";
 import AdminEvents from "./admin/AdminEvents";
 import { ClassDetailPage, EventDetailPage, EventsPage, TheaterPage } from "./events/Events";
 import Purchases from "./dashboard/Purchases";
@@ -130,9 +128,10 @@ function App() {
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
           <Route path="catalogue" element={<Catalogue />} />
-          <Route path="catalogue/nft/:slug" element={<Catalogue />} />
           <Route path="catalogue/:section" element={<Catalogue />} />
-          <Route path="collection" element={<Collection />} />
+          {/* Collectibles were removed: old links go to the catalogue */}
+          <Route path="collection" element={<Navigate to="/dashboard/catalogue" replace />} />
+          <Route path="catalogue/nft/*" element={<Navigate to="/dashboard/catalogue" replace />} />
           <Route path="events" element={<EventsPage />} />
           <Route path="events/:slug" element={<EventDetailPage />} />
           <Route path="theater" element={<TheaterPage />} />
@@ -199,8 +198,6 @@ function App() {
           <Route path="hpdm/:id" element={<AdminHpdmProgram />} />
           <Route path="events" element={<AdminEvents />} />
           <Route path="events/:id" element={<AdminEvents />} />
-          <Route path="collectibles" element={<AdminCollectibles />} />
-          <Route path="collectibles/:id" element={<AdminCollectibles />} />
           <Route path="chat" element={<AdminChatFlags />} />
           <Route path="chat/:id" element={<AdminChatView />} />
           <Route

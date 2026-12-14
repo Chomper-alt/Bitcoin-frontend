@@ -9,7 +9,7 @@ import { AlertTriangle, ArrowLeft, CalendarDays, Plus, Trash2 } from "lucide-rea
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import "../events/events.css";
-import "./AdminCollectibles.css";
+import "./AdminForms.css";
 
 const errText = (err, fallback) => err?.response?.data?.message || fallback;
 const when = (d) => (d ? new Date(d).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
@@ -241,7 +241,7 @@ export default function AdminEvents() {
   }, [load]);
   const resolve = async (i) => {
     if (!window.confirm(`Mark the ${i.name} refund for ${i.member} as done?`)) return;
-    await api.post(`/api/catalogue/admin/issues/${i.invoice}/resolve`, { item: i.item }).catch(() => {});
+    await api.post(`/api/events/admin/issues/${i.invoice}/resolve`, { item: i.item }).catch(() => {});
     load();
   };
 
@@ -259,7 +259,7 @@ export default function AdminEvents() {
       {data.issues.length > 0 && (
         <section className="acl-issues" aria-label="Refunds needed">
           <h3><AlertTriangle size={18} aria-hidden="true" /> Refunds needed</h3>
-          <p className="sh-muted">These members paid for a seat after the last one went. Refund them in Bitcoin, then mark it done.</p>
+          <p className="sh-muted">These members paid for something that couldn't be given: a seat after the last one went, or a collectible (no longer sold) on an older invoice. Refund them in Bitcoin, then mark it done.</p>
           <ul>
             {data.issues.map((i) => (
               <li key={`${i.invoice}-${i.item}`}>

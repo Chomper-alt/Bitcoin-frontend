@@ -19,7 +19,6 @@ import {
   UsersRound,
   Store,
   CalendarDays,
-  Gem,
 } from "lucide-react";
 import VipBadge from "../vip/VipBadge";
 import "../styles/DashboardLayout.css";
@@ -47,7 +46,6 @@ const NAV_GROUPS = [
     label: "Account",
     items: [
       { name: "Profile", path: "/dashboard/profile", icon: UserRound },
-      { name: "My collection", path: "/dashboard/collection", icon: Gem },
       { name: "VIP", path: "/dashboard/vip", icon: Crown },
       { name: "Referrals", path: "/dashboard/referrals", icon: UsersRound },
       { name: "Settings", path: "/dashboard/settings", icon: Settings },
@@ -76,7 +74,6 @@ const PAGE_TITLES = [
   ["/dashboard/mentorship", "Mentorship"],
   ["/dashboard/trade", "Practice trading"],
   ["/dashboard/catalogue", "Catalogue"],
-  ["/dashboard/collection", "My collection"],
   ["/dashboard/events", "Events"],
   ["/dashboard/theater", "Lecture Theater"],
   ["/dashboard/purchases", "Purchases"],
