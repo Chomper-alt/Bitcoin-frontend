@@ -231,6 +231,26 @@ const FAQ_GROUPS = [
         ),
       },
       {
+        q: "What are weekend classes and how do I join?",
+        a: (
+          <>
+            Every weekend MetaTrader X hosts a class in the <Link to="/dashboard/theater">Lecture Theater</Link>: a mentor
+            teaches, takes questions and shares how they trade. Join live with a $100 support ticket or watch the video with a
+            $100 video ticket. Members with an active mentorship plan join every class free.
+          </>
+        ),
+      },
+      {
+        q: "What's at the crypto seminar?",
+        a: (
+          <>
+            A quarterly program with assessments, interviews and teaching from guest traders, named on each seminar's page once
+            confirmed. Join through text ($100), a voice podcast ($300), the live video stream ($700), a seat at the venue
+            ($1,500), or a travel pack with flight, hotel and meals. See <Link to="/dashboard/events">Events</Link>.
+          </>
+        ),
+      },
+      {
         q: "Are the NFTs real blockchain NFTs?",
         a: "No. They are digital collectibles recorded on MetaTrader X: each copy has its own number, ID and owner, shown in My Collection. They aren't on a blockchain, have no cash value, and can't be sold, traded or sent to another member. The owners sometimes give collectibles as gifts.",
       },

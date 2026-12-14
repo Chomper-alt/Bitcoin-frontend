@@ -118,6 +118,19 @@ const terms = {
       ],
     },
     {
+      id: "events",
+      title: "Events, the crypto seminar and weekend classes",
+      body: [
+        "Passes are sold in the catalogue for one event or one weekend class each: an Event pass ($200), weekend class tickets to join a class live ($100) or watch its video ($100), and crypto seminar passes from Common access (text, $100) to VIP access (a seat at the venue, $1,500) and travel packs. Each seminar level includes the ones below it.",
+        "Weekend classes are hosted by MetaTrader X and taught by our mentors. Members with an active mentorship plan can join them without a ticket.",
+        "Speakers named for an event are those who have confirmed. If a speaker can't attend, we may replace them; the event goes ahead.",
+        "Links to streams, podcasts and recordings are for the pass holder only. Sharing them may end your access.",
+        "If MetaTrader X cancels an event or class, passes for it are refunded in Bitcoin. In-person seats are limited; if the last seat goes before your payment confirms, that payment is refunded in Bitcoin.",
+        "Travel packs (event seat, flight, hotel and meals) are booked by MetaTrader X with the details you give after paying. Each seminar shows its own refund terms for travel packs, which form part of these terms. Visas, insurance and travel documents are your responsibility unless the event's terms say otherwise.",
+        "Events and classes are education only. Nothing said at them is investment advice or a promise of profit.",
+      ],
+    },
+    {
       id: "collectibles",
       title: "Digital collectibles (NFT section)",
       body: [
@@ -263,6 +276,7 @@ const privacy = {
             "Learning: the plans you hold, the books and chapters you have opened and finished, and when.",
             "Practice trading: your practice balance and the practice trades you place.",
             "Mentorship: for students, your requests, plan, availability, agreed study plan and progress; for mentor applicants and mentors, your application, experience, trading style, markets, interview notes, profile and activity log.",
+            "Events: the passes you hold and, for travel packs, the booking details you give (full name as on your passport, departure city or airport, nationality, phone, dietary needs and notes). We use these only to book your trip and share them with the airline and hotel for that purpose. We don't collect passport numbers on the Platform.",
             "Mentorship chat: the messages you send and receive, when, the chat language you choose, and when you last read each chat. Messages that look like contact details, payments, wallet addresses, outside links or account access are flagged automatically. MetaTrader X moderators (admins) review flagged messages and may read the whole chat to do so; each time they open a chat is recorded. Translations made with the Translate button happen on your device and are not stored.",
             "HPDM: the request form you fill in (your full name, date of birth, country, time zone, language, wake and sleep times, study time, trading experience and style, platforms and markets, your goal and aim, and, if you choose to give them, ranges for your past trading results and planned capital), the owners' review notes and offer, your signed agreement (the name you typed, when, and your IP address) and, if a refund is due, the Bitcoin address you give for it.",
             "Exchange records: if a mentor applicant connects a read-only Binance or Bybit API key, the key (stored encrypted) and the trade history and account summaries read with it.",

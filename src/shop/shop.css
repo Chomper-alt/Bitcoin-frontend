@@ -991,3 +991,58 @@
   font-size: 0.68rem;
   font-weight: 700;
 }
+
+/* Loyalty: passes */
+.loy-passes-head {
+  margin-top: 22px;
+}
+
+.loy-passes {
+  display: grid;
+  gap: 10px;
+}
+
+.loy-pass {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  color: inherit;
+  background: var(--card-bg);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.loy-pass:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.loy-pass-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.loy-pass-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.loy-pass-body span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.loy-pass-price {
+  flex: none;
+  font-weight: 800;
+}
