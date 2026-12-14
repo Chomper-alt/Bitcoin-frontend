@@ -128,3 +128,47 @@ button[type="submit"]:hover {
   text-decoration: underline;
 }
 
+
+/* Show / hide password: an eye icon inside the field */
+.password-input-wrapper input,
+.password-wrapper input {
+  padding-right: 2.9rem;
+}
+
+.password-input-wrapper button.password-eye,
+.password-wrapper button.password-eye {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-secondary, #64748b);
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.password-input-wrapper button.password-eye:hover,
+.password-wrapper button.password-eye:hover {
+  color: var(--text-primary, #0f172a);
+  background: color-mix(in srgb, var(--text-secondary, #64748b) 14%, transparent);
+}
+
+.password-input-wrapper button.password-eye:focus-visible,
+.password-wrapper button.password-eye:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 1px;
+}
+
+.password-input-wrapper button.password-eye:disabled,
+.password-wrapper button.password-eye:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

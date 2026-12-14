@@ -1,6 +1,7 @@
 // src/pages/Login.jsx
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { useUser } from "../contexts/UserContext";
 import api from "../utils/axiosInstance.js";
 import "../styles/Login.css";
@@ -131,8 +132,16 @@ const Login = () => {
             required
             disabled={loading}
           />
-          <button type="button" onClick={togglePassword} disabled={loading}>
-            {showPassword ? "Hide" : "Show"}
+          <button
+            type="button"
+            className="password-eye"
+            onClick={togglePassword}
+            disabled={loading}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>
         </div>
 
