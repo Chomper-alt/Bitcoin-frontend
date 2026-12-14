@@ -146,7 +146,9 @@ function App() {
           {/* Old links: the wallet became the shop; live trading, copy trading and signals are gone */}
           <Route path="wallet" element={<Navigate to="/dashboard/catalogue" replace />} />
           <Route path="transactions" element={<Navigate to="/dashboard/purchases" replace />} />
-          <Route path="trade/*" element={<Navigate to="/dashboard/trade" replace />} />
+          {["trade/demo", "trade/live", "trade/copy"].map((p) => (
+            <Route key={p} path={p} element={<Navigate to="/dashboard/trade" replace />} />
+          ))}
           <Route path="request-signal" element={<Navigate to="/dashboard/trade" replace />} />
         </Route>
 
