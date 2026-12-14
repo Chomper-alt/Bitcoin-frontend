@@ -235,8 +235,9 @@ const FAQ_GROUPS = [
         a: (
           <>
             Every weekend MetaTrader X hosts a class in the <Link to="/dashboard/theater">Lecture Theater</Link>: a mentor
-            teaches, takes questions and shares how they trade. Join live with a $100 support ticket or watch the video with a
-            $100 video ticket. Members with an active mentorship plan join every class free.
+            teaches, takes questions and shares how they trade. The text pass ($100) gives you the class notes; the video pass
+            ($150) lets you join live and watch the recording, notes included. Members with an active mentorship plan join
+            every class free.
           </>
         ),
       },
