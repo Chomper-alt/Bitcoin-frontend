@@ -31,7 +31,9 @@ import MentorshipChat from "./mentorship/chat/Chat";
 import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
 import PracticeTrade from "./dashboard/trade/PracticeTrade";
-import Shop from "./shop/Shop";
+import Catalogue from "./shop/Catalogue";
+import Collection from "./shop/Collection";
+import AdminCollectibles from "./admin/AdminCollectibles";
 import Purchases from "./dashboard/Purchases";
 import VIP from "./dashboard/VipDashboard";
 import Referrals from "./dashboard/Referrals";
@@ -125,21 +127,25 @@ function App() {
           <Route path="mentorship/teaching/*" element={<ToPanel />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
-          <Route path="shop" element={<Shop />} />
+          <Route path="catalogue" element={<Catalogue />} />
+          <Route path="catalogue/nft/:slug" element={<Catalogue />} />
+          <Route path="catalogue/:section" element={<Catalogue />} />
+          <Route path="collection" element={<Collection />} />
+          <Route path="shop" element={<Navigate to="/dashboard/catalogue" replace />} />
           <Route path="purchases" element={<Purchases />} />
           <Route path="referrals" element={<Referrals />} />
           <Route path="settings" element={<Settings />} />
           {/* Trading is practice only: a free practice balance at real prices */}
           <Route path="trade" element={<PracticeTrade />} />
           {/* Old links: the wallet became the shop; live trading, copy trading and signals are gone */}
-          <Route path="wallet" element={<Navigate to="/dashboard/shop" replace />} />
+          <Route path="wallet" element={<Navigate to="/dashboard/catalogue" replace />} />
           <Route path="transactions" element={<Navigate to="/dashboard/purchases" replace />} />
           <Route path="trade/*" element={<Navigate to="/dashboard/trade" replace />} />
           <Route path="request-signal" element={<Navigate to="/dashboard/trade" replace />} />
         </Route>
 
         {/* Old wallet links go to the shop */}
-        <Route path="/wallet/*" element={<Navigate to="/dashboard/shop" replace />} />
+        <Route path="/wallet/*" element={<Navigate to="/dashboard/catalogue" replace />} />
         <Route path="/wallet-history" element={<Navigate to="/dashboard/purchases" replace />} />
 
         {/* MENTORSHIP PANEL: mentors and students (members in a general mentorship or HPDM) */}
@@ -185,6 +191,8 @@ function App() {
           <Route path="mentorship-students" element={<AdminEnrolments />} />
           <Route path="hpdm" element={<AdminHpdm />} />
           <Route path="hpdm/:id" element={<AdminHpdmProgram />} />
+          <Route path="collectibles" element={<AdminCollectibles />} />
+          <Route path="collectibles/:id" element={<AdminCollectibles />} />
           <Route path="chat" element={<AdminChatFlags />} />
           <Route path="chat/:id" element={<AdminChatView />} />
           <Route

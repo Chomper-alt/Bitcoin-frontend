@@ -1,0 +1,215 @@
+/* Admin: catalogue collectibles */
+.acl-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.acl-card {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+}
+
+.acl-card h3 {
+  margin: 0 0 14px;
+}
+
+.acl-form {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 22px;
+}
+
+.acl-art {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  cursor: pointer;
+}
+
+.acl-art .nft-art,
+.acl-art-empty {
+  aspect-ratio: 1;
+  border: 1px dashed var(--border-strong, var(--border-color));
+  border-radius: 14px;
+}
+
+.acl-art-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.acl-art small,
+.acl-fields small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.acl-fields {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.acl-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.acl-fields input:not([type="checkbox"]),
+.acl-fields textarea,
+.acl-fields select,
+.acl-gift input {
+  padding: 9px 11px;
+  border: 1px solid var(--input-border, var(--border-color));
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--input-bg, var(--bg-secondary));
+  font: inherit;
+  font-weight: 400;
+}
+
+.acl-fields .acl-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+}
+
+.acl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 10px 0 16px;
+}
+
+.acl-head h2 {
+  margin: 6px 0 2px;
+}
+
+.acl-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acl-gift h4 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+.acl-gift-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 8px;
+}
+
+.acl-ok {
+  color: var(--success);
+}
+
+.acl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.acl-table th,
+.acl-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.acl-table tr.revoked {
+  opacity: 0.55;
+}
+
+.acl-item {
+  color: inherit;
+  text-decoration: none;
+}
+
+.acl-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.acl-badge.live {
+  background: rgba(22, 199, 132, 0.85);
+}
+
+.acl-issues {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.acl-issues h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  color: #f59e0b;
+}
+
+.acl-issues ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acl-issues li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .acl-form,
+  .acl-gift-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acl-art {
+  min-width: 0;
+}
+
+.acl-art .nft-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.acl-art input[type="file"] {
+  max-width: 100%;
+  font-size: 0.82rem;
+}

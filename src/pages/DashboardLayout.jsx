@@ -17,7 +17,8 @@ import {
   Star,
   UserRound,
   UsersRound,
-  ShoppingBag,
+  Store,
+  Gem,
 } from "lucide-react";
 import VipBadge from "../vip/VipBadge";
 import "../styles/DashboardLayout.css";
@@ -35,7 +36,7 @@ const NAV_GROUPS = [
       { name: "Practice trading", path: "/dashboard/trade", icon: BarChart3 },
       { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
       { name: "Mentorship", path: "/dashboard/mentorship", icon: GraduationCap },
-      { name: "Shop", path: "/dashboard/shop", icon: ShoppingBag },
+      { name: "Catalogue", path: "/dashboard/catalogue", icon: Store },
       { name: "Purchases", path: "/dashboard/purchases", icon: ReceiptText },
     ],
   },
@@ -43,6 +44,7 @@ const NAV_GROUPS = [
     label: "Account",
     items: [
       { name: "Profile", path: "/dashboard/profile", icon: UserRound },
+      { name: "My collection", path: "/dashboard/collection", icon: Gem },
       { name: "VIP", path: "/dashboard/vip", icon: Crown },
       { name: "Referrals", path: "/dashboard/referrals", icon: UsersRound },
       { name: "Settings", path: "/dashboard/settings", icon: Settings },
@@ -62,7 +64,7 @@ const BOTTOM_ITEMS = [
   { name: "Overview", path: "/dashboard/overview", icon: LayoutDashboard },
   { name: "Practice", path: "/dashboard/trade", icon: BarChart3 },
   { name: "Academy", path: "/dashboard/learn", icon: BookOpen },
-  { name: "Shop", path: "/dashboard/shop", icon: ShoppingBag },
+  { name: "Catalogue", path: "/dashboard/catalogue", icon: Store },
 ];
 
 const PAGE_TITLES = [
@@ -70,7 +72,8 @@ const PAGE_TITLES = [
   ["/dashboard/learn", "Trading Academy"],
   ["/dashboard/mentorship", "Mentorship"],
   ["/dashboard/trade", "Practice trading"],
-  ["/dashboard/shop", "Shop"],
+  ["/dashboard/catalogue", "Catalogue"],
+  ["/dashboard/collection", "My collection"],
   ["/dashboard/purchases", "Purchases"],
   ["/dashboard/profile", "Profile"],
   ["/dashboard/vip", "VIP"],
