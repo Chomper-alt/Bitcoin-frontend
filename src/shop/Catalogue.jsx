@@ -6,8 +6,8 @@
 // Members add anything to one cart and pay for it with a single Bitcoin invoice. Items have no
 // cash value, can't be resold and unlock nothing financial. Themes can be previewed for free.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Eye, Gem, Gift, Info, Lock, Palette, Sparkles, Store, ShoppingCart, Trash2, TrendingUp, X, Zap } from "lucide-react";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, CalendarDays, Check, Eye, Gem, Gift, Info, Lock, Mic, Palette, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -17,32 +17,15 @@ import { applyVipTheme, previewTheme } from "../vip/levels";
 import { normalizeImageUrl } from "../utils/normalizeImageUrl";
 import { SHOP_THEMES } from "./items";
 import { RARITY, editionText } from "./nft";
+import { loadCart, saveCart } from "./cart";
 import "../learn/plans.css";
 import "./shop.css";
 
 const errText = (err, fallback) => err?.response?.data?.message || fallback;
 const fmtDate = (d) => new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
-// The cart survives a reload on this device.
-const CART_KEY = "shopCart";
-const loadCart = () => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-};
-const saveCart = (ids) => {
-  try {
-    localStorage.setItem(CART_KEY, JSON.stringify(ids));
-  } catch {
-    /* private window: the cart just isn't kept */
-  }
-};
-
 /** Every buyable thing as { id, name, priceUsd, owned, kind }, for the cart and checkout. */
-function useCatalogueItems(home, collectibles) {
+function useCatalogueItems(home, collectibles, events) {
   return useMemo(() => {
     const out = [];
     for (const i of home?.items || []) {
@@ -51,8 +34,11 @@ function useCatalogueItems(home, collectibles) {
     for (const c of collectibles || []) {
       out.push({ id: c.item, kind: "nft", priceUsd: c.priceUsd, owned: Boolean(c.owned), name: c.name, buyable: c.status === "live" && c.forSale && !c.soldOut });
     }
+    for (const e of events || []) {
+      for (const t of e.tiers || []) out.push({ id: t.item, kind: "pass", priceUsd: t.priceUsd, owned: t.owned, name: `${e.title}: ${t.label}`, buyable: t.available });
+    }
     return out;
-  }, [home, collectibles]);
+  }, [home, collectibles, events]);
 }
 
 export function RarityBadge({ rarity }) {
@@ -176,6 +162,9 @@ function Checkout({ items, home, invoice: openInvoice, onPaid, onBack }) {
       </ul>
       <ul className="sh-terms">
         {home.terms.points.map((t) => <li key={t}>{t}</li>)}
+        {items.some((i) => i.kind === "pass") && (
+          <li>Each pass is for the one event or class it names. If MetaTrader X cancels it, the pass is refunded in Bitcoin; travel packs follow the refund terms shown on their event.</li>
+        )}
         {items.some((i) => i.kind === "nft") && (
           <li>Collectibles are digital collectibles recorded on MetaTrader X, not blockchain NFTs. Limited editions are numbered in the order payments confirm; if one sells out before your payment confirms, it is refunded.</li>
         )}
@@ -245,6 +234,12 @@ function Personalization({ themes, current, preview, startPreview, stopPreview, 
   );
 }
 
+const PASS_CARDS = [
+  { to: "/dashboard/events", icon: CalendarDays, title: "Event pass", price: "$200", text: "Join a live event: the stream, the podcast, the recording and the notes." },
+  { to: "/dashboard/theater", icon: Presentation, title: "Weekend class tickets", price: "$100 each", text: "A live weekend class with a mentor (support pass) or its video (video pass). Free with an active mentorship plan." },
+  { to: "/dashboard/events", icon: Mic, title: "Crypto seminar passes", price: "From $100", text: "The quarterly seminar: text, podcast, live stream or a seat at the venue, and travel packs with flights and hotel." },
+];
+
 function Loyalty({ boost, multiplier, cartButton }) {
   return (
     <section aria-labelledby="sh-loyalty-title">
@@ -279,6 +274,22 @@ function Loyalty({ boost, multiplier, cartButton }) {
           )}
         </div>
       </section>
+      <div className="sh-section-head loy-passes-head">
+        <h3><Ticket size={18} aria-hidden="true" /> Passes</h3>
+        <span className="sh-muted">Pick the event or class first; the pass is for that one.</span>
+      </div>
+      <div className="loy-passes">
+        {PASS_CARDS.map((p) => (
+          <Link key={p.title} to={p.to} className="loy-pass">
+            <span className="loy-pass-icon">{React.createElement(p.icon, { size: 20, "aria-hidden": true })}</span>
+            <span className="loy-pass-body">
+              <strong>{p.title}</strong>
+              <span>{p.text}</span>
+            </span>
+            <span className="loy-pass-price">{p.price}</span>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }
@@ -406,7 +417,9 @@ export default function Catalogue() {
   const { user, setUser } = useUser();
   const [home, setHome] = useState(null);
   const [collectibles, setCollectibles] = useState([]);
+  const [events, setEvents] = useState([]);
   const [error, setError] = useState("");
+  const location = useLocation();
   const [cart, setCart] = useState(loadCart);
   const [checkout, setCheckout] = useState(false);
   const [saving, setSaving] = useState("");
@@ -438,9 +451,14 @@ export default function Catalogue() {
 
   const load = useCallback(async () => {
     try {
-      const [shop, nft] = await Promise.all([api.get("/api/shop"), api.get("/api/catalogue/collectibles").catch(() => ({ data: { collectibles: [] } }))]);
+      const [shop, nft, ev] = await Promise.all([
+        api.get("/api/shop"),
+        api.get("/api/catalogue/collectibles").catch(() => ({ data: { collectibles: [] } })),
+        api.get("/api/events").catch(() => ({ data: { upcoming: [] } })),
+      ]);
       setHome(shop.data);
       setCollectibles(nft.data.collectibles || []);
+      setEvents(ev.data.upcoming || []);
       setError("");
       if (shop.data.invoice && shop.data.invoice.status !== "paid") setCheckout(true);
     } catch (err) {
@@ -451,7 +469,11 @@ export default function Catalogue() {
     load();
   }, [load]);
 
-  const all = useCatalogueItems(home, collectibles);
+  const all = useCatalogueItems(home, collectibles, events);
+  // Event pages send members here to pay ("Go to checkout").
+  useEffect(() => {
+    if (location.state?.checkout && home && loadCart().length) setCheckout(true);
+  }, [location.state, home]);
   // Drop anything already owned or no longer for sale from the cart.
   useEffect(() => {
     if (!home) return;

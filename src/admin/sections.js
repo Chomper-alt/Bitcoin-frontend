@@ -1,6 +1,7 @@
 // src/admin/sections.js
 // The admin sections, shared by the navigation and the overview shortcuts.
 import {
+  CalendarDays,
   Crown,
   Gem,
   GraduationCap,
@@ -22,6 +23,7 @@ export const ADMIN_SECTIONS = [
   { to: "/admin/mentorship-students", label: "Mentorship students", icon: GraduationCap },
   { to: "/admin/hpdm", label: "HPDM requests", icon: Crown },
   { to: "/admin/chat", label: "Chat moderation", icon: ShieldAlert },
+  { to: "/admin/events", label: "Events and classes", icon: CalendarDays },
   { to: "/admin/collectibles", label: "NFT collectibles", icon: Gem },
   ...(COPY_TRADING_ENABLED
     ? [
