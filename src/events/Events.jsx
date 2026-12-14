@@ -122,7 +122,7 @@ function ListPage({ kind }) {
           <span>
             {data.mentorship
               ? "Your mentorship plan includes every weekend class, live and on video."
-              : <>Each class needs a ticket: <strong>$100</strong> to join live, or <strong>$100</strong> for the video. Members with an active <Link to="/dashboard/mentorship">mentorship plan</Link> join every class free.</>}
+              : <>Each class needs a pass: the <strong>text pass ($100)</strong> for the class notes, or the <strong>video pass ($150)</strong> to join live and watch the recording, notes included. Members with an active <Link to="/dashboard/mentorship">mentorship plan</Link> join every class free.</>}
           </span>
         </div>
       )}
@@ -244,9 +244,9 @@ function DetailPage({ kind }) {
   const e = state.e;
   const k = KIND[e.kind] || KIND.event;
   const seminar = e.kind === "seminar";
-  // One seminar level per cart: picking another replaces it.
+  // One seminar level or class pass per cart: picking another replaces it.
   const pick = (t) => {
-    if (seminar && !cart.includes(t.item)) {
+    if ((seminar || theater) && !cart.includes(t.item)) {
       const others = e.tiers.filter((x) => x.item !== t.item).map((x) => x.item);
       saveCart([...cart.filter((id) => !others.includes(id)), t.item]);
     } else toggle(t.item);
@@ -319,6 +319,7 @@ function DetailPage({ kind }) {
               <p className="ev-muted">No passes on sale.</p>
             )}
             {seminar && <p className="ev-muted small">Each level includes the ones above it in this list.</p>}
+            {theater && <p className="ev-muted small">The video pass includes the text pass.</p>}
           </section>
           {e.travelTerms && (
             <details className="ev-card-plain ev-terms">

@@ -236,7 +236,7 @@ function Personalization({ themes, current, preview, startPreview, stopPreview, 
 
 const PASS_CARDS = [
   { to: "/dashboard/events", icon: CalendarDays, title: "Event pass", price: "$200", text: "Join a live event: the stream, the podcast, the recording and the notes." },
-  { to: "/dashboard/theater", icon: Presentation, title: "Weekend class tickets", price: "$100 each", text: "A live weekend class with a mentor (support pass) or its video (video pass). Free with an active mentorship plan." },
+  { to: "/dashboard/theater", icon: Presentation, title: "Weekend class passes", price: "$100 / $150", text: "Text pass ($100): the class notes. Video pass ($150): join the class live and watch the recording, notes included. Free with an active mentorship plan." },
   { to: "/dashboard/events", icon: Mic, title: "Crypto seminar passes", price: "From $100", text: "The quarterly seminar: text, podcast, live stream or a seat at the venue, and travel packs with flights and hotel." },
 ];
 

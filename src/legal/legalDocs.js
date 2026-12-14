@@ -121,7 +121,7 @@ const terms = {
       id: "events",
       title: "Events, the crypto seminar and weekend classes",
       body: [
-        "Passes are sold in the catalogue for one event or one weekend class each: an Event pass ($200), weekend class tickets to join a class live ($100) or watch its video ($100), and crypto seminar passes from Common access (text, $100) to VIP access (a seat at the venue, $1,500) and travel packs. Each seminar level includes the ones below it.",
+        "Passes are sold in the catalogue for one event or one weekend class each: an Event pass ($200), weekend class passes (a text pass with the class notes, $100, or a video pass to join live and watch the recording, notes included, $150), and crypto seminar passes from Common access (text, $100) to VIP access (a seat at the venue, $1,500) and travel packs. Each seminar level includes the ones below it.",
         "Weekend classes are hosted by MetaTrader X and taught by our mentors. Members with an active mentorship plan can join them without a ticket.",
         "Speakers named for an event are those who have confirmed. If a speaker can't attend, we may replace them; the event goes ahead.",
         "Links to streams, podcasts and recordings are for the pass holder only. Sharing them may end your access.",
