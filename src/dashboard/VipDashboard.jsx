@@ -85,7 +85,7 @@ export default function VipDashboard() {
           {data.boost ? (
             <span className="vip-boost on"><Zap size={13} aria-hidden="true" /> {data.boost.multiplier}× EXP boost active</span>
           ) : (
-            <Link to="/dashboard/shop" className="vip-boost"><Zap size={13} aria-hidden="true" /> Get the EXP boost</Link>
+            <Link to="/dashboard/catalogue/loyalty" className="vip-boost"><Zap size={13} aria-hidden="true" /> Get the EXP boost</Link>
           )}
         </div>
         <div className="vip-hero-progress">
@@ -185,7 +185,7 @@ export default function VipDashboard() {
         <span>
           VIP is simply your learning progress. It gives no financial benefit, and doesn't unlock deposits, withdrawals,
           trading with real money, copy trading or signals. What you get is a profile badge and app themes. The shop's
-          EXP boost triples the XP you earn from the day you buy it; more themes are in the shop.
+          EXP boost triples the XP you earn from the day you buy it; more themes are in the catalogue.
         </span>
       </p>
     </div>

@@ -6,6 +6,7 @@ import { useUser } from "../contexts/UserContext";
 import { getUserAvatarUrl } from "../utils/normalizeImageUrl";
 import AppLoader from "../components/AppLoader";
 import VipBadge from "../vip/VipBadge";
+import { CollectionShowcase } from "../shop/Collection";
 
 const UserProfile = () => {
   const { user, loading } = useUser();
@@ -89,6 +90,8 @@ const UserProfile = () => {
           ))}
         </dl>
       </section>
+
+      <CollectionShowcase />
     </div>
   );
 };
