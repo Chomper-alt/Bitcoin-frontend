@@ -1,53 +1,21 @@
 // src/dashboard/trade/PracticeTrade.jsx
-// The practice trading terminal. Spot-style rules, priced and settled on the server
-// (bitcoin-backend/services/practiceTrading.js): buy with a market or limit order, sell when
-// you choose or at a stop-loss / take-profit the server watches with the page closed. Every
-// fill pays a 0.1% fee and crosses a small spread. The practice balance isn't money.
+// The practice trading terminal, with a Spot / Futures switch (futures: FuturesTrade.jsx).
+// Spot rules, priced and settled on the server (bitcoin-backend/services/practiceTrading.js):
+// buy with a market or limit order, sell when you choose or at a stop-loss / take-profit the
+// server watches with the page closed. Every fill pays a 0.1% fee and crosses a small spread.
+// The practice balances aren't money.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Calculator, LogOut, NotebookPen, RotateCcw, Target, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
+import { errText, money, num, priceFmt, qtyFmt, signed, sizeLabel, tvSrc, useQuotes, when } from "./terminalUtils";
+import { JournalDialog, MarketSwitch, StatsPanel } from "./TerminalParts";
+import FuturesTrade from "./FuturesTrade";
 import "./PracticeTerminal.css";
 
-const num = (v, fb = 0) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : fb;
-};
-const money = (v) => num(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const signed = (v) => `${num(v) >= 0 ? "+" : "-"}$${money(Math.abs(num(v)))}`;
-const priceFmt = (v) => {
-  const n = num(v);
-  const digits = n >= 1000 ? 2 : n >= 1 ? 4 : 6;
-  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: digits });
-};
-const qtyFmt = (v) => num(v).toLocaleString("en-US", { maximumFractionDigits: 8 });
-const sizeLabel = (n) => (n >= 1000 ? `$${n / 1000}k` : `$${n}`);
-const when = (d) => (d ? new Date(d).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
-const errText = (err, fb) => err?.response?.data?.message || fb;
 const REASONS = { manual: "Sold", "stop-loss": "Stop-loss", "take-profit": "Take-profit" };
 const TABS = [["positions", "Positions"], ["orders", "Orders"], ["history", "History"], ["stats", "Stats"]];
-
-function useQuotes(pairs) {
-  const [quotes, setQuotes] = useState({});
-  const key = [...new Set(pairs)].sort().join(",");
-  useEffect(() => {
-    if (!key) return undefined;
-    let live = true;
-    const load = () =>
-      api
-        .get(`/api/practice/quotes?pairs=${key}`)
-        .then((r) => live && setQuotes((q) => ({ ...q, ...r.data.quotes })))
-        .catch(() => {});
-    load();
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 3000);
-    return () => {
-      live = false;
-      clearInterval(t);
-    };
-  }, [key]);
-  return quotes;
-}
 
 function LevelsDialog({ trade, onClose, onSaved }) {
   const [sl, setSl] = useState(trade.stopLoss ?? "");
@@ -82,69 +50,7 @@ function LevelsDialog({ trade, onClose, onSaved }) {
   );
 }
 
-function JournalDialog({ trade, onClose, onSaved }) {
-  const [note, setNote] = useState(trade.note || "");
-  const [review, setReview] = useState(trade.review || "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const save = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api.put(`/api/practice/trades/${trade._id}`, { note, review });
-      onSaved();
-    } catch (err) {
-      setError(errText(err, "Couldn't save."));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="pt-modal" role="dialog" aria-modal="true" aria-labelledby="pt-journal-title">
-      <button type="button" className="pt-backdrop" onClick={onClose} aria-label="Close" />
-      <form className="pt-sheet" onSubmit={save}>
-        <div className="pt-sheet-head"><h3 id="pt-journal-title">Trade journal</h3><button type="button" className="pt-x" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-        <p className="pt-muted">{trade.pair} · {when(trade.createdAt)}. Your mentor can read this.</p>
-        <label className="pt-field"><span>Why I took this trade</span><textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        {trade.status === "closed" && (
-          <label className="pt-field"><span>What happened, and what I learned</span><textarea rows={3} maxLength={1000} value={review} onChange={(e) => setReview(e.target.value)} /></label>
-        )}
-        {error && <p className="pt-error" role="alert">{error}</p>}
-        <button type="submit" className="pt-btn primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-      </form>
-    </div>
-  );
-}
-
-function StatsPanel({ stats }) {
-  if (!stats) return <p className="pt-empty">Loading…</p>;
-  const s = stats.stats;
-  if (!s.trades) return <p className="pt-empty">Close a trade to see your stats. They cover your current practice balance, since {when(stats.since)}.</p>;
-  const cards = [
-    ["Closed trades", s.trades, `${s.wins} won · ${s.losses} lost`],
-    ["Win rate", s.winRate == null ? "–" : `${s.winRate}%`, "Share of trades closed in profit"],
-    ["Average win", s.avgWin == null ? "–" : `$${money(s.avgWin)}`, `Average loss $${money(s.avgLoss || 0)}`],
-    ["Win / loss size", s.payoff == null ? "–" : `${s.payoff}×`, "Average win ÷ average loss"],
-    ["Average per trade", s.expectancy == null ? "–" : signed(s.expectancy), "After fees: your edge per trade"],
-    ["Profit factor", s.profitFactor == null ? "–" : s.profitFactor, "Money won ÷ money lost (above 1 is profitable)"],
-    ["Largest drop", `${s.maxDrawdownPct}%`, "From a peak in your balance"],
-    ["Fees paid", `$${money(s.feesPaid)}`, `Net result ${signed(s.netProfit)}`],
-  ];
-  return (
-    <div className="pt-stats">
-      {cards.map(([label, value, sub]) => (
-        <div key={label} className="pt-stat-card">
-          <span>{label}</span>
-          <strong>{value}</strong>
-          <small>{sub}</small>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export default function PracticeTrade() {
+function SpotTerminal({ switcher }) {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const [account, setAccount] = useState(null);
@@ -276,7 +182,6 @@ export default function PracticeTrade() {
     }
   };
 
-  const tvSrc = `https://s.tradingview.com/widgetembed/?symbol=BINANCE:${pair}&interval=60&theme=${theme}&style=1&toolbarbg=${theme === "light" ? "ffffff" : "111823"}&hide_side_toolbar=0`;
   const sinceReset = stats?.stats?.netProfit ?? 0;
   const counts = { positions: open.length, orders: pending.length };
 
@@ -285,6 +190,7 @@ export default function PracticeTrade() {
       <header className="pt-bar">
         <div className="pt-market">
           <span className="pt-badge">Practice</span>
+          {switcher}
           <select aria-label="Coin" value={pair} onChange={(e) => pick(e.target.value)}>
             {(account?.pairs || [{ symbol: "BTCUSDT", label: "BTC/USDT" }]).map((p) => <option key={p.symbol} value={p.symbol}>{p.label}</option>)}
           </select>
@@ -314,7 +220,7 @@ export default function PracticeTrade() {
 
       <div className="pt-main">
         <section className="pt-chart" aria-label={`${pairMeta.label} chart`}>
-          <iframe title="TradingView chart" src={tvSrc} frameBorder="0" scrolling="no" />
+          <iframe title="TradingView chart" src={tvSrc(pair, theme)} frameBorder="0" scrolling="no" />
         </section>
 
         <form className="pt-ticket" onSubmit={placeOrder} aria-label="Buy order">
@@ -483,7 +389,15 @@ export default function PracticeTrade() {
       </section>
 
       {dialog?.kind === "levels" && <LevelsDialog trade={dialog.trade} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
-      {dialog?.kind === "journal" && <JournalDialog trade={dialog.trade} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
+      {dialog?.kind === "journal" && <JournalDialog trade={dialog.trade} url={`/api/practice/trades/${dialog.trade._id}`} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
     </div>
   );
+}
+
+/** Spot or futures, kept in the address (?market=futures) so a refresh stays put. */
+export default function PracticeTrade() {
+  const [params, setParams] = useSearchParams();
+  const market = params.get("market") === "futures" ? "futures" : "spot";
+  const switcher = <MarketSwitch market={market} onChange={(m) => setParams(m === "futures" ? { market: "futures" } : {}, { replace: true })} />;
+  return market === "futures" ? <FuturesTrade switcher={switcher} /> : <SpotTerminal switcher={switcher} />;
 }

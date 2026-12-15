@@ -146,6 +146,10 @@ const FAQ_GROUPS = [
         a: "A stop-loss sells your position if the price falls to your level; a take-profit sells it if the price rises to your target. Both work even when the page is closed. The journal is a note on each trade: why you took it and what you learned. Your mentor can read it, and the Stats tab shows your win rate, average win and loss, and largest drop.",
       },
       {
+        q: "What are practice futures?",
+        a: "A second practice balance, switched on with Futures at the top of the terminal, for practising what mentors teach about futures. You can go long (profit if the price rises) or short (profit if it falls) with 1x to 10x leverage. Leverage multiplies losses as well as gains: if a position's losses use up its margin it's liquidated and the margin is lost, and the terminal shows that liquidation price before you open. Fills pay a 0.05% fee, longs pay shorts 0.01% funding every 8 hours, and above 5x a stop-loss is required. Closed futures trades count towards the 100 practice trades for mentorship.",
+      },
+      {
         q: "Can I withdraw my practice profits?",
         a: "No. The practice balance isn't money. It can't be deposited, withdrawn or swapped for anything.",
       },

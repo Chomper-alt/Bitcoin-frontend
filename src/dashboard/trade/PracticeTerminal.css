@@ -621,3 +621,131 @@
     margin-left: 6px;
   }
 }
+
+/* ---------- Spot / Futures switch and futures terminal ---------- */
+.pt-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.pt-switch button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pt-switch button.on {
+  color: var(--text-primary);
+  background: var(--card-bg, var(--bg-primary));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+.pt-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pt-sides button {
+  display: grid;
+  gap: 2px;
+  padding: 9px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pt-sides small {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.pt-sides button.long.on {
+  color: #fff;
+  border-color: transparent;
+  background: var(--up, #16c784);
+}
+
+.pt-sides button.short.on {
+  color: #fff;
+  border-color: transparent;
+  background: var(--down, #f0525f);
+}
+
+.pt-sides button.on small {
+  color: rgb(255 255 255 / 85%);
+}
+
+.pt-lev {
+  display: grid;
+  gap: 6px;
+}
+
+.pt-lev input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.pt-buy.short {
+  background: var(--down, #f0525f);
+}
+
+.pt-side {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pt-side.long {
+  color: var(--up, #16c784);
+  background: color-mix(in srgb, var(--up, #16c784) 14%, transparent);
+}
+
+.pt-side.short {
+  color: var(--down, #f0525f);
+  background: color-mix(in srgb, var(--down, #f0525f) 14%, transparent);
+}
+
+.pt-summary .pt-liq dd {
+  color: var(--down, #f0525f);
+  font-weight: 700;
+}
+
+.pt-tag.liquidation {
+  color: #fff;
+  background: var(--down, #f0525f);
+}
+
+.pt-warn svg {
+  vertical-align: -2px;
+}
+
+@media (max-width: 640px) {
+  /* Cards: label on the left, the value and its second line together on the right. */
+  .pt-table td[data-label] {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .pt-table td[data-label]::before {
+    margin-right: auto;
+  }
+}
