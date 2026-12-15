@@ -135,11 +135,15 @@ const FAQ_GROUPS = [
     items: [
       {
         q: "What is practice trading?",
-        a: "Trading on live market prices with a practice balance instead of real money, so you can try what you learn and make mistakes safely.",
+        a: "Trading on live market prices with a practice balance instead of real money, so you can try what you learn and make mistakes safely. It follows real exchange rules: you buy a coin with a market or limit order and sell it when you choose, or at a stop-loss or take-profit. Every fill pays a 0.1% fee and a small spread, so your results match what a real account would show.",
       },
       {
         q: "How big is the practice balance? Can I reset it?",
         a: "You start with 10,000 practice dollars, and you can reset to 1,000, 10,000, 100,000 or 500,000 whenever you want a fresh start.",
+      },
+      {
+        q: "What are stop-loss, take-profit and the trade journal?",
+        a: "A stop-loss sells your position if the price falls to your level; a take-profit sells it if the price rises to your target. Both work even when the page is closed. The journal is a note on each trade: why you took it and what you learned. Your mentor can read it, and the Stats tab shows your win rate, average win and loss, and largest drop.",
       },
       {
         q: "Can I withdraw my practice profits?",

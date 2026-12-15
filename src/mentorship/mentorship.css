@@ -2640,3 +2640,30 @@
 .mt-modnote.compact p {
   font-size: 0.85rem;
 }
+
+/* Mentors: a student's practice journal */
+.sj-list li {
+  display: grid;
+  gap: 4px;
+}
+
+.sj-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.sj-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.mt-up {
+  color: var(--up, #16c784);
+}
+
+.mt-down {
+  color: var(--down, #f0525f);
+}

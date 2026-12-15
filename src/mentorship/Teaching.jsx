@@ -11,6 +11,7 @@ import { OutlineList, SessionKind, WeeklyPlan } from "./shared";
 import { DAYS, MENTORSHIP_STATUS, durationLabel, endTime, errText, fmtClock, fmtDate, fmtSession, localTimeZone, pct, toMinutes, upcomingSessions } from "./format";
 import { HpdmTeachingList } from "./Hpdm";
 import { PANEL } from "./summary";
+import StudentJournal from "./StudentJournal";
 import "./mentorship.css";
 
 const NEEDS_YOU = ["requested", "planning"];
@@ -472,6 +473,7 @@ export function TeachingStudent() {
         </section>
       )}
       {!OPEN.includes(e.status) && e.status !== "ended" && <p className="mt-muted">This request is {e.status}.</p>}
+      {e.student?.id && e.status !== "requested" && <StudentJournal studentId={e.student.id} />}
     </div>
   );
 }
