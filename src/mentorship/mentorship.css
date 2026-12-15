@@ -2667,3 +2667,26 @@
 .mt-down {
   color: var(--down, #f0525f);
 }
+
+/* Practice journal: futures */
+.sj-sub {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}
+
+.sj-tag {
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.sj-tag.long {
+  color: var(--up, #16c784);
+  background: color-mix(in srgb, var(--up, #16c784) 14%, transparent);
+}
+
+.sj-tag.short {
+  color: var(--down, #f0525f);
+  background: color-mix(in srgb, var(--down, #f0525f) 14%, transparent);
+}
