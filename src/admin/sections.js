@@ -3,7 +3,6 @@
 import {
   CalendarDays,
   Crown,
-  Gem,
   GraduationCap,
   LayoutDashboard,
   LifeBuoy,
@@ -24,7 +23,6 @@ export const ADMIN_SECTIONS = [
   { to: "/admin/hpdm", label: "HPDM requests", icon: Crown },
   { to: "/admin/chat", label: "Chat moderation", icon: ShieldAlert },
   { to: "/admin/events", label: "Events and classes", icon: CalendarDays },
-  { to: "/admin/collectibles", label: "NFT collectibles", icon: Gem },
   ...(COPY_TRADING_ENABLED
     ? [
         { to: "/admin/signals", label: "Signals", icon: Radio },

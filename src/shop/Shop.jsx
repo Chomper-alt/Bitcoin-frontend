@@ -1,22 +1,19 @@
-// src/shop/Catalogue.jsx
-// The catalogue (it grew out of the shop, which replaced the old wallet), in three sections:
+// src/shop/Shop.jsx
+// The shop (it replaced the old wallet), in two sections:
 //   Personalization: app themes (and future skins)
-//   NFT: digital collectibles recorded on MetaTrader X (not blockchain tokens)
 //   Loyalty: growth items such as the EXP boost
 // Members add anything to one cart and pay for it with a single Bitcoin invoice. Items have no
 // cash value, can't be resold and unlock nothing financial. Themes can be previewed for free.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarDays, Check, Eye, Gem, Gift, Info, Lock, Mic, Palette, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, X, Zap } from "lucide-react";
+import { CalendarDays, Check, Eye, Info, Lock, Mic, Palette, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
 import { InvoiceView } from "../learn/AcademyPlans";
 import { usd } from "../learn/price";
 import { applyVipTheme, previewTheme } from "../vip/levels";
-import { normalizeImageUrl } from "../utils/normalizeImageUrl";
 import { SHOP_THEMES } from "./items";
-import { RARITY, editionText } from "./nft";
 import { loadCart, saveCart } from "./cart";
 import "../learn/plans.css";
 import "./shop.css";
@@ -25,30 +22,17 @@ const errText = (err, fallback) => err?.response?.data?.message || fallback;
 const fmtDate = (d) => new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
 /** Every buyable thing as { id, name, priceUsd, owned, kind }, for the cart and checkout. */
-function useCatalogueItems(home, collectibles, events) {
+function useShopItems(home, events) {
   return useMemo(() => {
     const out = [];
     for (const i of home?.items || []) {
       out.push({ id: i.id, kind: i.kind, priceUsd: i.priceUsd, owned: i.owned, name: i.kind === "theme" ? `${SHOP_THEMES[i.theme]?.label || i.label} theme` : i.label });
     }
-    for (const c of collectibles || []) {
-      out.push({ id: c.item, kind: "nft", priceUsd: c.priceUsd, owned: Boolean(c.owned), name: c.name, buyable: c.status === "live" && c.forSale && !c.soldOut });
-    }
     for (const e of events || []) {
       for (const t of e.tiers || []) out.push({ id: t.item, kind: "pass", priceUsd: t.priceUsd, owned: t.owned, name: `${e.title}: ${t.label}`, buyable: t.available });
     }
     return out;
-  }, [home, collectibles, events]);
-}
-
-export function RarityBadge({ rarity }) {
-  const r = RARITY[rarity] || RARITY.common;
-  return <span className="nft-rarity" style={{ "--rarity": r.color }}>{r.label}</span>;
-}
-
-export function Artwork({ src, name, className = "" }) {
-  const url = normalizeImageUrl(src);
-  return url ? <img className={`nft-art ${className}`} src={url} alt={name} loading="lazy" /> : <span className={`nft-art empty ${className}`} aria-hidden="true"><Gem size={32} /></span>;
+  }, [home, events]);
 }
 
 /** A small working copy of the app, drawn in the theme's own colours. */
@@ -146,12 +130,12 @@ function Checkout({ items, home, invoice: openInvoice, onPaid, onBack }) {
     <section className="sh-checkout sh-panel" aria-labelledby="sh-checkout-title">
       <div className="sh-checkout-head">
         <h3 id="sh-checkout-title"><ShoppingCart size={18} aria-hidden="true" /> Checkout</h3>
-        <button type="button" className="sh-link" onClick={onBack}>Back to the catalogue</button>
+        <button type="button" className="sh-link" onClick={onBack}>Back to the shop</button>
       </div>
       <ul className="sh-lines">
         {items.map((i) => (
           <li key={i.id}>
-            <span>{i.name}{i.kind === "nft" ? " (collectible)" : ""}</span>
+            <span>{i.name}</span>
             <strong>{usd(i.priceUsd)}</strong>
           </li>
         ))}
@@ -164,9 +148,6 @@ function Checkout({ items, home, invoice: openInvoice, onPaid, onBack }) {
         {home.terms.points.map((t) => <li key={t}>{t}</li>)}
         {items.some((i) => i.kind === "pass") && (
           <li>Each pass is for the one event or class it names. If MetaTrader X cancels it, the pass is refunded in Bitcoin; travel packs follow the refund terms shown on their event.</li>
-        )}
-        {items.some((i) => i.kind === "nft") && (
-          <li>Collectibles are digital collectibles recorded on MetaTrader X, not blockchain NFTs. Limited editions are numbered in the order payments confirm; if one sells out before your payment confirms, it is refunded.</li>
         )}
       </ul>
       <label className="sh-accept">
@@ -294,129 +275,17 @@ function Loyalty({ boost, multiplier, cartButton }) {
   );
 }
 
-function NftCard({ c, cartButton }) {
-  return (
-    <article className={`nft-card ${c.soldOut && !c.owned ? "sold" : ""}`} style={{ "--rarity": (RARITY[c.rarity] || RARITY.common).color }}>
-      <Link to={`/dashboard/catalogue/nft/${c.slug}`} className="nft-card-art" aria-label={`${c.name}: details`}>
-        <Artwork src={c.image} name={c.name} />
-        {c.owned && <span className="nft-owned"><Check size={12} aria-hidden="true" /> #{c.owned.serial}</span>}
-      </Link>
-      <div className="nft-card-body">
-        <div className="nft-card-top">
-          <RarityBadge rarity={c.rarity} />
-          <span className="sh-muted">{editionText(c)}</span>
-        </div>
-        <Link to={`/dashboard/catalogue/nft/${c.slug}`} className="nft-card-name">{c.name}</Link>
-      </div>
-      <div className="nft-card-foot">
-        {c.owned ? (
-          <Link to="/dashboard/collection" className="mx-btn mx-btn-secondary sh-buy wide">In your collection</Link>
-        ) : !c.forSale ? (
-          <span className="sh-soon"><Gift size={14} aria-hidden="true" /> Given by the owners</span>
-        ) : c.soldOut ? (
-          <span className="sh-soon">Sold out</span>
-        ) : (
-          <>
-            <span className="nft-price">{usd(c.priceUsd)}</span>
-            {cartButton(c.item, c.priceUsd, true)}
-          </>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function NftMarket({ collectibles, cartButton }) {
-  const [rarity, setRarity] = useState("all");
-  const shown = collectibles.filter((c) => c.status === "live" && (rarity === "all" || c.rarity === rarity));
-  return (
-    <section aria-labelledby="sh-nft-title">
-      <div className="sh-section-head">
-        <h3 id="sh-nft-title"><Gem size={18} aria-hidden="true" /> NFT collectibles</h3>
-        <Link to="/dashboard/collection" className="sh-link">My collection</Link>
-      </div>
-      <p className="sh-note nft-note">
-        <Info size={16} aria-hidden="true" /> Digital collectibles recorded on MetaTrader X, each with its own number and ID.
-        They aren't blockchain tokens, have no cash value and can't be resold.
-      </p>
-      <div className="nft-filters" role="tablist" aria-label="Rarity">
-        {[["all", "All"], ...Object.entries(RARITY).map(([k, v]) => [k, v.label])].map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={rarity === k} className={rarity === k ? "on" : ""} onClick={() => setRarity(k)}>{label}</button>
-        ))}
-      </div>
-      {shown.length ? (
-        <div className="nft-grid">
-          {shown.map((c) => <NftCard key={c.id} c={c} cartButton={cartButton} />)}
-        </div>
-      ) : (
-        <div className="nft-empty">
-          <Gem size={28} aria-hidden="true" />
-          <p>{collectibles.length ? "Nothing with this rarity right now." : "The first collectibles are on their way. Check back soon."}</p>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function NftDetail({ slug, cartButton }) {
-  const [state, setState] = useState({ loading: true, error: "", c: null });
-  useEffect(() => {
-    let live = true;
-    api
-      .get(`/api/catalogue/collectibles/${encodeURIComponent(slug)}`)
-      .then((res) => live && setState({ loading: false, error: "", c: res.data.collectible }))
-      .catch((err) => live && setState({ loading: false, error: errText(err, "This collectible couldn't be loaded."), c: null }));
-    return () => {
-      live = false;
-    };
-  }, [slug]);
-  const back = <Link to="/dashboard/catalogue/nft" className="sh-link nft-back"><ArrowLeft size={16} aria-hidden="true" /> All collectibles</Link>;
-  if (state.loading) return <AppLoader label="Loading..." compact />;
-  if (state.error) return <div>{back}<p className="sh-error" role="alert">{state.error}</p></div>;
-  const c = state.c;
-  return (
-    <div className="nft-detail" style={{ "--rarity": (RARITY[c.rarity] || RARITY.common).color }}>
-      {back}
-      <div className="nft-detail-grid">
-        <div className="nft-detail-art"><Artwork src={c.image} name={c.name} /></div>
-        <div className="nft-detail-info">
-          <RarityBadge rarity={c.rarity} />
-          <h2>{c.name}</h2>
-          {c.description && <p className="nft-desc">{c.description}</p>}
-          <dl className="nft-facts">
-            <div><dt>Edition</dt><dd>{c.editionSize == null ? "Unlimited" : `${c.editionSize} copies`}</dd></div>
-            <div><dt>Available</dt><dd>{c.owned ? "You own one" : !c.forSale ? "Gift only" : c.soldOut ? "Sold out" : c.remaining == null ? "Yes" : `${c.remaining} left`}</dd></div>
-            <div><dt>Owners</dt><dd>{c.owners}</dd></div>
-            {c.forSale && <div><dt>Price</dt><dd>{usd(c.priceUsd)}</dd></div>}
-          </dl>
-          {c.owned ? (
-            <div className="nft-yours">
-              <Check size={16} aria-hidden="true" />
-              <span>Your copy: <strong>#{c.owned.serial}</strong>{c.editionSize ? ` of ${c.editionSize}` : ""} · ID {c.owned.uid}</span>
-            </div>
-          ) : c.forSale && !c.soldOut && c.status === "live" ? (
-            cartButton(c.item, c.priceUsd, true)
-          ) : null}
-          <p className="sh-muted nft-fine">A digital collectible recorded on MetaTrader X, not a blockchain NFT. It has no cash value and can't be resold or transferred.</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ---------- Page ----------
 const SECTIONS = [
-  { key: "personalization", to: "/dashboard/catalogue", label: "Personalization", icon: Palette, end: true },
-  { key: "nft", to: "/dashboard/catalogue/nft", label: "NFT", icon: Gem },
-  { key: "loyalty", to: "/dashboard/catalogue/loyalty", label: "Loyalty", icon: TrendingUp },
+  { key: "personalization", to: "/dashboard/shop", label: "Personalization", icon: Palette, end: true },
+  { key: "loyalty", to: "/dashboard/shop/loyalty", label: "Loyalty", icon: TrendingUp },
 ];
 
-export default function Catalogue() {
-  const { section = "personalization", slug } = useParams();
+export default function Shop() {
+  const { section = "personalization" } = useParams();
   const navigate = useNavigate();
   const { user, setUser } = useUser();
   const [home, setHome] = useState(null);
-  const [collectibles, setCollectibles] = useState([]);
   const [events, setEvents] = useState([]);
   const [error, setError] = useState("");
   const location = useLocation();
@@ -451,25 +320,23 @@ export default function Catalogue() {
 
   const load = useCallback(async () => {
     try {
-      const [shop, nft, ev] = await Promise.all([
+      const [shop, ev] = await Promise.all([
         api.get("/api/shop"),
-        api.get("/api/catalogue/collectibles").catch(() => ({ data: { collectibles: [] } })),
         api.get("/api/events").catch(() => ({ data: { upcoming: [] } })),
       ]);
       setHome(shop.data);
-      setCollectibles(nft.data.collectibles || []);
       setEvents(ev.data.upcoming || []);
       setError("");
       if (shop.data.invoice && shop.data.invoice.status !== "paid") setCheckout(true);
     } catch (err) {
-      setError(errText(err, "The catalogue couldn't be loaded. Please try again."));
+      setError(errText(err, "The shop couldn't be loaded. Please try again."));
     }
   }, []);
   useEffect(() => {
     load();
   }, [load]);
 
-  const all = useCatalogueItems(home, collectibles, events);
+  const all = useShopItems(home, events);
   // Event pages send members here to pay ("Go to checkout").
   useEffect(() => {
     if (location.state?.checkout && home && loadCart().length) setCheckout(true);
@@ -520,11 +387,11 @@ export default function Catalogue() {
       </div>
     );
   }
-  if (!home) return <AppLoader label="Loading the catalogue..." compact />;
+  if (!home) return <AppLoader label="Loading the shop..." compact />;
 
   const boost = home.items.find((i) => i.kind === "boost");
   const themes = home.items.filter((i) => i.kind === "theme");
-  const ownedCount = home.items.filter((i) => i.owned).length + collectibles.filter((c) => c.owned).length;
+  const ownedCount = home.items.filter((i) => i.owned).length;
   const openInvoice = home.invoice && home.invoice.status !== "paid" ? home.invoice : null;
   const checkoutItems = openInvoice ? all.filter((i) => (openInvoice.items || [openInvoice.plan]).includes(i.id)) : cartItems;
 
@@ -561,20 +428,19 @@ export default function Catalogue() {
     <div className="sh" ref={topRef}>
       <header className="sh-hero">
         <div>
-          <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Catalogue</span>
+          <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Shop</span>
           <h2>Make MetaTrader X yours</h2>
-          <p>Redesign the app, collect digital pieces and grow faster. Add anything to your cart and pay once in Bitcoin.</p>
+          <p>Redesign the app and grow faster with passes for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
         </div>
         <div className="sh-hero-stat">
           <strong>{ownedCount}</strong>
           <span>items owned</span>
-          <Link to="/dashboard/collection" className="sh-link">My collection</Link>
         </div>
       </header>
 
-      <nav className="cat-tabs" aria-label="Catalogue sections">
+      <nav className="cat-tabs" aria-label="Shop sections">
         {SECTIONS.map((s) => (
-          <NavLink key={s.key} to={s.to} end={s.end} className={() => `cat-tab ${(slug ? "nft" : section) === s.key ? "on" : ""}`}>
+          <NavLink key={s.key} to={s.to} end={s.end} className={() => `cat-tab ${section === s.key ? "on" : ""}`}>
             {React.createElement(s.icon, { size: 16, "aria-hidden": true })}
             <span>{s.label}</span>
           </NavLink>
@@ -582,13 +448,13 @@ export default function Catalogue() {
       </nav>
 
       {home.payments.testMode && (
-        <p className="sh-note"><Info size={16} aria-hidden="true" /> Test mode: payments use the Bitcoin test network and only admins can pay. Items bought in test mode don't carry over to the live catalogue.</p>
+        <p className="sh-note"><Info size={16} aria-hidden="true" /> Test mode: payments use the Bitcoin test network and only admins can pay. Items bought in test mode don't carry over to the live shop.</p>
       )}
 
       {preview && (
         <div className="sh-previewing" role="status">
           <Eye size={16} aria-hidden="true" />
-          <span>Previewing <strong>{SHOP_THEMES[preview]?.label}</strong>. Your own theme comes back when you leave the catalogue.</span>
+          <span>Previewing <strong>{SHOP_THEMES[preview]?.label}</strong>. Your own theme comes back when you leave the shop.</span>
           {(() => {
             const item = themes.find((t) => t.theme === preview);
             return item && !item.owned ? cartButton(item.id, item.priceUsd) : null;
@@ -597,22 +463,18 @@ export default function Catalogue() {
         </div>
       )}
 
-      {slug ? (
-        <NftDetail slug={slug} cartButton={cartButton} />
-      ) : section === "nft" ? (
-        <NftMarket collectibles={collectibles} cartButton={cartButton} />
-      ) : section === "loyalty" ? (
+      {section === "loyalty" ? (
         <Loyalty boost={boost} multiplier={home.xpMultiplier} cartButton={cartButton} />
       ) : section === "personalization" ? (
         <Personalization themes={themes} current={current} preview={preview} startPreview={startPreview} stopPreview={stopPreview} chooseTheme={chooseTheme} saving={saving} cartButton={cartButton} themeError={themeError} />
       ) : (
         <p className="sh-muted">
-          That section doesn't exist. <button type="button" className="sh-link" onClick={() => navigate("/dashboard/catalogue")}>Open the catalogue</button>
+          That section doesn't exist. <button type="button" className="sh-link" onClick={() => navigate("/dashboard/shop")}>Open the shop</button>
         </p>
       )}
 
       <p className="sh-fine">
-        Catalogue items have no cash value and can't be sold, transferred or withdrawn. They unlock no trading or money
+        Shop items have no cash value and can't be sold, transferred or withdrawn. They unlock no trading or money
         features. Receipts are under <Link to="/dashboard/purchases">Purchases</Link>.
       </p>
 

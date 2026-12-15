@@ -24,11 +24,11 @@ const FAQ_GROUPS = [
       },
       {
         q: "Is MetaTrader X an investment? Will I earn returns?",
-        a: "No. MetaTrader X sells education: Academy plans and mentorship, plus app themes, digital collectibles and an EXP boost in the catalogue. It doesn't take deposits, manage money, pay returns or promise profits. Anyone who tells you otherwise in our name is not us.",
+        a: "No. MetaTrader X sells education: Academy plans and mentorship, plus app themes, an EXP boost and event passes in the shop. It doesn't take deposits, manage money, pay returns or promise profits. Anyone who tells you otherwise in our name is not us.",
       },
       {
         q: "Can I deposit money, withdraw, or copy other traders' trades?",
-        a: "No. MetaTrader X doesn't hold funds, so there are no deposits or withdrawals, and it doesn't offer copy trading or sell trading signals. The only payments on the site are for Academy plans, mentorship and the catalogue, in Bitcoin, to an invoice shown on the site.",
+        a: "No. MetaTrader X doesn't hold funds, so there are no deposits or withdrawals, and it doesn't offer copy trading or sell trading signals. The only payments on the site are for Academy plans, mentorship and the shop, in Bitcoin, to an invoice shown on the site.",
       },
       {
         q: "Who is MetaTrader X for?",
@@ -219,14 +219,13 @@ const FAQ_GROUPS = [
         ),
       },
       {
-        q: "What's in the catalogue?",
+        q: "What's in the shop?",
         a: (
           <>
-            Three sections. Personalization: app themes that redesign the whole app, Blossom, Crimson, Emerald and Sunburst
-            ($25 each) and Prism and Gold Luxe ($50 each). NFT: digital collectibles recorded on MetaTrader X, each copy
-            numbered with its own ID. Loyalty: the EXP boost ($100, three times the usual XP from then on). Add anything to
-            your cart and pay once in Bitcoin. Items are kept, have no cash value and can't be resold. Visit
-            the <Link to="/dashboard/catalogue">catalogue</Link>.
+            Two sections. Personalization: app themes that redesign the whole app, Blossom, Crimson, Emerald and Sunburst
+            ($25 each) and Prism and Gold Luxe ($50 each). Loyalty: the EXP boost ($100, three times the usual XP from then
+            on) and passes for events and weekend classes. Add anything to your cart and pay once in Bitcoin. Items have no
+            cash value and can't be resold. Visit the <Link to="/dashboard/shop">shop</Link>.
           </>
         ),
       },
@@ -250,10 +249,6 @@ const FAQ_GROUPS = [
             ($1,500), or a travel pack with flight, hotel and meals. See <Link to="/dashboard/events">Events</Link>.
           </>
         ),
-      },
-      {
-        q: "Are the NFTs real blockchain NFTs?",
-        a: "No. They are digital collectibles recorded on MetaTrader X: each copy has its own number, ID and owner, shown in My Collection. They aren't on a blockchain, have no cash value, and can't be sold, traded or sent to another member. The owners sometimes give collectibles as gifts.",
       },
       {
         q: "I forgot my password.",

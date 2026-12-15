@@ -31,9 +31,7 @@ import MentorshipChat from "./mentorship/chat/Chat";
 import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
 import PracticeTrade from "./dashboard/trade/PracticeTrade";
-import Catalogue from "./shop/Catalogue";
-import Collection from "./shop/Collection";
-import AdminCollectibles from "./admin/AdminCollectibles";
+import Shop from "./shop/Shop";
 import AdminEvents from "./admin/AdminEvents";
 import { ClassDetailPage, EventDetailPage, EventsPage, TheaterPage } from "./events/Events";
 import Purchases from "./dashboard/Purchases";
@@ -129,22 +127,23 @@ function App() {
           <Route path="mentorship/teaching/*" element={<ToPanel />} />
           <Route path="profile" element={<Profile />} />
           <Route path="vip" element={<VIP />} />
-          <Route path="catalogue" element={<Catalogue />} />
-          <Route path="catalogue/nft/:slug" element={<Catalogue />} />
-          <Route path="catalogue/:section" element={<Catalogue />} />
-          <Route path="collection" element={<Collection />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="shop/:section" element={<Shop />} />
+          {/* Old links: the catalogue is the shop again, and collectibles were removed */}
+          <Route path="catalogue" element={<Navigate to="/dashboard/shop" replace />} />
+          <Route path="catalogue/*" element={<Navigate to="/dashboard/shop" replace />} />
+          <Route path="collection" element={<Navigate to="/dashboard/shop" replace />} />
           <Route path="events" element={<EventsPage />} />
           <Route path="events/:slug" element={<EventDetailPage />} />
           <Route path="theater" element={<TheaterPage />} />
           <Route path="theater/:slug" element={<ClassDetailPage />} />
-          <Route path="shop" element={<Navigate to="/dashboard/catalogue" replace />} />
           <Route path="purchases" element={<Purchases />} />
           <Route path="referrals" element={<Referrals />} />
           <Route path="settings" element={<Settings />} />
           {/* Trading is practice only: a free practice balance at real prices */}
           <Route path="trade" element={<PracticeTrade />} />
           {/* Old links: the wallet became the shop; live trading, copy trading and signals are gone */}
-          <Route path="wallet" element={<Navigate to="/dashboard/catalogue" replace />} />
+          <Route path="wallet" element={<Navigate to="/dashboard/shop" replace />} />
           <Route path="transactions" element={<Navigate to="/dashboard/purchases" replace />} />
           {["trade/demo", "trade/live", "trade/copy"].map((p) => (
             <Route key={p} path={p} element={<Navigate to="/dashboard/trade" replace />} />
@@ -153,7 +152,7 @@ function App() {
         </Route>
 
         {/* Old wallet links go to the shop */}
-        <Route path="/wallet/*" element={<Navigate to="/dashboard/catalogue" replace />} />
+        <Route path="/wallet/*" element={<Navigate to="/dashboard/shop" replace />} />
         <Route path="/wallet-history" element={<Navigate to="/dashboard/purchases" replace />} />
 
         {/* MENTORSHIP PANEL: mentors and students (members in a general mentorship or HPDM) */}
@@ -201,8 +200,6 @@ function App() {
           <Route path="hpdm/:id" element={<AdminHpdmProgram />} />
           <Route path="events" element={<AdminEvents />} />
           <Route path="events/:id" element={<AdminEvents />} />
-          <Route path="collectibles" element={<AdminCollectibles />} />
-          <Route path="collectibles/:id" element={<AdminCollectibles />} />
           <Route path="chat" element={<AdminChatFlags />} />
           <Route path="chat/:id" element={<AdminChatView />} />
           <Route
