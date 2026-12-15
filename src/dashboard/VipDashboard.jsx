@@ -18,7 +18,7 @@ const EARN = [
   { key: "chapters", icon: ScrollText, label: "Read a chapter to the end", rate: "chapter", unit: ["chapter", "chapters"], to: "/dashboard/learn" },
   { key: "books", icon: BookOpen, label: "Finish a book", rate: "book", unit: ["book", "books"], to: "/dashboard/learn" },
   { key: "tracks", icon: Trophy, label: "Finish a whole track", rate: "track", unit: ["track", "tracks"], to: "/dashboard/learn" },
-  { key: "practice", icon: LineChart, label: "Close a practice trade in profit", rate: "practiceWin", unit: ["trade", "trades"], to: "/dashboard/trade/demo" },
+  { key: "practice", icon: LineChart, label: "Close a practice trade in profit", rate: "practiceWin", unit: ["trade", "trades"], to: "/dashboard/trade" },
 ];
 const ACTIVITY_ICONS = { chapter: ScrollText, book: BookOpen, track: Trophy, practice: LineChart };
 
@@ -175,7 +175,7 @@ export default function VipDashboard() {
         ) : (
           <p className="vip-muted">
             Nothing yet. Read your first chapter in the <Link to="/dashboard/learn">Academy</Link> or close a{" "}
-            <Link to="/dashboard/trade/demo">practice trade</Link> in profit to earn your first XP.
+            <Link to="/dashboard/trade">practice trade</Link> in profit to earn your first XP.
           </p>
         )}
       </section>

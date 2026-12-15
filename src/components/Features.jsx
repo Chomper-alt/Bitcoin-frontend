@@ -9,8 +9,8 @@ const features = [
     icon: <Activity size={20} strokeWidth={1.8} />,
   },
   {
-    title: "Demo account",
-    desc: "Practise strategies at real market prices with a free practice balance, with nothing at risk.",
+    title: "Practice trading",
+    desc: "Practise what you learn at live prices with a free practice balance: spot and futures, with real fees, stops and nothing at risk.",
     icon: <FlaskConical size={20} strokeWidth={1.8} />,
   },
   {

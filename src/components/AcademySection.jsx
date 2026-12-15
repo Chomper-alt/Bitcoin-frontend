@@ -26,7 +26,7 @@ export default function AcademySection() {
               {stats.published >= stats.total
                 ? `${stats.total} books across ${tracks.length} tracks, all published.`
                 : `${stats.total} books across ${tracks.length} tracks, with ${stats.published} published so far and new books released regularly.`}{" "}
-              Every chapter ends with a practice task for the demo account. All of Track
+              Every chapter ends with a task to try in practice trading. All of Track
               1, Foundations ({stats.free} books), is free.
             </p>
           </div>

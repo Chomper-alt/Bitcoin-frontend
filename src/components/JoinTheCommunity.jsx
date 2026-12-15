@@ -23,7 +23,7 @@ const JoinTheCommunity = () => {
             <Link to="/dashboard/mentorship" className="mx-btn mx-btn-secondary">
               Join mentorship
             </Link>
-            <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">
+            <Link to="/dashboard/trade" className="mx-btn mx-btn-secondary">
               Start practice trading
             </Link>
           </div>

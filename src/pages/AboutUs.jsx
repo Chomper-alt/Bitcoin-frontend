@@ -41,7 +41,7 @@ const PATH = [
     icon: LineChart,
     title: "Practise without the risk",
     text: "Put every lesson to work on live market prices with a practice balance. Make your mistakes here, keep a record, and learn what your process really does before any money is at stake.",
-    link: { to: "/dashboard/trade/demo", label: "Start practice trading" },
+    link: { to: "/dashboard/trade", label: "Start practice trading" },
   },
   {
     step: "03",
@@ -270,7 +270,7 @@ export default function AboutUs() {
           <div className="about-actions">
             <Link to="/dashboard/learn" className="mx-btn mx-btn-primary">Join the Academy</Link>
             <Link to="/dashboard/mentorship" className="mx-btn mx-btn-secondary">Join mentorship</Link>
-            <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">Start practice trading</Link>
+            <Link to="/dashboard/trade" className="mx-btn mx-btn-secondary">Start practice trading</Link>
           </div>
         </div>
       </section>

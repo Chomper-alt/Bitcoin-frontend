@@ -57,7 +57,7 @@ const GUIDES = [
       "Want a fresh start? Reset the balance to 1,000, 10,000, 100,000 or 500,000 practice dollars.",
     ],
     note: "The practice balance isn't money and can't be withdrawn. It's for learning.",
-    link: { to: "/dashboard/trade/demo", label: "Start practising" },
+    link: { to: "/dashboard/trade", label: "Start practising" },
   },
   {
     id: "mentorship",

@@ -278,7 +278,7 @@ export function LearnLibrary() {
       <aside className="ac-note">
         <FlaskConical size={18} aria-hidden="true" />
         <p>
-          Reading builds understanding; practice builds skill. Use the <Link to="/dashboard/trade/demo">practice account</Link> to try every
+          Reading builds understanding; practice builds skill. Use the <Link to="/dashboard/trade">practice account</Link> to try every
           idea with practice money. These books are educational and are not financial advice.
         </p>
       </aside>

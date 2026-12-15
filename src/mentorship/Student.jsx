@@ -102,7 +102,7 @@ function EligibilityCard({ eligibility }) {
         <Requirement done={practice.done} title={`Close ${practice.required} practice trades`}>
           <p className="mt-muted">
             {practice.trades} of {practice.required} closed{practice.winRate != null ? ` · ${pct(practice.winRate, 0)} won` : ""}.{" "}
-            <Link to="/dashboard/trade/demo">Open practice trading</Link>
+            <Link to="/dashboard/trade">Open practice trading</Link>
           </p>
           <div className="mtp-bar" role="progressbar" aria-label="Practice trades closed" aria-valuemin={0} aria-valuemax={practice.required} aria-valuenow={Math.min(practice.trades, practice.required)}>
             <span style={{ width: `${Math.min(100, (practice.trades / practice.required) * 100)}%` }} />
