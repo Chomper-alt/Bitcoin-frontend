@@ -70,6 +70,8 @@ const terms = {
       title: "Practice trading",
       body: [
         "Practice trading uses a virtual balance in \"practice dollars\". It is not money and has no cash value. It cannot be deposited, withdrawn, transferred, sold or exchanged for anything, and it does not turn into a real balance.",
+        "Practice trades follow spot exchange rules: you buy with a market or limit order and sell when you choose, or at a stop-loss or take-profit we check every few seconds against live prices. Each fill pays a 0.1% fee and a small spread in practice dollars. A stop-loss or take-profit sells at the price available when it is checked, which can be worse than your level in a fast market. There is no borrowing, leverage or short selling.",
+        "Your trade journal notes can be read by the mentors who teach you.",
         "Prices come from live markets, but practice results leave out real-world conditions such as fees, slippage, liquidity and emotion. Good practice results do not mean you will make money trading for real.",
         "We may reset, correct or adjust practice balances and trades, for example to fix an error.",
       ],

@@ -21,6 +21,7 @@ import { DAYS, errText, fmtDate, fmtDateTime, localTimeZone, timeZones } from ".
 import MentorshipNav from "./MentorshipNav";
 import { PANEL, useInPanel } from "./summary";
 import ModeratorNotice from "./ModeratorNotice";
+import StudentJournal from "./StudentJournal";
 import "./mentorship.css";
 import "../learn/plans.css";
 
@@ -850,6 +851,7 @@ export function HpdmTeachingProgram() {
           <OutlineList outline={p.plan.outline} books={books} />
         </section>
       )}
+      {p.student?.id && <StudentJournal studentId={p.student.id} />}
     </div>
   );
 }

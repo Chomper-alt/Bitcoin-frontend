@@ -1,0 +1,591 @@
+/* Practice trading terminal: market bar, chart beside the order ticket, positions / orders /
+   history / stats below. Phones and the app stack them. Follows the site's themes. */
+.pt {
+  display: grid;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.pt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+
+.pt-market,
+.pt-figures,
+.pt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pt-badge {
+  padding: 3px 10px;
+  border-radius: 99px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pt-market select,
+.pt-reset select {
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--input-bg, var(--bg-secondary));
+  font: inherit;
+  font-weight: 700;
+}
+
+.pt-quote {
+  display: grid;
+  line-height: 1.2;
+}
+
+.pt-quote strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-quote small,
+.pt-figures small {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.pt-figures > div {
+  display: grid;
+  min-width: 96px;
+  line-height: 1.25;
+}
+
+.pt-figures b {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.pt-reset select {
+  font-weight: 500;
+}
+
+.pt-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pt-up {
+  color: var(--up, #16c784);
+}
+
+.pt-down {
+  color: var(--down, #f0525f);
+}
+
+/* Chart + ticket */
+.pt-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.pt-chart {
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+
+.pt-chart iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+}
+
+.pt-ticket {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+
+.pt-seg,
+.pt-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.pt-seg button,
+.pt-tabs button {
+  flex: 1;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-seg button.on,
+.pt-tabs button.on {
+  color: var(--text-primary);
+  background: var(--card-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pt-field {
+  display: grid;
+  gap: 4px;
+}
+
+.pt-field > span,
+.pt-amount-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pt-amount-head {
+  justify-content: space-between;
+}
+
+.pt-field input,
+.pt-field textarea,
+.pt-input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--input-border, var(--border-color));
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--input-bg, var(--bg-secondary));
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-field textarea {
+  resize: vertical;
+}
+
+.pt-field input:focus,
+.pt-field textarea:focus,
+.pt-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.pt-risk-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.pt-chips button {
+  flex: 1;
+  padding: 5px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pt-chips button.on,
+.pt-chips button:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.pt-risk {
+  display: grid;
+  gap: 6px;
+}
+
+.pt-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pt-summary {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  font-size: 0.84rem;
+}
+
+.pt-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pt-summary dt {
+  color: var(--text-secondary);
+}
+
+.pt-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-buy {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--up, #16c784);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pt-buy:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pt-muted,
+.pt-fine {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.pt-fine {
+  font-size: 0.74rem;
+}
+
+.pt-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+
+.pt-ok {
+  margin: 0;
+  color: var(--success);
+  font-size: 0.86rem;
+}
+
+/* Positions, orders, history, stats */
+.pt-book {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+
+.pt-tabs {
+  max-width: 520px;
+}
+
+.pt-count {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: var(--button-text);
+  background: var(--accent);
+  font-size: 0.72rem;
+}
+
+.pt-table-wrap {
+  overflow-x: auto;
+}
+
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-table th {
+  padding: 8px;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pt-table td {
+  padding: 9px 8px;
+  border-top: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.pt-table .r {
+  text-align: right;
+}
+
+.pt-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pt-tag.stop-loss {
+  color: var(--down, #f0525f);
+  background: color-mix(in srgb, var(--down, #f0525f) 12%, transparent);
+}
+
+.pt-tag.take-profit {
+  color: var(--up, #16c784);
+  background: color-mix(in srgb, var(--up, #16c784) 12%, transparent);
+}
+
+.pt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pt-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-btn.sell {
+  color: #fff;
+  border-color: transparent;
+  background: var(--down, #f0525f);
+}
+
+.pt-btn.primary {
+  color: var(--button-text);
+  border-color: transparent;
+  background: var(--accent);
+}
+
+.pt-empty {
+  margin: 0;
+  padding: 18px 8px;
+  color: var(--text-secondary);
+}
+
+.pt-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.pt-stat-card {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.pt-stat-card span,
+.pt-stat-card small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.pt-stat-card strong {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialogs */
+.pt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.pt-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.pt-sheet {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: min(440px, 100%);
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg-strong, var(--card-bg));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.pt-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pt-sheet-head h3 {
+  margin: 0;
+}
+
+.pt-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .pt-main {
+    grid-template-columns: 1fr;
+  }
+
+  .pt-chart,
+  .pt-chart iframe {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pt-bar {
+    padding: 10px 12px;
+  }
+
+  .pt-figures > div {
+    min-width: 0;
+  }
+
+  .pt-table thead {
+    display: none;
+  }
+
+  .pt-table,
+  .pt-table tbody,
+  .pt-table tr,
+  .pt-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pt-table tr {
+    padding: 8px 0;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .pt-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 4px;
+    border: 0;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .pt-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-align: left;
+  }
+
+  .pt-table td:not([data-label]) {
+    justify-content: flex-end;
+  }
+}
+
+/* Grid items default to their content's width: keep tables inside the screen. */
+.pt,
+.pt > *,
+.pt-main > *,
+.pt-book > * {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  /* The app's phone styles give tables a 620px minimum; these become cards instead. */
+  .pt .pt-table {
+    min-width: 0;
+  }
+}
