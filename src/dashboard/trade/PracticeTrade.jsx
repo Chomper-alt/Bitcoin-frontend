@@ -195,7 +195,9 @@ export default function PracticeTrade() {
     const bid = quotes[t.pair]?.bid;
     if (t.kind !== "spot" || !bid) return null;
     const v = t.quantity * bid;
-    return { value: v, pl: v - v * fee - t.capital - (t.entryFee || 0), bid };
+    // The sell price at which selling gives back the cost plus both fees.
+    const breakEven = t.quantity ? (t.capital + (t.entryFee || 0)) / (t.quantity * (1 - fee)) : null;
+    return { value: v, pl: v - v * fee - t.capital - (t.entryFee || 0), bid, breakEven, toGo: breakEven ? (breakEven / bid - 1) * 100 : null };
   };
   const marked = open.reduce((s, t) => s + (valueOf(t)?.value ?? t.capital), 0);
   const equity = num(account?.balance) + marked + num(account?.inOrders);
@@ -211,6 +213,9 @@ export default function PracticeTrade() {
   const riskUsd = amount && stop && stop < entry ? quantity * (entry - stop) + buyFee + quantity * stop * fee : null;
   const rewardUsd = amount && target && target > entry ? quantity * (target - entry) - buyFee - quantity * target * fee : null;
   const rr = riskUsd && rewardUsd ? rewardUsd / riskUsd : null;
+  // Fees both ways: the sell price must reach entry × (1 + fee) / (1 − fee) to break even.
+  const breakEven = entry ? (entry * (1 + fee)) / (1 - fee) : null;
+  const tpBelowBreakEven = Boolean(target && breakEven && target > entry && target < breakEven);
 
   const pick = (p) => {
     setPair(p);
@@ -357,10 +362,12 @@ export default function PracticeTrade() {
             <div><dt>Buy price</dt><dd>{entry ? `$${priceFmt(entry)}` : "–"}</dd></div>
             <div><dt>You get</dt><dd>{quantity ? `${qtyFmt(quantity)} ${pairMeta.label.split("/")[0]}` : "–"}</dd></div>
             <div><dt>Fee (0.1%)</dt><dd>{buyFee ? `$${money(buyFee)}` : "–"}</dd></div>
+            <div className="pt-be"><dt>Break-even after fees</dt><dd>{breakEven ? `$${priceFmt(breakEven)} (+${(((breakEven / entry) - 1) * 100).toFixed(2)}%)` : "–"}</dd></div>
             <div><dt>Risk to stop</dt><dd className="pt-down">{riskUsd ? `-$${money(riskUsd)}` : "No stop"}</dd></div>
             <div><dt>Reward at target</dt><dd className="pt-up">{rewardUsd ? `+$${money(rewardUsd)}` : "No target"}</dd></div>
             <div><dt>Risk : reward</dt><dd className={rr != null && rr < 1 ? "pt-down" : ""}>{rr ? `1 : ${rr.toFixed(2)}` : "–"}</dd></div>
           </dl>
+          {tpBelowBreakEven && <p className="pt-warn">Your take-profit is below break-even: it would sell at a loss after fees.</p>}
 
           <label className="pt-field"><span><NotebookPen size={13} aria-hidden="true" /> Why this trade? (journal, your mentor can read it)</span><textarea rows={2} maxLength={1000} value={form.note} onChange={set("note")} placeholder="Setup, reason, plan" /></label>
 
@@ -386,7 +393,7 @@ export default function PracticeTrade() {
           open.length ? (
             <div className="pt-table-wrap">
               <table className="pt-table">
-                <thead><tr><th>Coin</th><th className="r">Amount</th><th className="r">Bought at</th><th className="r">Sell price</th><th className="r">Value</th><th className="r">P/L after fees</th><th>Stop / target</th><th /></tr></thead>
+                <thead><tr><th>Coin</th><th className="r">Amount</th><th className="r">Bought at</th><th className="r">Sell price</th><th className="r">Value</th><th className="r">Break-even</th><th className="r">P/L after fees</th><th>Stop / target</th><th /></tr></thead>
                 <tbody>
                   {open.map((t) => {
                     const v = valueOf(t);
@@ -397,6 +404,9 @@ export default function PracticeTrade() {
                         <td className="r" data-label="Bought at">${priceFmt(t.openPrice)}</td>
                         <td className="r" data-label="Sell price">{v ? `$${priceFmt(v.bid)}` : "–"}</td>
                         <td className="r" data-label="Value">{v ? `$${money(v.value)}` : `$${money(t.capital)}`}</td>
+                        <td className="r" data-label="Break-even" title="The sell price where this trade covers both fees">
+                          {v?.breakEven ? <>${priceFmt(v.breakEven)}<small className="pt-togo">{v.toGo > 0 ? `${v.toGo.toFixed(2)}% to go` : "Above it"}</small></> : "–"}
+                        </td>
                         <td className={`r ${v ? (v.pl >= 0 ? "pt-up" : "pt-down") : ""}`} data-label="P/L">{v ? signed(v.pl) : "–"}</td>
                         <td data-label="Stop / target">
                           {t.kind === "spot" ? (

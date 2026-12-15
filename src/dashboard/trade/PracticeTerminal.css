@@ -589,3 +589,35 @@
     min-width: 0;
   }
 }
+
+/* Break-even after fees */
+.pt-summary .pt-be {
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.pt-summary .pt-be dd {
+  color: var(--accent);
+}
+
+.pt-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  font-size: 0.82rem;
+}
+
+.pt-togo {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 640px) {
+  .pt-togo {
+    display: inline;
+    margin-left: 6px;
+  }
+}
