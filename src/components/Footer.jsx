@@ -10,7 +10,7 @@ const columns = [
     title: "Learn",
     links: [
       { to: "/dashboard/learn", label: "Academy" },
-      { to: "/dashboard/trade/demo", label: "Practice trading" },
+      { to: "/dashboard/trade", label: "Practice trading" },
       { to: "/dashboard/mentorship", label: "Mentorship" },
     ],
   },

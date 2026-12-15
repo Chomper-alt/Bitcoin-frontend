@@ -68,7 +68,7 @@ const Hero = () => {
             <Link to="/dashboard/overview" className="mx-btn mx-btn-primary">
               Open dashboard <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link to="/dashboard/trade/demo" className="mx-btn mx-btn-secondary">
+            <Link to="/dashboard/trade" className="mx-btn mx-btn-secondary">
               Try practice trading
             </Link>
           </div>
