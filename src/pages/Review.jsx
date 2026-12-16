@@ -113,8 +113,9 @@ function DownloadCard({ isNativeApp }) {
       )}
 
       <p className="review-download-note">
-        Android: version 1.1. Installed the app before 4 December 2026? Uninstall the old version first, then install this
-        one: the app is now signed with a new key. Your account and progress are kept; just sign in again.
+        Android: version 1.2, with spot and futures practice trading. Already have the app? Uninstall it first, then install
+        this one: version 1.2 is signed with a new key, so it can't install over an older version. Your account and progress
+        are kept; just sign in again.
       </p>
     </section>
   );
