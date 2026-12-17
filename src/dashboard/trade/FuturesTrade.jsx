@@ -8,11 +8,12 @@ import { useNavigate } from "react-router-dom";
 import { AlertTriangle, BookOpen, Calculator, LogOut, NotebookPen, RotateCcw, Target, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
-import { errText, money, num, priceFmt, qtyFmt, signed, sizeLabel, tvSrc, useQuotes, when } from "./terminalUtils";
-import { JournalDialog, StatsPanel } from "./TerminalParts";
+import { errText, feesOf, fundingOf, money, num, priceFmt, qtyFmt, signed, sizeLabel, useQuotes, when } from "./terminalUtils";
+import { CloseDialog, JournalDialog, StatsPanel, TrailTag } from "./TerminalParts";
+import TradeChart from "./TradeChart";
 
 const BASE = "/api/practice/futures";
-const REASONS = { manual: "Closed", "stop-loss": "Stop-loss", "take-profit": "Take-profit", liquidation: "Liquidated" };
+const REASONS = { manual: "Closed", "stop-loss": "Stop-loss", "trailing-stop": "Trailing stop", "take-profit": "Take-profit", liquidation: "Liquidated" };
 const TABS = [["positions", "Positions"], ["orders", "Orders"], ["history", "History"], ["stats", "Stats"]];
 const LEVERAGES = [1, 2, 3, 5, 10];
 
@@ -34,6 +35,7 @@ function countdown(at) {
 function LevelsDialog({ position, onClose, onSaved }) {
   const [sl, setSl] = useState(position.stopLoss ?? "");
   const [tp, setTp] = useState(position.takeProfit ?? "");
+  const [trail, setTrail] = useState(position.trailPct ? String(+(position.trailPct * 100).toFixed(2)) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const save = async (e) => {
@@ -41,7 +43,7 @@ function LevelsDialog({ position, onClose, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      await api.put(`${BASE}/positions/${position._id}`, { stopLoss: sl === "" ? null : Number(sl), takeProfit: tp === "" ? null : Number(tp) });
+      await api.put(`${BASE}/positions/${position._id}`, { stopLoss: sl === "" ? null : Number(sl), takeProfit: tp === "" ? null : Number(tp), trailPct: trail === "" ? null : Number(trail) });
       onSaved();
     } catch (err) {
       setError(errText(err, "Couldn't save."));
@@ -62,6 +64,11 @@ function LevelsDialog({ position, onClose, onSaved }) {
         </p>
         <label className="pt-field"><span>Stop-loss price</span><input type="number" step="any" min="0" value={sl} onChange={(e) => setSl(e.target.value)} /></label>
         <label className="pt-field"><span>Take-profit price</span><input type="number" step="any" min="0" value={tp} onChange={(e) => setTp(e.target.value)} /></label>
+        <label className="pt-field">
+          <span>Trailing stop, % from the best price (optional)</span>
+          <input type="number" step="any" min="0.1" max="20" placeholder="e.g. 2" value={trail} onChange={(e) => setTrail(e.target.value)} />
+        </label>
+        <p className="pt-muted">A trailing stop follows the price {long ? "up" : "down"} by this distance and never moves back. Empty the box to stop trailing; the stop stays where it got to.</p>
         {error && <p className="pt-error" role="alert">{error}</p>}
         <button type="submit" className="pt-btn primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
       </form>
@@ -80,8 +87,8 @@ export default function FuturesTrade({ switcher }) {
   const [tab, setTab] = useState("positions");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ ok: "", err: "" });
-  const [dialog, setDialog] = useState(null); // { kind: "levels" | "journal", position }
-  const [form, setForm] = useState({ type: "market", side: "long", leverage: 2, margin: "", limit: "", sl: "", tp: "", note: "", riskMode: false, riskPct: "1" });
+  const [dialog, setDialog] = useState(null); // { kind: "levels" | "journal" | "close", position }
+  const [form, setForm] = useState({ type: "market", side: "long", leverage: 2, margin: "", limit: "", sl: "", tp: "", trail: "", note: "", riskMode: false, riskPct: "1" });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   const loadAll = useCallback(async () => {
@@ -122,7 +129,8 @@ export default function FuturesTrade({ switcher }) {
     const move = p.side === "long" ? p.quantity * (exit - p.entryPrice) : p.quantity * (p.entryPrice - exit);
     const pl = move - (p.fundingPaid || 0) - p.quantity * exit * fee - (p.entryFee || 0);
     const liqGap = p.liquidationPrice ? Math.abs(quote.price - p.liquidationPrice) / quote.price : null;
-    return { exit, move, pl, roe: (pl / p.margin) * 100, liqGap };
+    // `pl` is the part still open; `total` adds what earlier partial closes made.
+    return { exit, move, pl, total: pl + (p.realizedPnl || 0), roe: (pl / p.margin) * 100, liqGap };
   };
   const inPositions = open.reduce((s, p) => s + p.margin - (p.fundingPaid || 0) + (markOf(p)?.move ?? 0), 0);
   const equity = num(account?.balance) + inPositions + num(account?.inOrders);
@@ -131,7 +139,11 @@ export default function FuturesTrade({ switcher }) {
   const long = form.side === "long";
   const lev = Math.min(Math.max(1, Math.round(num(form.leverage, 2))), maxLev);
   const entry = form.type === "limit" ? num(form.limit) : num(long ? q?.ask : q?.bid);
-  const stop = num(form.sl, null);
+  const trail = num(form.trail, null);
+  const fixedStop = num(form.sl, null);
+  // A trailing stop starts its distance from the entry; with a fixed stop too, the tighter one counts.
+  const trailStop = trail && entry ? entry * (long ? 1 - trail / 100 : 1 + trail / 100) : null;
+  const stop = trailStop && fixedStop ? (long ? Math.max(trailStop, fixedStop) : Math.min(trailStop, fixedStop)) : trailStop || fixedStop;
   const target = num(form.tp, null);
   const stopOk = stop && entry && (long ? stop < entry : stop > entry);
   const targetOk = target && entry && (long ? target > entry : target < entry);
@@ -156,6 +168,45 @@ export default function FuturesTrade({ switcher }) {
     setPair(p);
     setForm((f) => ({ ...f, limit: "", sl: "", tp: "" }));
   };
+
+  // Lines on the chart: this coin's open positions and orders, and the order being written.
+  const lines = useMemo(() => {
+    const out = [];
+    for (const p of open.filter((x) => x.pair === pair)) {
+      const tag = `${p.side === "long" ? "Long" : "Short"} ${p.leverage}×`;
+      out.push({ id: `entry:${p._id}`, price: p.entryPrice, kind: "entry", title: tag });
+      out.push({ id: `liq:${p._id}`, price: p.liquidationPrice, kind: "liq", title: "Liquidation" });
+      if (p.stopLoss) out.push({ id: `stop:${p._id}`, price: p.stopLoss, kind: "stop", title: p.trailPct ? "Trailing stop" : "Stop", draggable: true });
+      if (p.takeProfit) out.push({ id: `target:${p._id}`, price: p.takeProfit, kind: "target", title: "Target", draggable: true });
+    }
+    for (const o of pending.filter((x) => x.pair === pair)) out.push({ id: `order:${o._id}`, price: o.limitPrice, kind: "order", title: `${o.side === "long" ? "Long" : "Short"} limit` });
+    if (form.type === "limit" && num(form.limit)) out.push({ id: "draft:limit", price: num(form.limit), kind: "order", title: "New limit", draggable: true, draft: true });
+    if (fixedStop) out.push({ id: "draft:sl", price: fixedStop, kind: "stop", title: "New stop", draggable: true, draft: true });
+    else if (trailStop) out.push({ id: "draft:trail", price: trailStop, kind: "stop", title: "New trailing stop", draft: true });
+    if (target) out.push({ id: "draft:tp", price: target, kind: "target", title: "New target", draggable: true, draft: true });
+    if (size && liq) out.push({ id: "draft:liq", price: liq, kind: "liq", title: "New liquidation", draft: true });
+    return out;
+  }, [open, pending, pair, form.type, form.limit, fixedStop, trailStop, target, size, liq]);
+
+  // A line was dragged on the chart: move the order being written, or save the position's level.
+  const dragLine = async (id, price) => {
+    const [what, key] = id.split(":");
+    if (what === "draft") {
+      const field = { limit: "limit", sl: "sl", tp: "tp" }[key];
+      if (field) setForm((f) => ({ ...f, [field]: String(price) }));
+      return;
+    }
+    const field = what === "stop" ? "stopLoss" : what === "target" ? "takeProfit" : null;
+    if (!field) return;
+    setPositions((list) => list.map((p) => (p._id === key ? { ...p, [field]: price } : p)));
+    try {
+      await api.put(`${BASE}/positions/${key}`, { [field]: price });
+      setMessage({ ok: `${field === "stopLoss" ? "Stop-loss" : "Take-profit"} moved to $${priceFmt(price)}.`, err: "" });
+    } catch (err) {
+      setMessage({ ok: "", err: errText(err, "Couldn't move it.") });
+    }
+    loadAll();
+  };
   const fillPct = (pct) => setForm((f) => ({ ...f, riskMode: false, margin: String(Math.floor(((num(account?.balance) * pct) / (1 + lev * fee)) * 100) / 100) }));
 
   const placeOrder = async (e) => {
@@ -174,10 +225,11 @@ export default function FuturesTrade({ switcher }) {
         ...(form.type === "limit" ? { limitPrice: num(form.limit) } : {}),
         ...(form.sl ? { stopLoss: num(form.sl) } : {}),
         ...(form.tp ? { takeProfit: num(form.tp) } : {}),
+        ...(form.trail ? { trailPct: num(form.trail) } : {}),
         note: form.note,
       });
       setMessage({ ok: form.type === "limit" ? `Limit order placed. It opens a ${form.side} when the price reaches it.` : `Opened a ${lev}× ${form.side} on ${coin}.`, err: "" });
-      setForm((f) => ({ ...f, margin: "", limit: "", sl: "", tp: "", note: "" }));
+      setForm((f) => ({ ...f, margin: "", limit: "", sl: "", tp: "", trail: "", note: "" }));
       setTab(form.type === "limit" ? "orders" : "positions");
       await loadAll();
     } catch (err) {
@@ -187,14 +239,18 @@ export default function FuturesTrade({ switcher }) {
     }
   };
 
-  const close = async (p) => {
-    if (!window.confirm(`Close your ${p.pair} ${p.side} at the market price?`)) return;
-    try {
-      await api.put(`${BASE}/positions/${p._id}/close`, {});
-      await loadAll();
-    } catch (err) {
-      setMessage({ ok: "", err: errText(err, "Couldn't close the position.") });
-    }
+  const close = async (p, percent) => {
+    await api.put(`${BASE}/positions/${p._id}/close`, percent < 100 ? { percent } : {});
+    setDialog(null);
+    setMessage({ ok: percent < 100 ? `Closed ${percent}% of your ${p.pair} ${p.side}.` : `Closed your ${p.pair} ${p.side}.`, err: "" });
+    await loadAll();
+  };
+  // What closing a share of a position gives back now, and its result after fees.
+  const closeEstimate = (p) => (share) => {
+    const m = markOf(p);
+    if (!m) return null;
+    const value = share * (p.margin - (p.fundingPaid || 0) + m.move - p.quantity * m.exit * fee);
+    return { value, pl: value - share * (p.margin + (p.entryFee || 0)) };
   };
   const cancel = async (o) => {
     try {
@@ -260,9 +316,7 @@ export default function FuturesTrade({ switcher }) {
       </header>
 
       <div className="pt-main">
-        <section className="pt-chart" aria-label={`${pairMeta.label} chart`}>
-          <iframe title="TradingView chart" src={tvSrc(pair, theme)} frameBorder="0" scrolling="no" />
-        </section>
+        <TradeChart pair={pair} label={pairMeta.label} theme={theme} lines={lines} price={q?.price} onDrag={dragLine} />
 
         <form className="pt-ticket" onSubmit={placeOrder} aria-label="Futures order">
           <div className="pt-sides" role="radiogroup" aria-label="Direction">
@@ -312,9 +366,14 @@ export default function FuturesTrade({ switcher }) {
           )}
 
           <div className="pt-levels">
-            <label className="pt-field"><span>Stop-loss{lev > stopAbove ? " (required)" : ""}</span><input type="number" step="any" min="0" placeholder={lev > stopAbove ? "Required" : "Optional"} value={form.sl} onChange={set("sl")} /></label>
+            <label className="pt-field"><span>Stop-loss{lev > stopAbove ? " (required)" : ""}</span><input type="number" step="any" min="0" placeholder={lev > stopAbove && !trail ? "Required" : "Optional"} value={form.sl} onChange={set("sl")} /></label>
             <label className="pt-field"><span>Take-profit</span><input type="number" step="any" min="0" placeholder="Optional" value={form.tp} onChange={set("tp")} /></label>
           </div>
+
+          <label className="pt-trail-row">
+            <span>Trailing stop</span>
+            <input className="pt-input" type="number" step="any" min="0.1" max="20" placeholder="Optional: % from the best price" value={form.trail} onChange={set("trail")} aria-label="Trailing stop distance in percent" />
+          </label>
 
           <dl className="pt-summary">
             <div><dt>Entry price</dt><dd>{entry ? `$${priceFmt(entry)}` : "–"}</dd></div>
@@ -327,7 +386,7 @@ export default function FuturesTrade({ switcher }) {
             <div><dt>Risk : reward</dt><dd className={rr != null && rr < 1 ? "pt-down" : ""}>{rr ? `1 : ${rr.toFixed(2)}` : "–"}</dd></div>
             <div><dt>Funding every 8h</dt><dd>{funding ? `${long ? "Pay" : "Receive"} ~$${money(funding)}` : "–"}</dd></div>
           </dl>
-          {lev > stopAbove && <p className="pt-warn"><AlertTriangle size={13} aria-hidden="true" /> At {lev}× a {liqPct ? liqPct.toFixed(1) : (100 / lev).toFixed(1)}% move against you loses your whole margin. A stop-loss is required.</p>}
+          {lev > stopAbove && <p className="pt-warn"><AlertTriangle size={13} aria-hidden="true" /> At {lev}× a {liqPct ? liqPct.toFixed(1) : (100 / lev).toFixed(1)}% move against you loses your whole margin. A stop-loss or trailing stop is required.</p>}
           {stopPastLiq && <p className="pt-warn">Your stop-loss is past the liquidation price: you'd be liquidated first. Move it closer or lower the leverage.</p>}
           {targetInsideFees && <p className="pt-warn">Your take-profit doesn't cover the fees: it would close at a loss.</p>}
 
@@ -362,7 +421,7 @@ export default function FuturesTrade({ switcher }) {
                     return (
                       <tr key={p._id}>
                         <td data-label="Coin"><b>{p.pair}</b> {sideTag(p)}</td>
-                        <td className="r" data-label="Size">${money(p.size)}<small className="pt-togo">{qtyFmt(p.quantity)}</small></td>
+                        <td className="r" data-label="Size">${money(p.size)}<small className="pt-togo">{qtyFmt(p.quantity)}{p.partials?.length ? ` · ${p.partials.length} part${p.partials.length > 1 ? "s" : ""} closed` : ""}</small></td>
                         <td className="r" data-label="Entry">${priceFmt(p.entryPrice)}</td>
                         <td className="r" data-label="Close price">{m ? `$${priceFmt(m.exit)}` : "–"}</td>
                         <td className={`r ${m?.liqGap != null && m.liqGap < 0.02 ? "pt-down" : ""}`} data-label="Liquidation">
@@ -371,17 +430,18 @@ export default function FuturesTrade({ switcher }) {
                         <td className="r" data-label="Margin" title={p.fundingPaid ? `Funding so far: ${signed(-p.fundingPaid)}` : undefined}>
                           ${money(p.margin)}{p.fundingPaid ? <small className="pt-togo">Funding {signed(-p.fundingPaid)}</small> : null}
                         </td>
-                        <td className={`r ${m ? (m.pl >= 0 ? "pt-up" : "pt-down") : ""}`} data-label="P/L">
-                          {m ? <>{signed(m.pl)}<small className="pt-togo">{m.roe >= 0 ? "+" : ""}{m.roe.toFixed(1)}% of margin</small></> : "–"}
+                        <td className={`r ${m ? (m.total >= 0 ? "pt-up" : "pt-down") : ""}`} data-label="P/L">
+                          {m ? <>{signed(m.total)}<small className="pt-togo">{p.realizedPnl ? `${signed(p.realizedPnl)} taken` : `${m.roe >= 0 ? "+" : ""}${m.roe.toFixed(1)}% of margin`}</small></> : "–"}
                         </td>
                         <td data-label="Stop / target">
                           <button type="button" className="pt-link" onClick={() => setDialog({ kind: "levels", position: p })}>
                             <Target size={13} aria-hidden="true" /> {p.stopLoss ? `$${priceFmt(p.stopLoss)}` : "No stop"} / {p.takeProfit ? `$${priceFmt(p.takeProfit)}` : "No target"}
                           </button>
+                          <TrailTag of={p} />
                         </td>
                         <td className="r">
                           <button type="button" className="pt-link" onClick={() => setDialog({ kind: "journal", position: p })} aria-label="Journal"><BookOpen size={14} aria-hidden="true" /></button>
-                          <button type="button" className="pt-btn sell" onClick={() => close(p)}>Close</button>
+                          <button type="button" className="pt-btn sell" onClick={() => setDialog({ kind: "close", position: p })}>Close</button>
                         </td>
                       </tr>
                     );
@@ -404,7 +464,7 @@ export default function FuturesTrade({ switcher }) {
                       <td className="r" data-label="Open at">${priceFmt(o.limitPrice)}</td>
                       <td className="r" data-label="Now">{quotes[o.pair] ? `$${priceFmt(o.side === "long" ? quotes[o.pair].ask : quotes[o.pair].bid)}` : "–"}</td>
                       <td className="r" data-label="Margin">${money(o.margin)}</td>
-                      <td data-label="Stop / target">{o.stopLoss ? `$${priceFmt(o.stopLoss)}` : "No stop"} / {o.takeProfit ? `$${priceFmt(o.takeProfit)}` : "No target"}</td>
+                      <td data-label="Stop / target">{o.stopLoss ? `$${priceFmt(o.stopLoss)}` : "No stop"} / {o.takeProfit ? `$${priceFmt(o.takeProfit)}` : "No target"}<TrailTag of={o} /></td>
                       <td data-label="Placed">{when(o.createdAt)}</td>
                       <td className="r"><button type="button" className="pt-btn" onClick={() => cancel(o)}>Cancel</button></td>
                     </tr>
@@ -424,10 +484,10 @@ export default function FuturesTrade({ switcher }) {
                   {closed.map((p) => (
                     <tr key={p._id}>
                       <td data-label="Coin"><b>{p.pair}</b> {sideTag(p)}</td>
-                      <td data-label="How it closed"><span className={`pt-tag ${p.closeReason || ""}`}>{REASONS[p.closeReason] || "Closed"}</span></td>
+                      <td data-label="How it closed"><span className={`pt-tag ${p.closeReason || ""}`}>{REASONS[p.closeReason] || "Closed"}</span>{p.partials?.length ? <small className="pt-togo">after {p.partials.length} partial close{p.partials.length > 1 ? "s" : ""}</small> : null}</td>
                       <td className="r" data-label="Entry">${priceFmt(p.entryPrice)}</td>
                       <td className="r" data-label="Exit">{p.exitPrice ? `$${priceFmt(p.exitPrice)}` : "–"}</td>
-                      <td className="r" data-label="Fees + funding">{signed(-((p.entryFee || 0) + (p.exitFee || 0) + (p.fundingPaid || 0)))}</td>
+                      <td className="r" data-label="Fees + funding">{signed(-(feesOf(p) + fundingOf(p)))}</td>
                       <td className={`r ${num(p.profitLoss) >= 0 ? "pt-up" : "pt-down"}`} data-label="Result">{signed(p.profitLoss)}</td>
                       <td data-label="Closed">{when(p.closedAt)}</td>
                       <td data-label="Journal">
@@ -447,6 +507,16 @@ export default function FuturesTrade({ switcher }) {
       </section>
 
       {dialog?.kind === "levels" && <LevelsDialog position={dialog.position} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
+      {dialog?.kind === "close" && (
+        <CloseDialog
+          title={`Close ${dialog.position.pair} ${dialog.position.side}`}
+          verb="Close"
+          intro={`At the market price: ${dialog.position.side === "long" ? "the sell" : "the buy"} price, less the 0.05% fee. Close part to take some profit and keep the rest running.`}
+          estimate={closeEstimate(dialog.position)}
+          onConfirm={(pct) => close(dialog.position, pct)}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.kind === "journal" && <JournalDialog trade={dialog.position} url={`${BASE}/positions/${dialog.position._id}`} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
     </div>
   );

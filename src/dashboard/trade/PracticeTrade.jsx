@@ -9,17 +9,19 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Calculator, LogOut, NotebookPen, RotateCcw, Target, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
-import { errText, money, num, priceFmt, qtyFmt, signed, sizeLabel, tvSrc, useQuotes, when } from "./terminalUtils";
-import { JournalDialog, MarketSwitch, StatsPanel } from "./TerminalParts";
+import { errText, feesOf, money, num, priceFmt, qtyFmt, signed, sizeLabel, useQuotes, when } from "./terminalUtils";
+import { CloseDialog, JournalDialog, MarketSwitch, StatsPanel, TrailTag } from "./TerminalParts";
+import TradeChart from "./TradeChart";
 import FuturesTrade from "./FuturesTrade";
 import "./PracticeTerminal.css";
 
-const REASONS = { manual: "Sold", "stop-loss": "Stop-loss", "take-profit": "Take-profit" };
+const REASONS = { manual: "Sold", "stop-loss": "Stop-loss", "trailing-stop": "Trailing stop", "take-profit": "Take-profit" };
 const TABS = [["positions", "Positions"], ["orders", "Orders"], ["history", "History"], ["stats", "Stats"]];
 
 function LevelsDialog({ trade, onClose, onSaved }) {
   const [sl, setSl] = useState(trade.stopLoss ?? "");
   const [tp, setTp] = useState(trade.takeProfit ?? "");
+  const [trail, setTrail] = useState(trade.trailPct ? String(+(trade.trailPct * 100).toFixed(2)) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const save = async (e) => {
@@ -27,7 +29,7 @@ function LevelsDialog({ trade, onClose, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      await api.put(`/api/practice/trades/${trade._id}`, { stopLoss: sl === "" ? null : Number(sl), takeProfit: tp === "" ? null : Number(tp) });
+      await api.put(`/api/practice/trades/${trade._id}`, { stopLoss: sl === "" ? null : Number(sl), takeProfit: tp === "" ? null : Number(tp), trailPct: trail === "" ? null : Number(trail) });
       onSaved();
     } catch (err) {
       setError(errText(err, "Couldn't save."));
@@ -43,6 +45,11 @@ function LevelsDialog({ trade, onClose, onSaved }) {
         <p className="pt-muted">{trade.pair} · bought at ${priceFmt(trade.openPrice)}. Leave a box empty to remove it.</p>
         <label className="pt-field"><span>Stop-loss price</span><input type="number" step="any" min="0" value={sl} onChange={(e) => setSl(e.target.value)} /></label>
         <label className="pt-field"><span>Take-profit price</span><input type="number" step="any" min="0" value={tp} onChange={(e) => setTp(e.target.value)} /></label>
+        <label className="pt-field">
+          <span>Trailing stop, % below the best price (optional)</span>
+          <input type="number" step="any" min="0.1" max="20" placeholder="e.g. 2" value={trail} onChange={(e) => setTrail(e.target.value)} />
+        </label>
+        <p className="pt-muted">A trailing stop follows the price up by this distance and never moves down. Empty the box to stop trailing; the stop stays where it got to.</p>
         {error && <p className="pt-error" role="alert">{error}</p>}
         <button type="submit" className="pt-btn primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
       </form>
@@ -61,8 +68,8 @@ function SpotTerminal({ switcher }) {
   const [tab, setTab] = useState("positions");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ ok: "", err: "" });
-  const [dialog, setDialog] = useState(null); // { kind: "levels" | "journal", trade }
-  const [form, setForm] = useState({ type: "market", amount: "", limit: "", sl: "", tp: "", note: "", riskMode: false, riskPct: "1" });
+  const [dialog, setDialog] = useState(null); // { kind: "levels" | "journal" | "close", trade }
+  const [form, setForm] = useState({ type: "market", amount: "", limit: "", sl: "", tp: "", trail: "", note: "", riskMode: false, riskPct: "1" });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   const loadAll = useCallback(async () => {
@@ -103,14 +110,20 @@ function SpotTerminal({ switcher }) {
     const v = t.quantity * bid;
     // The sell price at which selling gives back the cost plus both fees.
     const breakEven = t.quantity ? (t.capital + (t.entryFee || 0)) / (t.quantity * (1 - fee)) : null;
-    return { value: v, pl: v - v * fee - t.capital - (t.entryFee || 0), bid, breakEven, toGo: breakEven ? (breakEven / bid - 1) * 100 : null };
+    const pl = v - v * fee - t.capital - (t.entryFee || 0);
+    // `pl` is the part still open; `total` adds what earlier partial sells made.
+    return { value: v, pl, total: pl + (t.realizedPnl || 0), bid, breakEven, toGo: breakEven ? (breakEven / bid - 1) * 100 : null };
   };
   const marked = open.reduce((s, t) => s + (valueOf(t)?.value ?? t.capital), 0);
   const equity = num(account?.balance) + marked + num(account?.inOrders);
 
   // Order ticket maths (estimates; the server prices the fill).
   const entry = form.type === "limit" ? num(form.limit) : num(q?.ask);
-  const stop = num(form.sl, null);
+  const trail = num(form.trail, null);
+  const fixedStop = num(form.sl, null);
+  // A trailing stop starts its distance below the entry; with a fixed stop too, the higher one counts.
+  const trailStop = trail && entry ? entry * (1 - trail / 100) : null;
+  const stop = trailStop && fixedStop ? Math.max(trailStop, fixedStop) : trailStop || fixedStop;
   const target = num(form.tp, null);
   const riskAmount = form.riskMode && entry && stop && stop < entry ? (equity * num(form.riskPct) / 100) / ((entry - stop) / entry + 2 * fee) : null;
   const amount = form.riskMode ? riskAmount : num(form.amount);
@@ -127,6 +140,42 @@ function SpotTerminal({ switcher }) {
     setPair(p);
     setForm((f) => ({ ...f, limit: "", sl: "", tp: "" }));
   };
+
+  // Lines on the chart: this coin's open positions and orders, and the order being written.
+  const lines = useMemo(() => {
+    const out = [];
+    for (const t of open.filter((x) => x.pair === pair && x.kind === "spot")) {
+      out.push({ id: `entry:${t._id}`, price: t.openPrice, kind: "entry", title: "Bought" });
+      if (t.stopLoss) out.push({ id: `stop:${t._id}`, price: t.stopLoss, kind: "stop", title: t.trailPct ? "Trailing stop" : "Stop", draggable: true });
+      if (t.takeProfit) out.push({ id: `target:${t._id}`, price: t.takeProfit, kind: "target", title: "Target", draggable: true });
+    }
+    for (const o of pending.filter((x) => x.pair === pair)) out.push({ id: `order:${o._id}`, price: o.limitPrice, kind: "order", title: "Buy limit" });
+    if (form.type === "limit" && num(form.limit)) out.push({ id: "draft:limit", price: num(form.limit), kind: "order", title: "New limit", draggable: true, draft: true });
+    if (fixedStop) out.push({ id: "draft:sl", price: fixedStop, kind: "stop", title: "New stop", draggable: true, draft: true });
+    else if (trailStop) out.push({ id: "draft:trail", price: trailStop, kind: "stop", title: "New trailing stop", draft: true });
+    if (target) out.push({ id: "draft:tp", price: target, kind: "target", title: "New target", draggable: true, draft: true });
+    return out;
+  }, [open, pending, pair, form.type, form.limit, fixedStop, trailStop, target]);
+
+  // A line was dragged on the chart: move the order being written, or save the position's level.
+  const dragLine = async (id, price) => {
+    const [what, key] = id.split(":");
+    if (what === "draft") {
+      const field = { limit: "limit", sl: "sl", tp: "tp" }[key];
+      if (field) setForm((f) => ({ ...f, [field]: String(price) }));
+      return;
+    }
+    const field = what === "stop" ? "stopLoss" : what === "target" ? "takeProfit" : null;
+    if (!field) return;
+    setTrades((list) => list.map((t) => (t._id === key ? { ...t, [field]: price } : t)));
+    try {
+      await api.put(`/api/practice/trades/${key}`, { [field]: price });
+      setMessage({ ok: `${field === "stopLoss" ? "Stop-loss" : "Take-profit"} moved to $${priceFmt(price)}.`, err: "" });
+    } catch (err) {
+      setMessage({ ok: "", err: errText(err, "Couldn't move it.") });
+    }
+    loadAll();
+  };
   const fillPct = (pct) => setForm((f) => ({ ...f, riskMode: false, amount: String(Math.floor(((num(account?.balance) * pct) / (1 + fee)) * 100) / 100) }));
 
   const placeOrder = async (e) => {
@@ -142,10 +191,11 @@ function SpotTerminal({ switcher }) {
         ...(form.type === "limit" ? { limitPrice: num(form.limit) } : {}),
         ...(form.sl ? { stopLoss: num(form.sl) } : {}),
         ...(form.tp ? { takeProfit: num(form.tp) } : {}),
+        ...(form.trail ? { trailPct: num(form.trail) } : {}),
         note: form.note,
       });
       setMessage({ ok: form.type === "limit" ? "Limit order placed. It buys when the price reaches it." : `Bought ${pairMeta.label.split("/")[0]}.`, err: "" });
-      setForm((f) => ({ ...f, amount: "", limit: "", sl: "", tp: "", note: "" }));
+      setForm((f) => ({ ...f, amount: "", limit: "", sl: "", tp: "", trail: "", note: "" }));
       setTab(form.type === "limit" ? "orders" : "positions");
       await loadAll();
     } catch (err) {
@@ -155,13 +205,26 @@ function SpotTerminal({ switcher }) {
     }
   };
 
-  const sell = async (t) => {
-    if (!window.confirm(`Sell your ${t.pair} position at the market price?`)) return;
+  const sell = async (t, percent) => {
+    await api.put(`/api/practice/trades/${t._id}/close`, percent < 100 ? { percent } : {});
+    setDialog(null);
+    setMessage({ ok: percent < 100 ? `Sold ${percent}% of your ${t.pair} position.` : `Sold your ${t.pair} position.`, err: "" });
+    await loadAll();
+  };
+  // What selling a share of a position gives now, and its result after fees.
+  const sellEstimate = (t) => (share) => {
+    const bid = quotes[t.pair]?.bid;
+    if (!bid) return null;
+    const value = share * t.quantity * bid;
+    return { value: value * (1 - fee), pl: value * (1 - fee) - share * (t.capital + (t.entryFee || 0)) };
+  };
+  // Old timed trades have no partial sells: settle them as before.
+  const settleOld = async (t) => {
     try {
       await api.put(`/api/practice/trades/${t._id}/close`, {});
       await loadAll();
     } catch (err) {
-      setMessage({ ok: "", err: errText(err, "Couldn't sell.") });
+      setMessage({ ok: "", err: errText(err, "Couldn't close it.") });
     }
   };
   const cancel = async (o) => {
@@ -219,9 +282,7 @@ function SpotTerminal({ switcher }) {
       </header>
 
       <div className="pt-main">
-        <section className="pt-chart" aria-label={`${pairMeta.label} chart`}>
-          <iframe title="TradingView chart" src={tvSrc(pair, theme)} frameBorder="0" scrolling="no" />
-        </section>
+        <TradeChart pair={pair} label={pairMeta.label} theme={theme} lines={lines} price={q?.price} onDrag={dragLine} />
 
         <form className="pt-ticket" onSubmit={placeOrder} aria-label="Buy order">
           <div className="pt-seg" role="tablist" aria-label="Order type">
@@ -263,6 +324,11 @@ function SpotTerminal({ switcher }) {
             <label className="pt-field"><span>Stop-loss</span><input type="number" step="any" min="0" placeholder="Optional" value={form.sl} onChange={set("sl")} /></label>
             <label className="pt-field"><span>Take-profit</span><input type="number" step="any" min="0" placeholder="Optional" value={form.tp} onChange={set("tp")} /></label>
           </div>
+
+          <label className="pt-trail-row">
+            <span>Trailing stop</span>
+            <input className="pt-input" type="number" step="any" min="0.1" max="20" placeholder="Optional: % below the best price" value={form.trail} onChange={set("trail")} aria-label="Trailing stop distance in percent" />
+          </label>
 
           <dl className="pt-summary">
             <div><dt>Buy price</dt><dd>{entry ? `$${priceFmt(entry)}` : "–"}</dd></div>
@@ -306,24 +372,25 @@ function SpotTerminal({ switcher }) {
                     return (
                       <tr key={t._id}>
                         <td data-label="Coin"><b>{t.pair}</b>{t.kind !== "spot" && <span className="pt-tag">Timed (old)</span>}</td>
-                        <td className="r" data-label="Amount">{t.kind === "spot" ? qtyFmt(t.quantity) : `$${money(t.capital)}`}</td>
+                        <td className="r" data-label="Amount">{t.kind === "spot" ? <>{qtyFmt(t.quantity)}{t.partials?.length ? <small className="pt-togo">{t.partials.length} part{t.partials.length > 1 ? "s" : ""} sold</small> : null}</> : `$${money(t.capital)}`}</td>
                         <td className="r" data-label="Bought at">${priceFmt(t.openPrice)}</td>
                         <td className="r" data-label="Sell price">{v ? `$${priceFmt(v.bid)}` : "–"}</td>
                         <td className="r" data-label="Value">{v ? `$${money(v.value)}` : `$${money(t.capital)}`}</td>
                         <td className="r" data-label="Break-even" title="The sell price where this trade covers both fees">
                           {v?.breakEven ? <>${priceFmt(v.breakEven)}<small className="pt-togo">{v.toGo > 0 ? `${v.toGo.toFixed(2)}% to go` : "Above it"}</small></> : "–"}
                         </td>
-                        <td className={`r ${v ? (v.pl >= 0 ? "pt-up" : "pt-down") : ""}`} data-label="P/L">{v ? signed(v.pl) : "–"}</td>
+                        <td className={`r ${v ? (v.total >= 0 ? "pt-up" : "pt-down") : ""}`} data-label="P/L">{v ? <>{signed(v.total)}{t.realizedPnl ? <small className="pt-togo">{signed(t.realizedPnl)} taken</small> : null}</> : "–"}</td>
                         <td data-label="Stop / target">
                           {t.kind === "spot" ? (
                             <button type="button" className="pt-link" onClick={() => setDialog({ kind: "levels", trade: t })}>
                               <Target size={13} aria-hidden="true" /> {t.stopLoss ? `$${priceFmt(t.stopLoss)}` : "No stop"} / {t.takeProfit ? `$${priceFmt(t.takeProfit)}` : "No target"}
                             </button>
                           ) : "–"}
+                          <TrailTag of={t} />
                         </td>
                         <td className="r">
                           <button type="button" className="pt-link" onClick={() => setDialog({ kind: "journal", trade: t })} aria-label="Journal"><BookOpen size={14} aria-hidden="true" /></button>
-                          <button type="button" className="pt-btn sell" onClick={() => sell(t)}>Sell</button>
+                          <button type="button" className="pt-btn sell" onClick={() => (t.kind === "spot" ? setDialog({ kind: "close", trade: t }) : settleOld(t))}>Sell</button>
                         </td>
                       </tr>
                     );
@@ -346,7 +413,7 @@ function SpotTerminal({ switcher }) {
                       <td className="r" data-label="Buy at">${priceFmt(o.limitPrice)}</td>
                       <td className="r" data-label="Now">{quotes[o.pair] ? `$${priceFmt(quotes[o.pair].ask)}` : "–"}</td>
                       <td className="r" data-label="Amount">${money(o.amountUsd)}</td>
-                      <td data-label="Stop / target">{o.stopLoss ? `$${priceFmt(o.stopLoss)}` : "No stop"} / {o.takeProfit ? `$${priceFmt(o.takeProfit)}` : "No target"}</td>
+                      <td data-label="Stop / target">{o.stopLoss ? `$${priceFmt(o.stopLoss)}` : "No stop"} / {o.takeProfit ? `$${priceFmt(o.takeProfit)}` : "No target"}<TrailTag of={o} /></td>
                       <td data-label="Placed">{when(o.createdAt)}</td>
                       <td className="r"><button type="button" className="pt-btn" onClick={() => cancel(o)}>Cancel</button></td>
                     </tr>
@@ -366,10 +433,10 @@ function SpotTerminal({ switcher }) {
                   {closed.map((t) => (
                     <tr key={t._id}>
                       <td data-label="Coin"><b>{t.pair}</b></td>
-                      <td data-label="How it closed"><span className={`pt-tag ${t.closeReason || "timed"}`}>{t.kind === "spot" ? REASONS[t.closeReason] || "Sold" : "Timer (old)"}</span></td>
+                      <td data-label="How it closed"><span className={`pt-tag ${t.closeReason || "timed"}`}>{t.kind === "spot" ? REASONS[t.closeReason] || "Sold" : "Timer (old)"}</span>{t.partials?.length ? <small className="pt-togo">after {t.partials.length} partial sell{t.partials.length > 1 ? "s" : ""}</small> : null}</td>
                       <td className="r" data-label="Bought">${priceFmt(t.openPrice)}</td>
                       <td className="r" data-label="Sold">{t.closePrice ? `$${priceFmt(t.closePrice)}` : "–"}</td>
-                      <td className="r" data-label="Fees">{t.kind === "spot" ? `$${money((t.entryFee || 0) + (t.exitFee || 0))}` : "–"}</td>
+                      <td className="r" data-label="Fees">{t.kind === "spot" ? `$${money(feesOf(t))}` : "–"}</td>
                       <td className={`r ${num(t.profitLoss) >= 0 ? "pt-up" : "pt-down"}`} data-label="Result">{signed(t.profitLoss)}</td>
                       <td data-label="Closed">{when(t.closedAt)}</td>
                       <td data-label="Journal">
@@ -389,6 +456,16 @@ function SpotTerminal({ switcher }) {
       </section>
 
       {dialog?.kind === "levels" && <LevelsDialog trade={dialog.trade} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
+      {dialog?.kind === "close" && (
+        <CloseDialog
+          title={`Sell ${dialog.trade.pair}`}
+          verb="Sell"
+          intro="At the market sell price, less the 0.1% fee. Sell part to take some profit and keep the rest running."
+          estimate={sellEstimate(dialog.trade)}
+          onConfirm={(pct) => sell(dialog.trade, pct)}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.kind === "journal" && <JournalDialog trade={dialog.trade} url={`/api/practice/trades/${dialog.trade._id}`} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
     </div>
   );

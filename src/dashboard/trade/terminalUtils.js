@@ -18,6 +18,9 @@ export const qtyFmt = (v) => num(v).toLocaleString("en-US", { maximumFractionDig
 export const sizeLabel = (n) => (n >= 1000 ? `$${n / 1000}k` : `$${n}`);
 export const when = (d) => (d ? new Date(d).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 export const errText = (err, fb) => err?.response?.data?.message || fb;
+/** What a closed position paid in fees and funding, including the parts closed earlier. */
+export const feesOf = (t) => (t.entryFee || 0) + (t.exitFee || 0) + (t.partials || []).reduce((s, x) => s + (x.entryFeeShare || 0), 0);
+export const fundingOf = (t) => (t.fundingPaid || 0) + (t.partials || []).reduce((s, x) => s + (x.fundingShare || 0), 0);
 export const tvSrc = (pair, theme) =>
   `https://s.tradingview.com/widgetembed/?symbol=BINANCE:${pair}&interval=60&theme=${theme}&style=1&toolbarbg=${theme === "light" ? "ffffff" : "111823"}&hide_side_toolbar=0`;
 

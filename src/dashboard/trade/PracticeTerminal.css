@@ -749,3 +749,129 @@
     margin-right: auto;
   }
 }
+
+/* Chart with trades drawn on it */
+.pt-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.pt-chart-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pt-chart-tf,
+.pt-chart-view {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.pt-chart-tf button,
+.pt-chart-view button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-chart-tf button.on,
+.pt-chart-view button.on {
+  color: var(--text-primary);
+  background: var(--card-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+.pt-chart-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-chart-box {
+  position: relative;
+  flex: 1;
+  min-height: 470px;
+}
+
+.pt-chart-canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  touch-action: pan-y;
+}
+
+.pt-chart-error {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--down, #f0525f);
+  background: var(--card-bg);
+  font-size: 0.8rem;
+}
+
+.pt-chart iframe {
+  flex: 1;
+}
+
+.pt-trail {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #4c8dff;
+  background: color-mix(in srgb, #4c8dff 12%, transparent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pt-tag.trailing-stop {
+  color: #4c8dff;
+  background: color-mix(in srgb, #4c8dff 12%, transparent);
+}
+
+.pt-trail-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1000px) {
+  .pt-chart-box {
+    min-height: 330px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pt-chart-hint {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
