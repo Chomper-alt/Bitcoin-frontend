@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import api from "../../utils/axiosInstance";
-import { errText, money, signed, when } from "./terminalUtils";
+import { errText, money, num, signed, when } from "./terminalUtils";
 
 /** The Spot / Futures switch in the terminal's top bar. */
 export function MarketSwitch({ market, onChange }) {
@@ -14,6 +14,55 @@ export function MarketSwitch({ market, onChange }) {
       ))}
     </div>
   );
+}
+
+/**
+ * Close all or part of a position. `estimate(share)` gives { value, pl } for that share (0-1) at
+ * the current price; `onConfirm(percent)` closes it (100 = everything).
+ */
+export function CloseDialog({ title, verb, intro, estimate, onConfirm, onClose }) {
+  const [pct, setPct] = useState(100);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const est = estimate(pct / 100);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await onConfirm(pct);
+    } catch (err) {
+      setError(errText(err, "Couldn't close the position."));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="pt-modal" role="dialog" aria-modal="true" aria-labelledby="pt-close-title">
+      <button type="button" className="pt-backdrop" onClick={onClose} aria-label="Close" />
+      <form className="pt-sheet" onSubmit={submit}>
+        <div className="pt-sheet-head"><h3 id="pt-close-title">{title}</h3><button type="button" className="pt-x" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
+        <p className="pt-muted">{intro}</p>
+        <div className="pt-amount-head"><span>How much</span><b>{pct}%</b></div>
+        <input type="range" min="5" max="100" step="5" value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Share of the position to close" />
+        <div className="pt-chips">
+          {[25, 50, 75, 100].map((n) => <button key={n} type="button" className={pct === n ? "on" : ""} onClick={() => setPct(n)}>{n === 100 ? "All" : `${n}%`}</button>)}
+        </div>
+        <dl className="pt-summary">
+          <div><dt>Worth now</dt><dd>{est ? `$${money(est.value)}` : "–"}</dd></div>
+          <div><dt>Result of this part, after fees</dt><dd className={num(est?.pl) >= 0 ? "pt-up" : "pt-down"}>{est ? signed(est.pl) : "–"}</dd></div>
+        </dl>
+        {pct < 100 && <p className="pt-muted">The rest stays open with the same stop-loss and take-profit.</p>}
+        {error && <p className="pt-error" role="alert">{error}</p>}
+        <button type="submit" className="pt-btn primary" disabled={busy}>{busy ? "Closing…" : pct === 100 ? `${verb} all` : `${verb} ${pct}%`}</button>
+      </form>
+    </div>
+  );
+}
+
+/** "Trailing 2%" for a position or order with a trailing stop. */
+export function TrailTag({ of: t }) {
+  if (!t?.trailPct) return null;
+  return <span className="pt-trail" title="The stop follows the price and only tightens">Trailing {+(t.trailPct * 100).toFixed(2)}%</span>;
 }
 
 /** A trade's journal: why it was taken and, once closed, what happened. Saved to `url`. */
