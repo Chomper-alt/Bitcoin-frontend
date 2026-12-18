@@ -6,7 +6,7 @@
 // cash value, can't be resold and unlock nothing financial. Themes can be previewed for free.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
-import { CalendarDays, Check, Eye, FileText, Info, Lock, Mic, Minus, Palette, Plus, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, Video, X, Zap } from "lucide-react";
+import { CalendarDays, Check, Eye, FileText, Info, LineChart, Lock, Mic, Minus, Palette, Plus, Presentation, Rewind, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, Video, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -292,7 +292,10 @@ const PASS_CARDS = [
   { to: "/dashboard/events", icon: Mic, title: "Crypto seminar passes", price: "From $100", text: "The quarterly seminar: text, podcast, live stream or a seat at the venue, and travel packs with flights and hotel." },
 ];
 
-function Loyalty({ boost, multiplier, cartButton, tickets }) {
+// Practice tools sold in the shop, with where each one opens.
+const TOOL_PAGES = { "tool-replay": { to: "/dashboard/trade/replay", open: "Open Market Replay", icon: Rewind } };
+
+function Loyalty({ boost, multiplier, cartButton, tickets, tools = [] }) {
   return (
     <section aria-labelledby="sh-loyalty-title">
       <div className="sh-section-head">
@@ -326,6 +329,44 @@ function Loyalty({ boost, multiplier, cartButton, tickets }) {
           )}
         </div>
       </section>
+      {tools.length > 0 && (
+        <>
+          <div className="sh-section-head loy-passes-head">
+            <h3><LineChart size={18} aria-hidden="true" /> Trading tools</h3>
+            <span className="sh-muted">Pro tools for practice trading. Practice money only.</span>
+          </div>
+          {tools.map((t) => {
+            const page = TOOL_PAGES[t.id];
+            const Icon = page?.icon || LineChart;
+            return (
+              <section key={t.id} className={`sh-boost sh-tool ${t.owned ? "owned" : ""}`} aria-labelledby={`sh-tool-${t.id}`}>
+                <div className="sh-boost-art" aria-hidden="true"><Icon size={34} /></div>
+                <div className="sh-boost-body">
+                  <span className="sh-eyebrow"><Sparkles size={14} aria-hidden="true" /> Tool</span>
+                  <h3 id={`sh-tool-${t.id}`}>{t.label}</h3>
+                  <p>{t.description}</p>
+                  <p className="sh-muted">Results in a replay are for your own learning: they don't count towards practice stats, mentorship or XP, and past prices don't predict future ones.</p>
+                </div>
+                <div className="sh-boost-side">
+                  {t.owned ? (
+                    <>
+                      <span className="sh-owned"><Check size={15} aria-hidden="true" /> Yours</span>
+                      {page && <Link to={page.to} className="mx-btn mx-btn-secondary">{page.open}</Link>}
+                    </>
+                  ) : (
+                    <>
+                      <span className="sh-price">{usd(t.priceUsd)}</span>
+                      <span className="sh-muted">one payment</span>
+                      {cartButton(t.id, t.priceUsd)}
+                      {page && <Link to={page.to} className="sh-link">See how it works</Link>}
+                    </>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      )}
       {tickets}
       <div className="sh-section-head loy-passes-head">
         <h3><CalendarDays size={18} aria-hidden="true" /> Events and classes</h3>
@@ -504,7 +545,7 @@ export default function Shop() {
         <div>
           <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Shop</span>
           <h2>Make MetaTrader X yours</h2>
-          <p>Redesign the app and grow faster with passes for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
+          <p>Redesign the app, grow faster, add pro trading tools like Market Replay, and get tickets for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
         </div>
         <div className="sh-hero-stat">
           <strong>{ownedCount}</strong>
@@ -542,6 +583,7 @@ export default function Shop() {
           boost={boost}
           multiplier={home.xpMultiplier}
           cartButton={cartButton}
+          tools={home.items.filter((i) => i.kind === "tool")}
           tickets={home.tickets ? <ClassTickets tickets={home.tickets} cart={cart} setCartIds={setCartIds} open={home.payments.open} /> : null}
         />
       ) : section === "personalization" ? (
