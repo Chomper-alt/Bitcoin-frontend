@@ -113,7 +113,7 @@ function DownloadCard({ isNativeApp }) {
       )}
 
       <p className="review-download-note">
-        Android: version 1.3, with family accounts and weekend class tickets. Have version 1.2? Install this one over it. Have
+        Android: version 1.4, with Market Replay and Advanced Analytics. Have version 1.2 or 1.3? Install this one over it. Have
         1.1 or older? Uninstall that first: it was signed with an older key. Your account and progress are kept; just sign in
         again if asked.
       </p>
