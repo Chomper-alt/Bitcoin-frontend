@@ -38,6 +38,8 @@ import Purchases from "./dashboard/Purchases";
 import VIP from "./dashboard/VipDashboard";
 import Referrals from "./dashboard/Referrals";
 import Settings from "./dashboard/Settings";
+import FamilyPage, { JoinFamily } from "./family/Family";
+import { afterAuthPath } from "./utils/afterLogin";
 
 import VerifyPhone from "./pages/VerifyPhone";
 
@@ -94,13 +96,17 @@ function App() {
         {/* AUTH ROUTES */}
         <Route
           path="/login"
-          element={!user ? <Login /> : <Navigate to="/home" replace />}
+          element={!user ? <Login /> : <Navigate to={afterAuthPath(user)} replace />}
         />
         <Route
           path="/register"
-          element={!user ? <Register /> : <Navigate to="/home" replace />}
+          element={!user ? <Register /> : <Navigate to={afterAuthPath(user)} replace />}
         />
         <Route path="/logout" element={<Logout />} />
+        {/* Family invite links work before logging in: the invite is shown after login or sign-up. */}
+        <Route element={<MainLayout />}>
+          <Route path="/family/join/:token" element={<JoinFamily />} />
+        </Route>
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
 
@@ -139,6 +145,7 @@ function App() {
           <Route path="theater/:slug" element={<ClassDetailPage />} />
           <Route path="purchases" element={<Purchases />} />
           <Route path="referrals" element={<Referrals />} />
+          <Route path="family" element={<FamilyPage />} />
           <Route path="settings" element={<Settings />} />
           {/* Trading is practice only: a free practice balance at real prices */}
           <Route path="trade" element={<PracticeTrade />} />

@@ -430,6 +430,7 @@ export function AdminMentorQueue() {
                     <strong>{a.applicant?.name || "Unknown"}</strong>
                     <span className="mt-muted mt-block">{a.applicant?.email}</span>
                     {a.hireMethod && <span className="mt-pill mt-block-pill">Added directly · {a.hireMethod}</span>}
+                    {a.business && <span className="mt-pill mt-block-pill">Business sign-up · key required</span>}
                   </td>
                   <td data-label="Applied" data-label="Applied">{fmtDate(a.submittedAt)}</td>
                   <td data-label="Experience" data-label="Experience">

@@ -754,12 +754,12 @@ export function HpdmStudent() {
 }
 
 // ---------- Mentor ----------
-export function HpdmTeachingList() {
+export function HpdmTeachingList({ title = "HPDM students" }) {
   const { loading, data } = useLoad("/api/mentorship/teaching/hpdm");
   if (loading || !data?.programs?.length) return null;
   return (
     <section className="mt-card mt-card-accent" aria-label="HPDM students">
-      <h3><Crown size={18} aria-hidden="true" /> HPDM students</h3>
+      <h3><Crown size={18} aria-hidden="true" /> {title}</h3>
       <ul className="mt-list">
         {data.programs.map((p) => (
           <li key={p.id}>

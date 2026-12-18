@@ -1,0 +1,135 @@
+/* Family pages: built on the mentorship styles (mt-*). */
+.fm-people {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fm-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, rgba(127, 127, 127, 0.25));
+  border-radius: 10px;
+}
+.fm-person-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.fm-person-name strong {
+  overflow-wrap: anywhere;
+}
+.fm-pending {
+  border-style: dashed;
+}
+.fm-invite-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.fm-invite-head h3 {
+  margin: 0 0 4px;
+}
+.fm-facts {
+  margin: 12px 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+.fm-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color, rgba(127, 127, 127, 0.35));
+  border-radius: 8px;
+}
+.fm-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 10px 0;
+  font-size: 1rem;
+  outline: none;
+}
+.fm-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 8px;
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+.fm-or::before,
+.fm-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border-color, rgba(127, 127, 127, 0.3));
+}
+.fm-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.fm-link input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, rgba(127, 127, 127, 0.35));
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+.fm-link .mt-hint {
+  flex-basis: 100%;
+}
+.fm-mentor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.fm-mentor > div {
+  flex: 1;
+}
+.fm-chat-btn {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fm-too-small {
+  opacity: 0.5;
+}
+.fm-danger h3 {
+  font-size: 1rem;
+}
+.fm-qa dt {
+  font-weight: 700;
+  margin-top: 14px;
+}
+.fm-qa dd {
+  margin: 4px 0 0;
+  opacity: 0.85;
+  line-height: 1.5;
+}
+.fm-join {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: 24px;
+}
+@media (max-width: 560px) {
+  .fm-person {
+    flex-wrap: wrap;
+  }
+}

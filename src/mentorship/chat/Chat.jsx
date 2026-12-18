@@ -196,7 +196,7 @@ function Conversation({ id, myLang, languages, onActivity }) {
         <SafetyNote compact />
         {!messages.length && (
           <p className="mc-start">
-            This is the start of your chat with {chat.other?.name}. {chat.me === "student" ? "Ask about your plan, your classes or anything you're studying." : "Say hello and agree how you'll work together."}
+            {chat.kind === "family" ? "This is the start of your family group chat. Everyone in the family and your mentor can read it." : `This is the start of your chat with ${chat.other?.name}.`} {chat.me === "student" ? "Ask about your plan, your classes or anything you're studying." : "Say hello and agree how you'll work together."}
           </p>
         )}
         {messages.map((m) => {
@@ -220,6 +220,7 @@ function Conversation({ id, myLang, languages, onActivity }) {
               ) : (
                 <div className={`mc-msg ${m.mine ? "mine" : ""}`}>
                   <div className="mc-bubble">
+                    {chat.kind === "family" && !m.mine && <strong className="mc-sender">{m.sender}</strong>}
                     <p lang={m.lang || undefined}>{tr?.shown ? tr.text : m.text}</p>
                     <time dateTime={m.at}>{timeOf(m.at)}</time>
                   </div>
@@ -252,7 +253,7 @@ function Conversation({ id, myLang, languages, onActivity }) {
               rows={1}
               value={text}
               maxLength={MAX}
-              placeholder={`Message ${chat.other?.name || ""}`}
+              placeholder={chat.kind === "family" ? "Message your family group" : `Message ${chat.other?.name || ""}`}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKey}
             />
@@ -263,7 +264,12 @@ function Conversation({ id, myLang, languages, onActivity }) {
           {text.length > MAX - 200 && <span className="mc-count">{MAX - text.length} characters left</span>}
         </form>
       ) : (
-        <p className="mc-closed-note"><Lock size={14} aria-hidden="true" /> This chat closed when the program ended. You can still read it.</p>
+        <p className="mc-closed-note">
+          <Lock size={14} aria-hidden="true" />{" "}
+          {chat.kind === "family" && ["planning", "proposed", "awaiting-payment", "active"].includes(chat.status)
+            ? "Family members can write here while the host's mentorship and family plan are paid. You can still read it."
+            : "This chat closed when the program ended. You can still read it."}
+        </p>
       )}
     </>
   );

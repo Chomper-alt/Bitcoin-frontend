@@ -47,6 +47,7 @@ const NAV_GROUPS = [
     items: [
       { name: "Profile", path: "/dashboard/profile", icon: UserRound },
       { name: "VIP", path: "/dashboard/vip", icon: Crown },
+      { name: "Family", path: "/dashboard/family", icon: Home },
       { name: "Referrals", path: "/dashboard/referrals", icon: UsersRound },
       { name: "Settings", path: "/dashboard/settings", icon: Settings },
     ],
@@ -79,6 +80,7 @@ const PAGE_TITLES = [
   ["/dashboard/purchases", "Purchases"],
   ["/dashboard/profile", "Profile"],
   ["/dashboard/vip", "VIP"],
+  ["/dashboard/family", "Family"],
   ["/dashboard/referrals", "Referrals"],
   ["/dashboard/settings", "Settings"],
 ];

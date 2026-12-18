@@ -109,6 +109,13 @@ function EligibilityCard({ eligibility }) {
           </div>
         </Requirement>
       </ul>
+      {eligibility.family && (
+        <p className={eligibility.family.eligible ? "mt-note" : "mt-muted"}>
+          {eligibility.family.eligible
+            ? `Your family qualifies: ${eligibility.family.people.filter((p) => p.eligible).map((p) => p.username).join(", ")} ${eligibility.family.people.filter((p) => p.eligible).length === 1 ? "meets" : "meet"} the requirements. Any one person in a family is enough.`
+            : "As a family, you qualify as soon as any one person in your family meets these requirements."}
+        </p>
+      )}
       {eligibility.adminBypass && (
         <p className="mt-note">You're an admin, so you can go ahead for testing without meeting the requirements.</p>
       )}
@@ -416,6 +423,9 @@ function Payment({ home, enrolment, onDone, renewal = false }) {
       ) : (
         <>
           <ReferralNote pct={home.referralDiscount || 0} />
+          {home.family?.discountPct > 0 && (
+            <p className="mt-hint">Premium family plan: {home.family.discountPct}% off mentorship plans while it's paid, added to your own referral discount.</p>
+          )}
           <div className="mt-plan-pick">
             {home.plans.map((p) => (
               <label key={p.id} className={planId === p.id ? "on" : ""}>
