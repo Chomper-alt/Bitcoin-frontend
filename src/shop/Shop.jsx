@@ -6,7 +6,7 @@
 // cash value, can't be resold and unlock nothing financial. Themes can be previewed for free.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
-import { CalendarDays, Check, Eye, Info, Lock, Mic, Palette, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, X, Zap } from "lucide-react";
+import { CalendarDays, Check, Eye, FileText, Info, Lock, Mic, Minus, Palette, Plus, Presentation, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, Video, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -21,10 +21,24 @@ import "./shop.css";
 const errText = (err, fallback) => err?.response?.data?.message || fallback;
 const fmtDate = (d) => new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
+// Weekend class tickets go in the cart as one line per kind: "ticket:<kind>:<how many>".
+const TICKET_RE = /^ticket:([a-z]+):(\d{1,2})$/;
+const ticketLine = (id, types) => {
+  const m = TICKET_RE.exec(id);
+  const t = m && types.find((x) => x.tier === m[1]);
+  const qty = m ? Number(m[2]) : 0;
+  if (!t || qty < 1 || qty > 10) return null;
+  return { id, kind: "ticket", tier: t.tier, qty, priceUsd: qty * t.priceUsd, owned: false, name: `${qty} × ${t.tier === "video" ? "video" : "text"} class ticket${qty === 1 ? "" : "s"}` };
+};
+
 /** Every buyable thing as { id, name, priceUsd, owned, kind }, for the cart and checkout. */
-function useShopItems(home, events) {
+function useShopItems(home, events, ticketIds) {
   return useMemo(() => {
     const out = [];
+    for (const id of new Set(ticketIds)) {
+      const line = ticketLine(id, home?.tickets?.types || []);
+      if (line) out.push(line);
+    }
     for (const i of home?.items || []) {
       out.push({ id: i.id, kind: i.kind, priceUsd: i.priceUsd, owned: i.owned, name: i.kind === "theme" ? `${SHOP_THEMES[i.theme]?.label || i.label} theme` : i.label });
     }
@@ -32,7 +46,64 @@ function useShopItems(home, events) {
       for (const t of e.tiers || []) out.push({ id: t.item, kind: "pass", priceUsd: t.priceUsd, owned: t.owned, name: `${e.title}: ${t.label}`, buyable: t.available });
     }
     return out;
-  }, [home, events]);
+  }, [home, events, ticketIds]);
+}
+
+/** Weekend class tickets: bought any time, kept, and used one at a time when joining a class. */
+function ClassTickets({ tickets, cart, setCartIds, open }) {
+  const [qty, setQty] = useState({ video: 1, text: 1 });
+  const inCart = (tier) => cart.find((id) => id.startsWith(`ticket:${tier}:`));
+  const add = (tier) => setCartIds([...cart.filter((id) => !id.startsWith(`ticket:${tier}:`)), `ticket:${tier}:${qty[tier] || 1}`]);
+  const remove = (tier) => setCartIds(cart.filter((id) => !id.startsWith(`ticket:${tier}:`)));
+  return (
+    <section className="sh-tickets" aria-labelledby="sh-tickets-title">
+      <div className="sh-section-head">
+        <h3 id="sh-tickets-title"><Ticket size={18} aria-hidden="true" /> Weekend class tickets</h3>
+        <span className="sh-muted">Buy now, keep them, and use one when you join a class.</span>
+      </div>
+      <div className="sh-ticket-grid">
+        {tickets.types.map((t) => {
+          const have = tickets.balance?.[t.tier]?.left || 0;
+          const line = inCart(t.tier);
+          const n = qty[t.tier] || 1;
+          return (
+            <article key={t.tier} className="sh-ticket">
+              <span className="sh-ticket-icon">{t.tier === "video" ? <Video size={22} aria-hidden="true" /> : <FileText size={22} aria-hidden="true" />}</span>
+              <div className="sh-ticket-body">
+                <strong>{t.tier === "video" ? "Video ticket" : "Text ticket"}</strong>
+                <span className="sh-muted">{t.tier === "video" ? "Join a class live and keep its recording and notes." : "The notes for one class."}</span>
+                <span className="sh-ticket-have">You have {have}</span>
+              </div>
+              <div className="sh-ticket-buy">
+                <span className="sh-price">{usd(t.priceUsd)}</span>
+                {!open ? (
+                  <span className="sh-soon"><Lock size={14} aria-hidden="true" /> Opens soon</span>
+                ) : line ? (
+                  <>
+                    <span className="sh-owned"><Check size={14} aria-hidden="true" /> {line.split(":")[2]} in cart</span>
+                    <button type="button" className="sh-link" onClick={() => remove(t.tier)}>Remove</button>
+                  </>
+                ) : (
+                  <>
+                    <div className="sh-qty" role="group" aria-label={`How many ${t.tier} tickets`}>
+                      <button type="button" onClick={() => setQty({ ...qty, [t.tier]: Math.max(1, n - 1) })} disabled={n <= 1} aria-label="One fewer"><Minus size={14} aria-hidden="true" /></button>
+                      <span aria-live="polite">{n}</span>
+                      <button type="button" onClick={() => setQty({ ...qty, [t.tier]: Math.min(tickets.maxPerOrder || 10, n + 1) })} disabled={n >= (tickets.maxPerOrder || 10)} aria-label="One more"><Plus size={14} aria-hidden="true" /></button>
+                    </div>
+                    <button type="button" className="mx-btn mx-btn-primary sh-buy" onClick={() => add(t.tier)}>Add · {usd(n * t.priceUsd)}</button>
+                  </>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p className="sh-muted sh-ticket-how">
+        When a class opens (15 minutes before it starts), press <strong>Join class</strong> on its page in the <Link to="/dashboard/theater">Lecture Theater</Link>: it uses one ticket.
+        Tickets don't expire, and one used on a class that's cancelled comes back. Free with an active mentorship plan.
+      </p>
+    </section>
+  );
 }
 
 /** A small working copy of the app, drawn in the theme's own colours. */
@@ -217,11 +288,11 @@ function Personalization({ themes, current, preview, startPreview, stopPreview, 
 
 const PASS_CARDS = [
   { to: "/dashboard/events", icon: CalendarDays, title: "Event pass", price: "$200", text: "Join a live event: the stream, the podcast, the recording and the notes." },
-  { to: "/dashboard/theater", icon: Presentation, title: "Weekend class passes", price: "$100 / $150", text: "Text pass ($100): the class notes. Video pass ($150): join the class live and watch the recording, notes included. Free with an active mentorship plan." },
+  { to: "/dashboard/theater", icon: Presentation, title: "Weekend classes", price: "Tickets above", text: "See the upcoming classes in the Lecture Theater and join with a ticket when one opens." },
   { to: "/dashboard/events", icon: Mic, title: "Crypto seminar passes", price: "From $100", text: "The quarterly seminar: text, podcast, live stream or a seat at the venue, and travel packs with flights and hotel." },
 ];
 
-function Loyalty({ boost, multiplier, cartButton }) {
+function Loyalty({ boost, multiplier, cartButton, tickets }) {
   return (
     <section aria-labelledby="sh-loyalty-title">
       <div className="sh-section-head">
@@ -255,9 +326,10 @@ function Loyalty({ boost, multiplier, cartButton }) {
           )}
         </div>
       </section>
+      {tickets}
       <div className="sh-section-head loy-passes-head">
-        <h3><Ticket size={18} aria-hidden="true" /> Passes</h3>
-        <span className="sh-muted">Pick the event or class first; the pass is for that one.</span>
+        <h3><CalendarDays size={18} aria-hidden="true" /> Events and classes</h3>
+        <span className="sh-muted">Event passes are for one event: pick it first.</span>
       </div>
       <div className="loy-passes">
         {PASS_CARDS.map((p) => (
@@ -336,7 +408,8 @@ export default function Shop() {
     load();
   }, [load]);
 
-  const all = useShopItems(home, events);
+  const ticketIds = useMemo(() => [...cart, ...(home?.invoice?.items || [])].filter((id) => TICKET_RE.test(id)), [cart, home]);
+  const all = useShopItems(home, events, ticketIds);
   // Event pages send members here to pay ("Go to checkout").
   useEffect(() => {
     if (location.state?.checkout && home && loadCart().length) setCheckout(true);
@@ -346,7 +419,8 @@ export default function Shop() {
     if (!home) return;
     setCart((c) => {
       const next = c.filter((id) => all.some((i) => i.id === id && !i.owned && i.buyable !== false));
-      if (next.length !== c.length) saveCart(next);
+      if (next.length === c.length) return c; // unchanged: keep the same array so this doesn't loop
+      saveCart(next);
       return next;
     });
   }, [home, all]);
@@ -464,7 +538,12 @@ export default function Shop() {
       )}
 
       {section === "loyalty" ? (
-        <Loyalty boost={boost} multiplier={home.xpMultiplier} cartButton={cartButton} />
+        <Loyalty
+          boost={boost}
+          multiplier={home.xpMultiplier}
+          cartButton={cartButton}
+          tickets={home.tickets ? <ClassTickets tickets={home.tickets} cart={cart} setCartIds={setCartIds} open={home.payments.open} /> : null}
+        />
       ) : section === "personalization" ? (
         <Personalization themes={themes} current={current} preview={preview} startPreview={startPreview} stopPreview={stopPreview} chooseTheme={chooseTheme} saving={saving} cartButton={cartButton} themeError={themeError} />
       ) : (
