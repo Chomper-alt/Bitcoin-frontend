@@ -291,3 +291,8 @@
     padding: 12px;
   }
 }
+
+/* The app gives every table a 600px minimum (620px on phones); these fit their card instead. */
+.rp .pt-table {
+  min-width: 0;
+}

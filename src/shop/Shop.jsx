@@ -6,7 +6,7 @@
 // cash value, can't be resold and unlock nothing financial. Themes can be previewed for free.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
-import { CalendarDays, Check, Eye, FileText, Info, LineChart, Lock, Mic, Minus, Palette, Plus, Presentation, Rewind, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, Video, X, Zap } from "lucide-react";
+import { CalendarDays, ChartColumn, Check, Eye, FileText, Info, LineChart, Lock, Mic, Minus, Palette, Plus, Presentation, Rewind, Sparkles, Store, ShoppingCart, Ticket, Trash2, TrendingUp, Video, X, Zap } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useUser } from "../contexts/UserContext";
@@ -293,7 +293,10 @@ const PASS_CARDS = [
 ];
 
 // Practice tools sold in the shop, with where each one opens.
-const TOOL_PAGES = { "tool-replay": { to: "/dashboard/trade/replay", open: "Open Market Replay", icon: Rewind } };
+const TOOL_PAGES = {
+  "tool-replay": { to: "/dashboard/trade/replay", open: "Open Market Replay", icon: Rewind, note: "Results in a replay are for your own learning: they don't count towards practice stats, mentorship or XP, and past prices don't predict future ones." },
+  "tool-analytics": { to: "/dashboard/trade/analytics", open: "Open Analytics", icon: ChartColumn, note: "It looks back at your practice trades only: it gives no trading signals, and past results don't predict future ones." },
+};
 
 function Loyalty({ boost, multiplier, cartButton, tickets, tools = [] }) {
   return (
@@ -345,7 +348,7 @@ function Loyalty({ boost, multiplier, cartButton, tickets, tools = [] }) {
                   <span className="sh-eyebrow"><Sparkles size={14} aria-hidden="true" /> Tool</span>
                   <h3 id={`sh-tool-${t.id}`}>{t.label}</h3>
                   <p>{t.description}</p>
-                  <p className="sh-muted">Results in a replay are for your own learning: they don't count towards practice stats, mentorship or XP, and past prices don't predict future ones.</p>
+                  {page?.note && <p className="sh-muted">{page.note}</p>}
                 </div>
                 <div className="sh-boost-side">
                   {t.owned ? (
@@ -545,7 +548,7 @@ export default function Shop() {
         <div>
           <span className="sh-eyebrow"><Store size={14} aria-hidden="true" /> Shop</span>
           <h2>Make MetaTrader X yours</h2>
-          <p>Redesign the app, grow faster, add pro trading tools like Market Replay, and get tickets for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
+          <p>Redesign the app, grow faster, add pro trading tools like Market Replay and Advanced Analytics, and get tickets for events and weekend classes. Add anything to your cart and pay once in Bitcoin.</p>
         </div>
         <div className="sh-hero-stat">
           <strong>{ownedCount}</strong>

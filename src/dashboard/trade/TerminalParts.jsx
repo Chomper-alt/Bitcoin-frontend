@@ -1,9 +1,10 @@
 // src/dashboard/trade/TerminalParts.jsx
 // Pieces shared by the spot and futures practice terminals.
-import React, { useState } from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { errText, money, num, signed, when } from "./terminalUtils";
+import "./analytics.css";
 
 /** The Spot / Futures switch in the terminal's top bar. */
 export function MarketSwitch({ market, onChange }) {
@@ -65,8 +66,50 @@ export function TrailTag({ of: t }) {
   return <span className="pt-trail" title="The stop follows the price and only tightens">Trailing {+(t.trailPct * 100).toFixed(2)}%</span>;
 }
 
-/** A trade's journal: why it was taken and, once closed, what happened. Saved to `url`. */
-export function JournalDialog({ trade, url, onClose, onSaved }) {
+/** Choose setup tags: the member's own and suggested ones, or a new one. */
+export function TagPicker({ tags, known, max, onChange }) {
+  const [draft, setDraft] = useState("");
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const has = (t) => tags.some((x) => same(x, t));
+  const toggle = (t) => onChange(has(t) ? tags.filter((x) => !same(x, t)) : [...tags, t]);
+  const add = () => {
+    const t = draft.replace(/\s+/g, " ").trim();
+    if (t && !has(t) && tags.length < max) onChange([...tags, known.find((k) => same(k, t)) || t]);
+    setDraft("");
+  };
+  const shown = [...known, ...tags.filter((t) => !known.some((k) => same(k, t)))];
+  const full = tags.length >= max;
+  return (
+    <fieldset className="pt-tags">
+      <legend>Setup tags (up to {max})</legend>
+      <div className="pt-tag-list">
+        {shown.map((t) => (
+          <button key={t} type="button" aria-pressed={has(t)} className={has(t) ? "on" : ""} disabled={full && !has(t)} onClick={() => toggle(t)}>{has(t) && <Check size={12} aria-hidden="true" />} {t}</button>
+        ))}
+      </div>
+      <div className="pt-tag-add">
+        <input value={draft} maxLength={24} placeholder="Your own tag" aria-label="Your own tag" disabled={full} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+        <button type="button" className="pt-btn" onClick={add} disabled={full || !draft.trim()}>Add</button>
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * A trade's journal: why it was taken and, once closed, what happened. Saved to `url`. Members
+ * with Advanced Analytics can also tag the setup (`market`: "spot" or "futures").
+ */
+export function JournalDialog({ trade, url, market, onClose, onSaved }) {
+  const [tagging, setTagging] = useState(null); // { tags: known, max } with Advanced Analytics
+  const [tags, setTags] = useState(trade.tags || []);
+  useEffect(() => {
+    if (!market) return undefined;
+    let live = true;
+    api.get("/api/analytics/tags").then((r) => live && r.data?.owned && setTagging(r.data)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [market]);
   const [note, setNote] = useState(trade.note || "");
   const [review, setReview] = useState(trade.review || "");
   const [busy, setBusy] = useState(false);
@@ -77,6 +120,7 @@ export function JournalDialog({ trade, url, onClose, onSaved }) {
     setError("");
     try {
       await api.put(url, { note, review });
+      if (tagging && tags.join("|") !== (trade.tags || []).join("|")) await api.put(`/api/analytics/trades/${market}/${trade._id}/tags`, { tags });
       onSaved();
     } catch (err) {
       setError(errText(err, "Couldn't save."));
@@ -94,6 +138,7 @@ export function JournalDialog({ trade, url, onClose, onSaved }) {
         {trade.status === "closed" && (
           <label className="pt-field"><span>What happened, and what I learned</span><textarea rows={3} maxLength={1000} value={review} onChange={(e) => setReview(e.target.value)} /></label>
         )}
+        {tagging && <TagPicker tags={tags} known={tagging.tags} max={tagging.max} onChange={setTags} />}
         {error && <p className="pt-error" role="alert">{error}</p>}
         <button type="submit" className="pt-btn primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
       </form>
