@@ -3,7 +3,7 @@
 // student's outline), live sessions, and the plan builder that fits a student's free times.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, CalendarDays, Check, ClipboardList, LayoutDashboard, Plus, Radio, Trash2, UsersRound, X } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarDays, Check, ClipboardList, Home, LayoutDashboard, Plus, Radio, Trash2, User, UsersRound, X } from "lucide-react";
 import api from "../utils/axiosInstance";
 import AppLoader from "../components/AppLoader";
 import { useCatalog } from "../learn/books";
@@ -17,6 +17,30 @@ import "./mentorship.css";
 const NEEDS_YOU = ["requested", "planning"];
 const OPEN = ["requested", "planning", "proposed", "awaiting-payment", "active"];
 const LENGTHS = [30, 45, 60, 90, 120, 180, 240];
+// A family shares one place; mentors see it under its host's name.
+const whoOf = (e) => (e.group === "family" ? `${e.student?.name}'s family` : e.student?.name);
+
+function StudentTable({ list, family = false }) {
+  return (
+    <div className="mt-table-wrap">
+      <table className="mt-table mt-queue">
+        <thead><tr><th>{family ? "Family" : "Student"}</th>{family && <th>Members</th>}<th>Status</th><th>Plan</th><th>Ends</th><th /></tr></thead>
+        <tbody>
+          {list.map((e) => (
+            <tr key={e.id}>
+              <td>{whoOf(e)}</td>
+              {family && <td>{[e.student?.name, ...(e.familyMembers || []).map((m) => m.name)].join(", ")}</td>}
+              <td><StatusPill status={e.status} active={e.active} /></td>
+              <td>{e.planLabel}</td>
+              <td>{e.endsAt ? fmtDate(e.endsAt) : "–"}</td>
+              <td><Link to={`${PANEL.teaching}/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function useTeaching() {
   const [state, setState] = useState({ loading: true, error: "", data: null, forbidden: false });
@@ -88,7 +112,7 @@ function AllSessions({ enrolments, kind, empty }) {
         .flatMap((e) =>
           upcomingSessions(e.plan.sessions.filter((s) => !kind || s.kind === kind), e.availability.timezone, { days: 14 }).map((s) => ({
             ...s,
-            student: e.student?.name,
+            student: whoOf(e),
             id: e.id,
           }))
         )
@@ -171,7 +195,7 @@ export function TeachingPanel() {
               <ul className="mt-list">
                 {needs.map((e) => (
                   <li key={e.id}>
-                    <Link to={`${PANEL.teaching}/${e.id}`}>{e.student.name}</Link>
+                    <Link to={`${PANEL.teaching}/${e.id}`}>{whoOf(e)}</Link>
                     <span className="mt-muted">{e.status === "requested" ? "New request" : e.changeRequest ? "Asked for plan changes" : "Needs a plan"} · {e.planLabel}</span>
                   </li>
                 ))}
@@ -188,29 +212,26 @@ export function TeachingPanel() {
       )}
 
       {tab === "students" && (
-        <section className="mt-card">
-          <h3><UsersRound size={18} aria-hidden="true" /> Your students</h3>
-          {list.length ? (
-            <div className="mt-table-wrap">
-              <table className="mt-table mt-queue">
-                <thead><tr><th>Student</th><th>Status</th><th>Plan</th><th>Ends</th><th /></tr></thead>
-                <tbody>
-                  {list.map((e) => (
-                    <tr key={e.id}>
-                      <td>{e.student?.name}</td>
-                      <td><StatusPill status={e.status} active={e.active} /></td>
-                      <td>{e.planLabel}</td>
-                      <td>{e.endsAt ? fmtDate(e.endsAt) : "–"}</td>
-                      <td><Link to={`${PANEL.teaching}/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="mt-empty">No students yet. Students who meet the requirements can choose you from the mentor list.</p>
-          )}
-        </section>
+        <>
+          <section className="mt-card">
+            <h3><User size={18} aria-hidden="true" /> Single students</h3>
+            {list.some((e) => e.group !== "family") ? (
+              <StudentTable list={list.filter((e) => e.group !== "family")} />
+            ) : (
+              <p className="mt-empty">No single students yet. Students who meet the requirements can choose you from the mentor list.</p>
+            )}
+          </section>
+          <section className="mt-card">
+            <h3><Home size={18} aria-hidden="true" /> Family students</h3>
+            <p className="mt-muted">Each family takes one student place. You teach every member together, with one plan and a family group chat.</p>
+            {list.some((e) => e.group === "family") ? (
+              <StudentTable list={list.filter((e) => e.group === "family")} family />
+            ) : (
+              <p className="mt-empty">No families yet.</p>
+            )}
+          </section>
+          <HpdmTeachingList title="High profile students" />
+        </>
       )}
 
       {tab === "courses" && (
@@ -219,7 +240,7 @@ export function TeachingPanel() {
             active.map((e) => (
               <section key={e.id} className="mt-card">
                 <div className="mt-card-head">
-                  <h3><ClipboardList size={18} aria-hidden="true" /> {e.student.name}</h3>
+                  <h3><ClipboardList size={18} aria-hidden="true" /> {whoOf(e)}</h3>
                   <Link to={`${PANEL.teaching}/${e.id}`} className="mx-btn mx-btn-secondary mt-btn-sm">Open</Link>
                 </div>
                 <OutlineList outline={e.plan.outline} books={books} />
@@ -406,14 +427,14 @@ export function TeachingStudent() {
   if (state.loading) return <AppLoader label="Loading student..." compact />;
   if (state.error) return <div className="mt-page">{back}<p className="mt-error" role="alert">{state.error}</p></div>;
 
-  const { enrolment: e, practice, books: reading } = state.data;
+  const { enrolment: e, practice, books: reading, familyMembers = [] } = state.data;
   const tz = e.availability.timezone;
   return (
     <div className="mt-page">
       {back}
       <header className="mt-head">
         <span className="mx-eyebrow">Student</span>
-        <h2>{e.student.name}</h2>
+        <h2>{whoOf(e)}</h2>
         <p><StatusPill status={e.status} active={e.active} /> · {e.planLabel}{e.endsAt ? ` · until ${fmtDate(e.endsAt)}` : ""}</p>
       </header>
 
@@ -423,6 +444,32 @@ export function TeachingStudent() {
         <div className="mt-stat"><small>Last practice trade</small><b>{practice.lastTradeAt ? fmtDate(practice.lastTradeAt) : "–"}</b></div>
         <div className="mt-stat"><small>Tracks 1–{reading.tracks} books</small><b>{reading.finished} / {reading.required}</b></div>
       </div>
+
+      {e.group === "family" && (
+        <section className="mt-card">
+          <h3><Home size={18} aria-hidden="true" /> Family members</h3>
+          <p className="mt-muted">{e.student.name} hosts and pays for this family. The figures above are the host's; each member's are below. Open a member's journal to see their practice trades.</p>
+          {familyMembers.length ? (
+            <div className="mt-table-wrap">
+              <table className="mt-table">
+                <thead><tr><th>Member</th><th>Practice trades</th><th>Win rate</th><th>Joined</th></tr></thead>
+                <tbody>
+                  {familyMembers.map((m) => (
+                    <tr key={m.id}>
+                      <td>{m.name} <span className="mt-muted">@{m.username}</span></td>
+                      <td>{m.practice?.trades ?? 0}</td>
+                      <td>{pct(m.practice?.winRate, 0)}</td>
+                      <td>{fmtDate(m.joinedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="mt-empty">No one has joined the family yet.</p>
+          )}
+        </section>
+      )}
 
       {e.studentNote && (
         <section className="mt-card">
@@ -474,6 +521,12 @@ export function TeachingStudent() {
       )}
       {!OPEN.includes(e.status) && e.status !== "ended" && <p className="mt-muted">This request is {e.status}.</p>}
       {e.student?.id && e.status !== "requested" && <StudentJournal studentId={e.student.id} />}
+      {e.status !== "requested" && familyMembers.map((m) => (
+        <section key={m.id} aria-label={`${m.name}'s journal`}>
+          <h3 className="mt-subhead">{m.name}'s journal</h3>
+          <StudentJournal studentId={m.id} />
+        </section>
+      ))}
     </div>
   );
 }

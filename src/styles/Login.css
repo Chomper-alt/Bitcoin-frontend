@@ -157,3 +157,4 @@
   opacity: 0.5;
   cursor: default;
 }
+.login-note { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.85; line-height: 1.4; }

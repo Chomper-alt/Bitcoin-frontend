@@ -3,9 +3,32 @@ import React, { useState, useEffect } from "react";
 import api from "../utils/axiosInstance.js";
 import { useUser } from "../contexts/UserContext";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Briefcase, Eye, EyeOff, Home, User } from "lucide-react";
 import CountrySelect from "../components/CountrySelect";
+import { afterAuthPath, pendingInvite } from "../utils/afterLogin";
 import "../styles/Register.css";
+
+// The three kinds of account. Members joining someone's family register a personal account.
+const ACCOUNT_TYPES = [
+  {
+    id: "personal",
+    icon: User,
+    title: "Personal",
+    text: "Learn on your own: the Academy, practice trading and, when you're ready, a mentor.",
+  },
+  {
+    id: "family",
+    icon: Home,
+    title: "Family",
+    text: "Host a family of 3 to 5 people who learn together with one mentor. You invite them and pay a monthly family plan.",
+  },
+  {
+    id: "business",
+    icon: Briefcase,
+    title: "Business (mentors)",
+    text: "Apply to teach as a mentor. You'll need a read-only API key from your exchange so we can check your trading record. No fee.",
+  },
+];
 
 const Register = () => {
   const { setUser } = useUser();
@@ -26,6 +49,12 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const invite = pendingInvite();
+  const [accountType, setAccountType] = useState(() => {
+    const t = new URLSearchParams(location.search).get("type");
+    if (invite) return "personal";
+    return ACCOUNT_TYPES.some((a) => a.id === t) ? t : "";
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -63,6 +92,7 @@ const Register = () => {
         email: email.trim().toLowerCase(),
         password,
         referredBy: referredBy?.trim() ? referredBy.trim() : null,
+        accountType: accountType || "personal",
       };
 
       const res = await api.post("/api/auth/register", formData);
@@ -87,7 +117,7 @@ const Register = () => {
       }
 
       setUser({ ...fullUser, token });
-      navigate("/home");
+      navigate(afterAuthPath(fullUser));
     } catch (err) {
       console.error("❌ Register Error:", err);
       setError(err?.response?.data?.message || err?.message || "Registration failed");
@@ -96,10 +126,52 @@ const Register = () => {
     }
   };
 
+  if (!accountType) {
+    return (
+      <div className="register-container">
+        <div className="register-form register-types">
+          <h2>Create Account</h2>
+          <p className="register-lead">What kind of account do you need?</p>
+          {ACCOUNT_TYPES.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button key={t.id} type="button" className="register-type" onClick={() => setAccountType(t.id)}>
+                <Icon size={22} aria-hidden="true" />
+                <span>
+                  <strong>{t.title}</strong>
+                  <small>{t.text}</small>
+                </span>
+              </button>
+            );
+          })}
+          <p className="register-note">Joining someone's family? Choose Personal, or open the invite link they sent you.</p>
+          <p className="cta-text">
+            Already have an account?{" "}
+            <a href="/login" className="cta-link">
+              Login
+            </a>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const chosen = ACCOUNT_TYPES.find((a) => a.id === accountType);
   return (
     <div className="register-container">
       <form className="register-form" onSubmit={handleSubmit} autoComplete="on">
         <h2>Create Account</h2>
+        <p className="register-chosen">
+          {chosen.title} account
+          {!invite && (
+            <button type="button" className="register-change" onClick={() => setAccountType("")} disabled={loading}>
+              Change
+            </button>
+          )}
+        </p>
+        {invite && <p className="register-note">After you register you'll see the family invite and can accept or decline it.</p>}
+        {accountType === "business" && <p className="register-note">After registering you'll fill in the mentor application and connect a read-only exchange key.</p>}
+        {accountType === "family" && <p className="register-note">After registering you'll choose a family plan and invite the people you learn with.</p>}
 
         {error && <p className="error">{error}</p>}
 

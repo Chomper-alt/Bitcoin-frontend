@@ -591,6 +591,11 @@ export function MentorApply() {
           The owners read every application and interview the candidates they shortlist. After you apply, you can connect a
           read-only exchange account so they can see your real trading results.
         </p>
+        {me.keyRequired && (
+          <p className="mt-note">
+            You signed up with a business account, so connecting a read-only exchange API key is required before you can be appointed. There's no fee to apply or to mentor.
+          </p>
+        )}
       </header>
 
       <form className="mt-card mt-form" onSubmit={submit}>

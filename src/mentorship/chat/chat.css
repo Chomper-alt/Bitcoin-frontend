@@ -677,3 +677,4 @@
   align-items: center;
   margin: 0;
 }
+.mc-sender { display: block; font-size: 0.75rem; font-weight: 700; opacity: 0.8; margin-bottom: 2px; }

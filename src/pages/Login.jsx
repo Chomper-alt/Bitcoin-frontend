@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useUser } from "../contexts/UserContext";
 import api from "../utils/axiosInstance.js";
+import { afterAuthPath, pendingInvite } from "../utils/afterLogin";
 import "../styles/Login.css";
 
 const vipNames = [
@@ -88,9 +89,7 @@ const Login = () => {
       // 4) SAVE USER
       setUser(finalUser);
 
-      console.log("FULL USER:", finalUser);
-
-      navigate("/home");
+      navigate(afterAuthPath(finalUser));
     } catch (err) {
       console.error("Login failed:", err);
       setError(
@@ -107,6 +106,8 @@ const Login = () => {
     <div className="form-container">
       <form onSubmit={handleSubmit} className="form-card">
         <h2>Login</h2>
+        <p className="login-note">Personal, business and family accounts all log in here. Family members log in with their own account.</p>
+        {pendingInvite() && <p className="login-note">Log in to see your family invite.</p>}
 
         {error && <p className="error">{error}</p>}
 
