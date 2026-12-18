@@ -31,6 +31,7 @@ import MentorshipChat from "./mentorship/chat/Chat";
 import { AdminChatFlags, AdminChatView } from "./mentorship/chat/AdminChat";
 import Profile from "./dashboard/UserProfile";
 import PracticeTrade from "./dashboard/trade/PracticeTrade";
+import ReplayPage from "./dashboard/trade/ReplayPage";
 import Shop from "./shop/Shop";
 import AdminEvents from "./admin/AdminEvents";
 import { ClassDetailPage, EventDetailPage, EventsPage, TheaterPage } from "./events/Events";
@@ -149,6 +150,7 @@ function App() {
           <Route path="settings" element={<Settings />} />
           {/* Trading is practice only: a free practice balance at real prices */}
           <Route path="trade" element={<PracticeTrade />} />
+          <Route path="trade/replay" element={<ReplayPage />} />
           {/* Old links: the wallet became the shop; live trading, copy trading and signals are gone */}
           <Route path="wallet" element={<Navigate to="/dashboard/shop" replace />} />
           <Route path="transactions" element={<Navigate to="/dashboard/purchases" replace />} />

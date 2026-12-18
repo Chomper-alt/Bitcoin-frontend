@@ -1,0 +1,293 @@
+/* Market Replay (ReplayPage.jsx). Uses the practice terminal's classes (PracticeTerminal.css)
+   for the bar, ticket and tables; these are the replay's own parts. Theme variables only. */
+.rp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  color: var(--text-primary);
+}
+.rp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  width: fit-content;
+}
+.rp-hero {
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--card-bg)), var(--card-bg));
+}
+.rp-hero h2 {
+  margin: 6px 0 8px;
+}
+.rp-hero p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 720px;
+}
+.rp-hero.compact {
+  padding: 18px 22px;
+}
+.rp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rp-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.rp-price {
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+.rp-card {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+.rp-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+.rp-list {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.rp-famous {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.rp-famous li,
+.rp-famous button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+.rp-famous:not(.pick) li,
+.rp-famous button {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.rp-famous button {
+  width: 100%;
+  cursor: pointer;
+}
+.rp-famous button.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.rp-famous small {
+  color: var(--accent);
+  font-weight: 700;
+}
+.rp-famous span {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.rp-famous.pick {
+  grid-template-columns: 1fr;
+  max-height: 520px;
+  overflow: auto;
+}
+.rp-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.rp-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rp-surprise {
+  align-self: flex-start;
+}
+.rp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.rp-check.small {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.rp-note-cell {
+  max-width: 260px;
+  white-space: normal;
+  color: var(--text-secondary);
+}
+
+/* The replay terminal */
+.rp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.rp-when {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.rp-when small {
+  color: var(--text-secondary);
+}
+.rp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+.rp-play {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.rp-play.on {
+  background: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
+}
+.rp-play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rp-speed {
+  width: auto;
+}
+.rp-progress {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+.rp-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.rp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+.rp-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.rp-speed-note {
+  margin: -6px 2px 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.rp-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rp-log li {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+.rp-log li.take-profit,
+.rp-log li.fill {
+  border-color: color-mix(in srgb, var(--success) 50%, transparent);
+}
+.rp-log li.stop-loss,
+.rp-log li.trailing-stop,
+.rp-log li.liquidation {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+.rp-side button.on.long {
+  background: var(--success);
+  color: #fff;
+}
+.rp-side button.on.short {
+  background: var(--danger);
+  color: #fff;
+}
+.rp-done {
+  max-width: 520px;
+}
+.rp-reveal {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.rp-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.rp-result strong {
+  font-size: 1.4rem;
+}
+.rp-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 800px) {
+  .rp-setup-grid {
+    grid-template-columns: 1fr;
+  }
+  .rp {
+    padding: 12px;
+  }
+}

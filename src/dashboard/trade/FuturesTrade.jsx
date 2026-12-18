@@ -5,7 +5,7 @@
 // fill. A separate practice balance from spot. Practice money: it isn't money.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, BookOpen, Calculator, LogOut, NotebookPen, RotateCcw, Target, X } from "lucide-react";
+import { AlertTriangle, BookOpen, Calculator, LogOut, NotebookPen, Rewind, RotateCcw, Target, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
 import { errText, feesOf, fundingOf, money, num, priceFmt, qtyFmt, signed, sizeLabel, useQuotes, when } from "./terminalUtils";
@@ -311,6 +311,7 @@ export default function FuturesTrade({ switcher }) {
               </select>
             </label>
           )}
+          <button type="button" className="pt-icon" onClick={() => navigate("/dashboard/trade/replay")} aria-label="Market Replay: trade a past day"><Rewind size={16} aria-hidden="true" /><span>Replay</span></button>
           <button type="button" className="pt-icon" onClick={() => navigate("/dashboard/overview")} aria-label="Exit practice trading"><LogOut size={16} aria-hidden="true" /><span>Exit</span></button>
         </div>
       </header>
