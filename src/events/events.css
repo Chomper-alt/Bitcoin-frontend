@@ -565,6 +565,10 @@
 }
 
 @media (max-width: 900px) {
+  /* On phones the class's Join box comes first, above the description. */
+  .ev-detail-side:has(.ev-joinbox) {
+    order: -1;
+  }
   .ev-detail-grid {
     grid-template-columns: 1fr;
   }
@@ -597,4 +601,40 @@
     right: 10px;
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Joining a class with a ticket */
+.ev-tag.live {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.ev-joinbox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ev-joinbox > p {
+  margin: 0;
+}
+.ev-joinbox .ev-tag {
+  align-self: flex-start;
+}
+.ev-join {
+  font-weight: 700;
+}
+.ev-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent, #2f8cff);
+}
+.ev-confirm p {
+  margin: 0;
+}
+.ev-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

@@ -75,6 +75,8 @@ function EventCard({ e, base }) {
       <span className="ev-card-side">
         {e.status === "cancelled" ? (
           <span className="ev-tag cancelled">Cancelled</span>
+        ) : e.join?.open && !e.join.joined && !e.join.free ? (
+          <span className="ev-tag live"><Radio size={13} aria-hidden="true" /> Open now · Join</span>
         ) : e.access.via ? (
           <span className="ev-tag good"><Check size={13} aria-hidden="true" /> {e.access.via === "mentorship" ? "Included" : "You're in"}</span>
         ) : e.tiers.length ? (
@@ -122,7 +124,12 @@ function ListPage({ kind }) {
           <span>
             {data.mentorship
               ? "Your mentorship plan includes every weekend class, live and on video."
-              : <>Each class needs a pass: the <strong>text pass ($100)</strong> for the class notes, or the <strong>video pass ($150)</strong> to join live and watch the recording, notes included. Members with an active <Link to="/dashboard/mentorship">mentorship plan</Link> join every class free.</>}
+              : <>
+                  Classes use tickets. Buy them in the <Link to="/dashboard/shop/loyalty">shop</Link> any time and keep them: a <strong>video ticket ($150)</strong> joins live and
+                  keeps the recording and notes; a <strong>text ticket ($100)</strong> gives the notes. Pressing Join on a class uses one ticket.
+                  {data.tickets && <> You have <strong>{data.tickets.video || 0} video</strong> and <strong>{data.tickets.text || 0} text</strong> ticket{(data.tickets.text || 0) === 1 ? "" : "s"}.</>}{" "}
+                  Members with an active <Link to="/dashboard/mentorship">mentorship plan</Link> join every class free.
+                </>}
           </span>
         </div>
       )}
@@ -191,7 +198,14 @@ function ContentPanel({ e }) {
   const c = e.content || {};
   const has = Object.keys(c).length > 0;
   const via = e.access.via;
-  const title = via === "mentorship" ? "Included with your mentorship plan" : e.access.passes.length ? `Your pass: ${e.access.passes.map((p) => p.label).join(", ")}` : "Admin preview";
+  const title =
+    via === "mentorship"
+      ? "Included with your mentorship plan"
+      : e.kind === "class" && e.access.passes.length
+        ? `You've joined: ${e.access.passes.map((p) => p.label.replace("Weekend class: ", "")).join(", ")}`
+        : e.access.passes.length
+          ? `Your pass: ${e.access.passes.map((p) => p.label).join(", ")}`
+          : "Admin preview";
   return (
     <section className="ev-content" aria-label="Your access">
       <div className="ev-content-head">
@@ -220,6 +234,92 @@ function ContentPanel({ e }) {
       )}
       {!has && <p className="ev-muted">The owners haven't added the links yet. They'll appear here before it starts.</p>}
       {e.travel && <TravelForm travel={e.travel} />}
+    </section>
+  );
+}
+
+// ---------- Joining a class with a ticket ----------
+const TICKET_NAME = { video: "video ticket", text: "text ticket" };
+
+function JoinPanel({ e, onJoined }) {
+  const j = e.join;
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const left = (tier) => j.tickets?.[tier] || 0;
+  const join = async (tier) => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.post(`/api/events/${encodeURIComponent(e.slug)}/join`, { tier });
+      setConfirm("");
+      onJoined();
+    } catch (err) {
+      setError(errText(err, "You couldn't join just now. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const shopLink = <Link to="/dashboard/shop/loyalty" className="mx-btn mx-btn-secondary ev-add"><ShoppingCart size={14} aria-hidden="true" /> Buy tickets in the shop</Link>;
+  const counts = <p className="ev-muted small">Your tickets: {left("video")} video · {left("text")} text</p>;
+
+  let body;
+  if (e.status === "cancelled") body = <p className="ev-muted">This class was cancelled. If you'd joined, your ticket is back on your account.</p>;
+  else if (j.free) body = <p className="ev-tag good"><Check size={13} aria-hidden="true" /> Included with your mentorship plan</p>;
+  else if (j.joined && !j.canUpgrade) body = <p className="ev-tag good"><Check size={13} aria-hidden="true" /> You've joined this class</p>;
+  else if (e.over) body = <p className="ev-muted">This class has finished.</p>;
+  else if (!j.open) {
+    body = (
+      <>
+        <p>Opens {dayOf(j.opensAt)}, {timeOf(j.opensAt)} (15 minutes before it starts). Come back then and press Join: it uses one ticket.</p>
+        {counts}
+        {!left("video") && !left("text") && shopLink}
+      </>
+    );
+  } else if (confirm) {
+    body = (
+      <div className="ev-confirm" role="group" aria-label="Confirm joining">
+        <p>
+          <strong>Join class</strong> uses <strong>1 {TICKET_NAME[confirm]}</strong>. You'll have {left(confirm) - 1} left.
+        </p>
+        <div className="ev-confirm-actions">
+          <button type="button" className="mx-btn mx-btn-primary ev-add" disabled={busy} onClick={() => join(confirm)}>
+            <Ticket size={14} aria-hidden="true" /> {busy ? "Joining..." : "Use 1 ticket and join"}
+          </button>
+          <button type="button" className="mx-btn mx-btn-secondary ev-add" disabled={busy} onClick={() => setConfirm("")}>Back</button>
+        </div>
+      </div>
+    );
+  } else {
+    const upgrade = j.joined && j.canUpgrade;
+    body = (
+      <>
+        <p className="ev-tag live"><Radio size={13} aria-hidden="true" /> Class is open now</p>
+        {upgrade && <p className="ev-muted small">You joined with a text ticket. Use a video ticket to watch live and keep the recording.</p>}
+        <button type="button" className="mx-btn mx-btn-primary ev-add ev-join" disabled={!left("video")} onClick={() => setConfirm("video")}>
+          <Video size={15} aria-hidden="true" /> {upgrade ? "Upgrade to video" : "Join class"} · uses 1 video ticket
+        </button>
+        {!upgrade && (
+          <button type="button" className="mx-btn mx-btn-secondary ev-add" disabled={!left("text")} onClick={() => setConfirm("text")}>
+            <FileText size={15} aria-hidden="true" /> Notes only · uses 1 text ticket
+          </button>
+        )}
+        {counts}
+        {!left("video") && (upgrade || !left("text")) && shopLink}
+      </>
+    );
+  }
+  return (
+    <section className="ev-card-plain ev-tiers ev-joinbox" aria-labelledby="ev-join-title">
+      <h3 id="ev-join-title"><Ticket size={17} aria-hidden="true" /> Join this class</h3>
+      {body}
+      {error && <p className="ev-error" role="alert">{error}</p>}
+      {!j.free && (
+        <p className="ev-muted small">
+          {j.ticketTypes.map((t) => `${t.tier === "video" ? "Video" : "Text"} ticket ${usd(t.priceUsd)}`).join(" · ")}. Tickets don't expire. Free with an active{" "}
+          <Link to="/dashboard/mentorship">mentorship plan</Link>.
+        </p>
+      )}
     </section>
   );
 }
@@ -263,7 +363,7 @@ function DetailPage({ kind }) {
           {e.location && <span><MapPin size={15} aria-hidden="true" /> {e.location}</span>}
           {e.seatsLeft != null && !e.over && <span><Ticket size={15} aria-hidden="true" /> {e.seatsLeft} of {e.seats} seats left</span>}
         </div>
-        {e.status === "cancelled" && <p className="ev-cancelled"><X size={16} aria-hidden="true" /> Cancelled. Passes for it are refunded in Bitcoin.</p>}
+        {e.status === "cancelled" && <p className="ev-cancelled"><X size={16} aria-hidden="true" /> Cancelled. {theater ? "Tickets used on it come back to your account." : "Passes for it are refunded in Bitcoin."}</p>}
         {e.over && e.status !== "cancelled" && <p className="ev-muted">This has taken place.{e.access.via ? " Your recording and notes stay here." : ""}</p>}
       </header>
 
@@ -284,9 +384,10 @@ function DetailPage({ kind }) {
         </div>
 
         <aside className="ev-detail-side">
+          {theater && e.join && <JoinPanel e={e} onJoined={load} />}
+          {!theater && (
           <section className="ev-card-plain ev-tiers" aria-labelledby="ev-tiers-title">
             <h3 id="ev-tiers-title"><Ticket size={17} aria-hidden="true" /> {seminar ? "Choose how you join" : "Passes"}</h3>
-            {theater && !e.access.via && <p className="ev-muted">Free with an active <Link to="/dashboard/mentorship">mentorship plan</Link>.</p>}
             {e.tiers.length ? (
               <ul>
                 {e.tiers.map((t) => {
@@ -319,8 +420,8 @@ function DetailPage({ kind }) {
               <p className="ev-muted">No passes on sale.</p>
             )}
             {seminar && <p className="ev-muted small">Each level includes the ones above it in this list.</p>}
-            {theater && <p className="ev-muted small">The video pass includes the text pass.</p>}
           </section>
+          )}
           {e.travelTerms && (
             <details className="ev-card-plain ev-terms">
               <summary>Travel pack refund terms</summary>
@@ -328,7 +429,7 @@ function DetailPage({ kind }) {
             </details>
           )}
           <details className="ev-card-plain ev-terms">
-            <summary>Pass terms</summary>
+            <summary>{theater ? "Ticket terms" : "Pass terms"}</summary>
             <ul>{state.terms.map((t) => <li key={t}>{t}</li>)}</ul>
           </details>
         </aside>

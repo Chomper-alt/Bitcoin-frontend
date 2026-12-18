@@ -694,3 +694,80 @@
   flex: none;
   font-weight: 800;
 }
+
+/* Weekend class tickets */
+.sh-tickets {
+  margin-top: 24px;
+}
+.sh-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.sh-ticket {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+.sh-ticket-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.sh-ticket-body {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sh-ticket-have {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.sh-ticket-buy {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.sh-ticket-buy .sh-price {
+  margin-right: auto;
+}
+.sh-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+}
+.sh-qty button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sh-qty button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sh-qty span {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 700;
+}
+.sh-ticket-how {
+  margin-top: 10px;
+  line-height: 1.5;
+}
