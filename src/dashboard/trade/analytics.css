@@ -1,0 +1,56 @@
+/* Advanced Analytics (AnalyticsPage.jsx). Builds on PracticeTerminal.css and replay.css. */
+.an .pt-up { color: var(--up); }
+.an .pt-down { color: var(--down); }
+.an > *, .an-two > * { min-width: 0; }
+.an-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.an-head h2 { margin: 0; }
+.an-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.an-filters select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font: inherit; }
+.rp-card .an-sub { margin: -6px 0 12px; }
+.an-curve { height: 260px; }
+.an-axis { margin: 4px 0 0; text-align: center; font-size: 0.78rem; color: var(--text-secondary); }
+.an-tip { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card-bg-strong); color: var(--text-primary); font-size: 0.84rem; }
+.an-tip span { color: var(--text-secondary); }
+.an-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.an-pick button { padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.an-pick button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text-primary); }
+.an-bar-cell { width: 26%; min-width: 120px; }
+.an-bar { position: relative; display: block; height: 12px; background: linear-gradient(var(--border-strong), var(--border-strong)) center / 1px 100% no-repeat; }
+.an-bar > span { position: absolute; top: 0; bottom: 0; }
+.an-bar > .up { left: 50%; border-radius: 0 4px 4px 0; background: var(--up); }
+.an-bar > .down { right: 50%; border-radius: 4px 0 0 4px; background: var(--down); }
+.an-groups .few .an-bar { opacity: 0.5; }
+.an-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.an-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); align-items: end; gap: 10px; margin: 0 0 14px; }
+.an-facts dt { font-size: 0.78rem; color: var(--text-secondary); }
+.an-facts dd { margin: 0; font-weight: 700; }
+.an-bands { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; font-size: 0.86rem; }
+.an-bands li { display: grid; grid-template-columns: 92px 1fr 32px; align-items: center; gap: 10px; }
+.an-bands b { text-align: right; font-variant-numeric: tabular-nums; }
+.an-band > span { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.an-reads { margin-top: 12px; }
+
+/* Setup tags, here and in a trade's journal */
+.pt-tags { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pt-tags legend { padding: 0; margin-bottom: 6px; font-size: 0.82rem; color: var(--text-secondary); }
+.pt-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-tag-list button { padding: 6px 11px; border-radius: 99px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-primary); font: inherit; font-size: 0.84rem; cursor: pointer; }
+.pt-tag-list button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; }
+.pt-tag-list button:disabled { opacity: 0.45; cursor: default; }
+.pt-tag-add { display: flex; gap: 8px; }
+.pt-tag-add input { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font: inherit; }
+
+@media (max-width: 768px) {
+  .an .an-bar-cell { display: none; }
+  .an-two { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .an .pt-stats { grid-template-columns: 1fr 1fr; }
+  /* Group rows: the name on top, then three figures across with their labels above. */
+  .an .an-groups tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+  .an .an-groups td[data-label] { display: block; padding: 0; text-align: left; }
+  .an .an-groups td[data-label]::before { display: block; margin: 0; }
+  .an .an-groups td[data-label]:first-child { grid-column: 1 / -1; }
+  .an .an-groups td[data-label]:first-child::before { content: none; }
+}

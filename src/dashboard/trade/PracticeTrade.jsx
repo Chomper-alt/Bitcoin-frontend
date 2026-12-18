@@ -6,7 +6,7 @@
 // The practice balances aren't money.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Calculator, LogOut, NotebookPen, Rewind, RotateCcw, Target, X } from "lucide-react";
+import { BookOpen, Calculator, ChartColumn, LogOut, NotebookPen, Rewind, RotateCcw, Target, X } from "lucide-react";
 import api from "../../utils/axiosInstance";
 import { useTheme } from "../../contexts/ThemeContext";
 import { errText, feesOf, money, num, priceFmt, qtyFmt, signed, sizeLabel, useQuotes, when } from "./terminalUtils";
@@ -277,6 +277,7 @@ function SpotTerminal({ switcher }) {
               </select>
             </label>
           )}
+          <button type="button" className="pt-icon" onClick={() => navigate("/dashboard/trade/analytics")} aria-label="Advanced Analytics: what works in your trading"><ChartColumn size={16} aria-hidden="true" /><span>Analytics</span></button>
           <button type="button" className="pt-icon" onClick={() => navigate("/dashboard/trade/replay")} aria-label="Market Replay: trade a past day"><Rewind size={16} aria-hidden="true" /><span>Replay</span></button>
           <button type="button" className="pt-icon" onClick={() => navigate("/dashboard/overview")} aria-label="Exit practice trading"><LogOut size={16} aria-hidden="true" /><span>Exit</span></button>
         </div>
@@ -467,7 +468,7 @@ function SpotTerminal({ switcher }) {
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog?.kind === "journal" && <JournalDialog trade={dialog.trade} url={`/api/practice/trades/${dialog.trade._id}`} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
+      {dialog?.kind === "journal" && <JournalDialog market={dialog.trade.kind === "spot" ? "spot" : undefined} trade={dialog.trade} url={`/api/practice/trades/${dialog.trade._id}`} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadAll(); }} />}
     </div>
   );
 }
